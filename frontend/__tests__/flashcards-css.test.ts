@@ -380,21 +380,29 @@ describe("the Flashkort panel and secondary button CSS (FR1–FR13)", () => {
     }
     // CC-20 item 9: the Story 1.20 section starts once, after the D3a block.
     expect(rules.split(NEXT_SECTION_ANCHOR)).toHaveLength(2);
-    expect(rules.indexOf(NEXT_SECTION_ANCHOR)).toBeGreaterThan(rules.indexOf(MEDIA_QUERY));
+    expect(rules.indexOf(NEXT_SECTION_ANCHOR)).toBeGreaterThan(rules.lastIndexOf(MEDIA_QUERY));
   });
 
-  test("the D3a block: once, 480px, after .flashcard-nav, only .flashcard { padding: var(--space-7) var(--space-4) }; base padding and tokens unchanged (FR13)", () => {
-    // 1, 2: the approved query occurs exactly once in the file, with exactly a 480px breakpoint.
-    expect(count(rules, MEDIA_QUERY), `${MEDIA_QUERY} occurs once in globals.css`).toBe(1);
+  test("the D3a block (one of the two approved 480px queries): 480px, after .flashcard-nav, only .flashcard { padding: var(--space-7) var(--space-4) }; base padding and tokens unchanged (FR13)", () => {
+    // 1, 2: the approved query occurs exactly twice in the file, with exactly a 480px
+    // breakpoint: the page-padding block (amendment NP) and the D3a block.
+    expect(count(rules, MEDIA_QUERY), `${MEDIA_QUERY} occurs twice in globals.css (page padding and D3a)`).toBe(2);
     const media = mediaBlock();
     expect(media.query).toBe(MEDIA_QUERY);
-    // R224-01: no other media query anywhere in the file has a 480px max-width, in any
-    // spelling; other media queries (the reduced-motion block) are not restricted.
-    expect(widthQueries480(), "exactly one 480px max-width media query in globals.css").toEqual([MEDIA_QUERY]);
+    // R224-01, amendment NP (CC-NP 1): exactly two media queries in the file have a 480px
+    // max-width, in any spelling (the two approved blocks: page padding and D3a); other media
+    // queries (the reduced-motion block) are not restricted.
+    expect(widthQueries480(), "exactly two 480px max-width media queries in globals.css").toEqual([
+      MEDIA_QUERY,
+      MEDIA_QUERY,
+    ]);
     // 3: after the .flashcard-nav rule, which is the last flat rule.
     const navAt = rules.indexOf(".flashcard-nav {");
     expect(navAt, "the .flashcard-nav rule exists").toBeGreaterThan(0);
-    expect(rules.indexOf(MEDIA_QUERY)).toBeGreaterThan(navAt);
+    expect(rules.lastIndexOf(MEDIA_QUERY)).toBeGreaterThan(navAt);
+    expect(rules.indexOf(MEDIA_QUERY), "the page-padding block lies before .notice-info {").toBeLessThan(
+      rules.indexOf(".notice-info {"),
+    );
     expect(sectionRules().map((candidate) => candidate.selector).at(-1)).toBe(".flashcard-nav");
     // 4-6: exactly one nested selector with exactly one declaration.
     expect(media.selector).toBe(".flashcard");

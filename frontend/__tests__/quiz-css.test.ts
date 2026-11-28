@@ -242,7 +242,8 @@ describe("the Quiz panel CSS (QR1–QR9)", () => {
   test(".quiz-list { occurs once, after the D3a block; no quiz class before it; nothing after the last rule (QR9)", () => {
     expect(rules.split(SECTION_ANCHOR)).toHaveLength(2);
     const start = rules.indexOf(SECTION_ANCHOR);
-    const media = rules.indexOf(MEDIA_QUERY);
+    // The last 480px block is the D3a block (amendment NP, CC-NP 3).
+    const media = rules.lastIndexOf(MEDIA_QUERY);
     expect(media, "the D3a media block exists").toBeGreaterThan(0);
     expect(start).toBeGreaterThan(media);
     // Outside the D3a block: every brace opened from the media query on is closed before it.
