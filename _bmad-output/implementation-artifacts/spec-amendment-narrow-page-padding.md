@@ -27,7 +27,7 @@ Approved together:
 - the five-entry Code Map (four implementation files, one new and three modified, plus this spec).
 Freeze boundary: from "## Intent" through the last row (NPC2) of "## I/O & Edge-Case Matrix", inclusive; the <frozen-after-approval> marker lines are excluded from the hash; "## Code Map" and everything after it are outside the block. The block below is frozen: any change to it requires explicit renewed approval by the developer. This approval authorizes no implementation, test change, commit or push; those need separate checkpoints. -->
 
-> **Status:** G0 approved and frozen at Checkpoint 297 (2026-11-26); `status: ready-for-dev`. Not yet committed; no implementation has started.
+> **Status:** G0 approved and frozen at Checkpoint 297 (2026-11-26) and committed as `8720351`; implemented and committed as `78a7f33` (Checkpoint 304, 2026-11-28) after G1 PASS, G2 PASS and G3 PASS WITH FINDINGS; documentation at Checkpoint 305. `status` stays `ready-for-dev` until the post-merge closeout.
 
 **How to read this spec.** Tags as in Stories 1.17–1.20:
 - **[BINDING]** — an approved requirement from `epics.md`, `EXPERIENCE.md`, `DESIGN.md`, the PRD or the **frozen block** of an earlier approved spec, with its source;
@@ -313,6 +313,25 @@ The developer decided all five questions at Checkpoint 296, after the independen
 - **G0-Q4 — comment text:** the reviewer's revised comment in the style of D3a (D2).
 - **G0-Q5 — tracking:** `sprint-status.yaml` stays unchanged; the amendment is recorded in this spec and the session log.
 
+## Implementation Notes
+
+- **Implementation commit:** `78a7f3300551d3cfff701662d9a88bf15a251c5a` — feat: narrow page padding at 480 CSS px or less (amendment NP), Checkpoint 304, 2026-11-28; parent `8720351a071d3370d9999bd34307b2a3ad1fdbb6` (the G0 freeze commit); 4 files, 430 insertions, 9 deletions. Exactly the approved Code Map:
+  - `frontend/app/globals.css` (modified): the D2 block with its approved comment, 12 lines, directly after the base `.page` rule and before the form-control comment; nothing else changed;
+  - `frontend/__tests__/page-padding-css.test.ts` (new): NP1–NP9 as nine tests;
+  - `frontend/__tests__/flashcards-css.test.ts` (modified): CC-NP 1 (FR13: test name, comments and messages, count 2, `widthQueries480()` equal to two copies, `rules.lastIndexOf(MEDIA_QUERY)` after `.flashcard-nav`, first occurrence before `.notice-info {`) and CC-NP 2 (FR12 `:383`, `indexOf` → `lastIndexOf`);
+  - `frontend/__tests__/quiz-css.test.ts` (modified): CC-NP 3 (QR9, `rules.lastIndexOf(MEDIA_QUERY)` with a comment naming the D3a block).
+- **G0 history:** draft at Checkpoint 294; independent spec review at Checkpoint 295 (PASS WITH FINDINGS, R295-01 to R295-10); corrections and the G0-Q1 to Q5 decisions at Checkpoint 296; approved and frozen at Checkpoint 297 (frozen-block SHA-256 `8e11cd13ad139fd38371e7b55c768354312e805947cf7165029217dcede1b1cc`, 12 rows); committed alone as `8720351` at Checkpoint 298. The frozen block is unchanged by implementation and documentation.
+- **Test correction during G1 (inside the new test file, before the full G1 sequence):** the first focused run failed NP4 because the local `parseRules` helper splits at every `}`, so the nested `.app-header` rule parsed with the bare selector `.app-header` and was counted as a second base rule. NP4 now looks for the base rules only in the text before the page-padding block (what the row means by "the base rule"); the whole-file substring counts still require exactly two of each, so the check was not weakened. No CSS change.
+- **Mutation placement (G3-303-06):** competing overrides appended at the end of the file fall inside the Story 1.20 section and are also killed by Story 1.20 QR7 (no grouped or unexpected rule in that section). NP6's own coverage shows only with the override placed directly after the page-padding block, which both the G1 and the G3 runs used.
+- **NP6 is a structural check, not a complete CSS semantic analyzer** (D3; accepted at Checkpoints 300 and 304, G3-303-01). Six override forms that would reset the page or header padding pass all 91 CSS tests when placed directly after the block:
+  1. attribute selector `[class~="page"] { padding: 0 }`;
+  2. element-only `main { padding: 0 }`;
+  3. element-only `body > main { padding-inline: 0 }`;
+  4. CSS nesting with `&`: `.page:not(.x) { & { padding-inline: 0 } }` and `:is(.app-header) { & { padding: 0 } }`;
+  5. a CSS escape: `.p\61 ge { padding: 0 }`;
+  6. an `all:` reset: `:where(.page) { all: unset }`.
+  None exists in `globals.css`; adding any such rule needs the Ask First approval. No test change was made (strengthening NP6 would need renewed approval). A further G3 survivor, `.page > * { margin-inline: -32px }`, is out of scope (not a padding override).
+
 ## Spec Change Log
 
 - **2026-11-25 — draft (Checkpoint 294):** first draft on branch `amendment/narrow-page-padding` (from `main` at `e272825`), from the developer's Checkpoint 294 decisions, Story 1.20 D5 (option 2 and its L6 mechanisms), G2-D5-01, Story 1.4 D-9, Story 1.19 D3a/FR11/FR12/FR13, Story 1.20 QR7–QR9, `globals.css`, the CSS tests and `issues.md` (G-4, R224-05). Discovery found that, besides FR13's count, FR13's position check (`indexOf`) would fail and that FR12 and QR9 would keep passing but drift to the new block (CC-NP 1–3). Not reviewed, not approved, not committed.
@@ -341,8 +360,99 @@ The developer decided all five questions at Checkpoint 296, after the independen
   - Frozen-block SHA-256: `8e11cd13ad139fd38371e7b55c768354312e805947cf7165029217dcede1b1cc` (12 rows).
 
   No requirement, row, value or test strategy changed. Not committed; no implementation.
+- **2026-11-26 — Checkpoint 298:** the frozen spec committed alone as `8720351` (parent `e272825`).
+- **2026-11-26 to 2026-11-28 — Checkpoints 299–304:**
+  - implemented and verified: G1 PASS (Checkpoint 299), G2 PASS (Checkpoints 300–304, developer-reported) and G3 PASS WITH FINDINGS (Checkpoint 303);
+  - committed as `78a7f33` (Checkpoint 304).
+- **2026-11-28 — Checkpoint 305 (documentation, outside the frozen block):**
+  - the status line, "Implementation Notes" and "Verification" were filled in;
+  - the frozen block and its SHA-256 `8e11cd13…b1cc` are unchanged, and `status` stays `ready-for-dev` until the post-merge closeout.
 
 ## Verification
 
-- **G0 (Checkpoint 297, 2026-11-26):** approved and frozen. Frozen-block SHA-256 `8e11cd13ad139fd38371e7b55c768354312e805947cf7165029217dcede1b1cc`; 12 rows. Not yet committed.
-- **G1, G2, G3:** no result yet; implementation has not started.
+### G0 (Checkpoint 297, 2026-11-26)
+Approved and frozen. Frozen-block SHA-256 `8e11cd13ad139fd38371e7b55c768354312e805947cf7165029217dcede1b1cc`; 12 rows. Committed as `8720351` (Checkpoint 298).
+
+### G1, automated (Checkpoint 299, 2026-11-26): PASS
+Run from `C:\Users\odeib\Programmering-med-KI\G42-eide\frontend` with the unchanged Vitest configuration (`maxWorkers: 8`). Exit codes are as observed in the session; the saved logs contain the output only (G3-303-04).
+
+| Check | Result | Exit |
+|---|---|---|
+| Focused: the 8 CSS test files (after the NP4 test correction, see Implementation Notes) | 91/91; all 12 rows pass | 0 |
+| `npm test`, three consecutive runs | 25 files, 626/626 each (26.06 s, 24.95 s, 24.83 s); 617 before plus the 9 NP tests | 0, 0, 0 |
+| `npx tsc --noEmit --incremental false` | no output (7 s) | 0 |
+| `npm run lint` | no findings (12 s) | 0 |
+| `npm run build` | compiled; 3/3 static pages (12 s) | 0 |
+| backend `uv run --no-sync pytest -q` | 1,132 passed (11.88 s) | 0 |
+
+**Independent mutation run** (a reviewer agent that did not write the tests; scratch copies only; control 91/91):
+- 84 mutants: 80 killed, 2 survived, and 2 negative controls (comment-only edits) passed as intended;
+- every mutation the plan requires was killed: the base list, the R295-01 competing overrides (each placed both after the block and at the end of the file) and the R295-05 wrappers;
+- the two survivors are the attribute selector `[class~="page"]` and the element-only `main` rule placed after the block, both D3 limitations, accepted by the developer at Checkpoint 300;
+- the reviewer confirmed that each NP test implements its row and none is weaker (NP6 and NP9 are slightly stricter), and that the test edits stay within CC-NP 1–3.
+
+### G2, manual (Checkpoints 300–304, 2026-11-26 to 2026-11-28): PASS
+Developer-reported, approved by the developer at Checkpoint 304. Environment: Google Chrome 158.0.8127.88 (64-bit) on Windows 11 26H2, build 26300.10075; DevTools device toolbar and the spec's console expressions; demo S4 unless stated.
+
+Sources: **[C]** the developer's console measurements; **[O]** the developer's visual observations; **[A]** CSS evidence.
+
+| Row | Evidence | Result |
+|---|---|---|
+| MP1 | [C] overflow false at 320, 375, 480, 481, 768 and 1280 | PASS |
+| MP2 | [C] at 320, 375 and 480: page 16px, header 12/16/12/16, query true; at 481 and 768: page 48px, header 12/48/12/48, query false | PASS |
+| MP3 | [C] 48px at 768 and 1280; [O] desktop appearance unchanged | PASS |
+| MP4 | [C] header and page content left edges: 16/16 at 320, 375 and 480; 48/48 at 481 and 768; 160/160 at 1280 | PASS |
+| MP5 | [C] all five quiz answers 168px at 320 (inside the approved 167px ±1px width check) and 223px at 375. [O] all five quiz answers and flashcards 1 and 5 readable at 320 and 375, with default and with WCAG text spacing; no clipping or overlap. | PASS |
+| MP6 | See the details after this table. | PASS |
+| MP7 | [O] at 320 and 375: header and demo banner, locked upload section and settings, warning and information notices, all four result tabs, Sammendrag, Nøkkelbegreper; no clipping, overlap or missing content. [O] S1 (before Vis eksempel) at 320 and 375: header, banner, upload section, settings and the Vis eksempel button fully visible. [C] S1 overflow false at 320 (`innerWidth` 320) and 375 (`innerWidth` 375). [C] four tabs in two rows at 320 and 375. | PASS |
+| MP8 | [O] at 320: visible focus, logical order, Enter and Space toggle answers, hidden answer links skipped, flashcard navigation works, no keyboard traps or clipped focus rings | PASS |
+
+**MP6 details:**
+- **Text spacing:** [O] the WCAG override (line-height 1.5, letter-spacing 0.12em, word-spacing 0.16em, paragraph margin 2em) at 320, 375 and 768: no overflow, readable; removed afterwards.
+- **200% zoom:** [C] real browser zoom with emulation off and DevTools docked: `outerWidth` 1494, `innerWidth` 469, overflow false, query true. [O] readable; visible, unclipped focus on quiz toggles, flashcard navigation buttons and revealed PDF links.
+- **400% zoom:** [C] DevTools docked: `innerWidth` 234, `outerWidth` 1494, overflow false, query true. [O] with DevTools closed: readable (viewport not measured).
+- **Clipping and focus at the other widths:** [O] at 480, 481, 768 and 1280: no clipping, overlap or missing content, including the quiz list numbers; visible, unclipped focus on quiz toggles, flashcard navigation buttons and revealed PDF links. [O] visible focus at 375.
+- **Target sizes:** see "Target-size acceptance" below.
+
+**Target-size acceptance** (developer decision, Checkpoints 303 and 304; assessed as technically sound by G3-303-03):
+- **Measured directly [C]:**
+  - At 320 CSS px (rounded to whole pixels): the 11 visible buttons in the Quiz state are 44px high, and the six PDF links 24px. The quiz answer toggles measure 114×44. The evidence does not itemize which elements make up the 11 buttons (G3-303-03). In the Flashkort state, the answer button is 114×44, Forrige 96×44, Neste 86×44 and the PDF link 94×24. The four result tabs are 44px high (85–148px wide).
+  - At 375 CSS px (unrounded): the 11 visible Quiz-state buttons are exactly 44px and the six PDF links exactly 24px (answer button about 113.83px wide, link about 94.23px). The nine visible Flashkort-state buttons are exactly 44px and the PDF link exactly 24px (answer about 113.83px, Forrige about 96.33px, Neste 85.8125px, link about 94.23px).
+- **Inferred from unchanged CSS `min-height` rules, not measured [A]:**
+  - target sizes at 480, 481, 768 and 1280, at 200% and 400% zoom and with text spacing;
+  - the result-tab height at 375;
+  - the S1 `.button-primary` heights at 320 and 375.
+
+  The rules are `.button-primary` (`globals.css:223`), `.result-tab` (`:577`) and `.button-secondary` (`:703`) with `min-height: var(--control-min-height)` (44px), and `.page-link` (`:629`) with `min-height: var(--target-min)` (24px). No `height` or `max-height` limits these classes, and neither 480px block touches them. Zoom keeps CSS-pixel sizes; text spacing can only make controls taller.
+
+**Limitations and non-blocking observations:**
+- jsdom tests prove only the CSS text.
+- The 320px control sizes were rounded to whole pixels; the CSS minimum heights rule out a rounded-up value below the minimum.
+- The 400% zoom case was measured at 234 CSS px with DevTools docked, not at about 320. The readable case with DevTools closed was not measured, and no 320px viewport at 400% is claimed.
+- Occasional mid-word breaks in long Norwegian compound words remain, without loss of content.
+- The result tab list wraps onto two rows at 320 and 375 (recorded, not required).
+- Not recorded (G3-303-05): a separate observation that "the 480/481 step looks as expected" (MP2; the paddings on both sides of the step were measured), and the flashcard text widths (expected about 222px at 320 and 277px at 375; not a measured criterion).
+- Console noise: a favicon 404 and a syntax error from typing `allow pasting`; neither affected the measurements.
+- The "about 103px" quiz answer width before the amendment was a D5 estimate, not a measured baseline.
+
+### G3, independent review (Checkpoint 303, 2026-11-28): PASS WITH FINDINGS
+Approved by the developer at Checkpoint 304. An independent reviewer agent that did not write the implementation reviewed the four files against this frozen spec:
+- the CSS matches the D2 contract exactly, in the approved place;
+- all 12 rows are implemented at least as strictly as written;
+- CC-NP 1–3 stay within scope, with FR11, `mediaBlock()`, QR7, QR8, the tokens, the base rules and D3a unchanged;
+- the test helpers resist false passes;
+- fresh runs: `npm test` 626/626 (30.2 s), tsc and lint all exit 0; the build was not re-run.
+
+Its mutation run (fresh copies; control 91/91) had 57 mutations: 49 killed and 8 survived. Of the 8, three are in the class accepted at Checkpoint 300, four are new (G3-303-01) and one is out of scope. Three negative controls passed as intended.
+
+| Finding | Severity | Disposition (Checkpoint 304) |
+|---|---|---|
+| G3-303-01 | MINOR | Accepted: further NP6 structural limitations; all six surviving override forms are recorded under "Implementation Notes"; no test change. |
+| G3-303-02 | MINOR | Resolved: the S1 overflow was measured at 320 and 375, and the target-size acceptance was extended to the MP7 tab and S1 button heights. |
+| G3-303-03 | NOTE | Accepted: the target-size decision is sound; measured and inferred sizes are kept apart above. |
+| G3-303-04 | NOTE | Accepted: the G1 exit codes are recorded in the G1 table; the saved logs hold output only. |
+| G3-303-05 | NOTE | Accepted: the 480/481 observation and the flashcard widths are recorded as not recorded. |
+| G3-303-06 | NOTE | Accepted: mutation placement is recorded under "Implementation Notes". |
+
+### Final acceptance (Checkpoint 304, 2026-11-28)
+G2 approved as PASS and G3 as PASS WITH FINDINGS by the developer; the implementation was committed as `78a7f33`. G2-D5-01's closure criteria are met: G1 passed, the mandatory MP rows passed, the MP5 width check gave 168px (inside 167 ±1), and the readability judgement was positive with and without text spacing.
