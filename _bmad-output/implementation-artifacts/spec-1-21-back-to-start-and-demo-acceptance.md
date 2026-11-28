@@ -25,7 +25,14 @@ Approved together:
 G0-Q4 does not grant an M-4 exception in advance and does not authorize recording M-4 as passed.
 Freeze boundary: from "## Intent" through the last row (BC3) of "## I/O & Edge-Case Matrix", inclusive; the <frozen-after-approval> marker lines are excluded from the hash; "## Code Map" and everything after it are outside the block. The block below is frozen: any change to it requires explicit renewed approval by the developer. This approval authorizes no implementation, test change, push or merge; implementation needs a separate checkpoint. -->
 
-> **Status:** G0 approved and frozen at Checkpoint 316 (2026-11-28); `status: ready-for-dev`. Implementation has not started.
+<!-- AMENDED at Checkpoint 318 by the developer on 2026-11-28: G1-317-01 resolved by Option A. During G1 (Checkpoint 317), backend/tests/test_demo.py::test_readme failed. Its lines 858–860 pin the README line-13 wording that Story 1.13 D13 (spec-1-13-temporary-fixture-demo-connector-and-post-api-demo.md:94) set and that Story 1.21 D6 replaces; this cross-story test dependency was missed at Checkpoints 312–315.
+Approved: the original Checkpoint 318 authorization (Option A: CC-21 item 4, the one-file, one-test backend exception, the 16-file Code Map, BC4 and the consistent updates), and the supplementary Checkpoint 318 approval of SV-21 item 7, which supersedes only Story 1.13 D13's README line-13 clause; D13's temporary-fixture note and its README row (:244) stay binding, and the Story 1.13 spec is not edited.
+Targeted independent review (Checkpoint 318): PASS WITH FINDINGS, no blocking or major finding; R318-01 and R318-02 applied, R318-03 (this bookkeeping) done.
+Frozen-block SHA-256 before the amendment (Checkpoint 316, 21 rows): c05a9e2776d5d901868a1a9783bc5778d5618ba51c074ccef0394d884667906c. Whole file before the amendment: d4a663d0fb868ded979edbdc2fd84228d264f35c4266d9d7e21fd5e3cccb9131.
+Frozen-block SHA-256 after the amendment, by the same R235-01 method, from "## Intent" through the last row (BC4): 42d1e170c6dc32d8d1108d6875429ae9e1c97830ad50af3f4851ec7ac16bf408 (22 rows).
+G0-Q1 to G0-Q7, BS1–BS14, BR1–BR4, BC1–BC3 and MB1–MB10 are unchanged. -->
+
+> **Status:** G0 approved and frozen at Checkpoint 316 (2026-11-28); amended and re-frozen at Checkpoint 318 (22 rows); `status: ready-for-dev`. Implementation is in progress and not yet committed.
 
 **How to read this spec.** Tags as in Stories 1.17–1.20 and amendment NP:
 - **[BINDING]** — an approved requirement from `epics.md`, `EXPERIENCE.md`, `DESIGN.md`, the PRD or the **frozen block** of an earlier approved spec, with its source;
@@ -33,9 +40,9 @@ Freeze boundary: from "## Intent" through the last row (BC3) of "## I/O & Edge-C
 - **[FOR-G0]** — a detail proposed by the author before G0. All were **approved at G0 (Checkpoint 316)** and are now tagged **[APPROVED]**;
 - **[OPEN]** — a question the developer had to decide before G0. All seven (G0-Q1 to G0-Q7) were decided at G0 (Checkpoint 316). No [OPEN] question remains.
 
-**Naming:** the matrix rows are **BS1–BS14** (page behaviour), **BR1–BR4** (CSS) and **BC1–BC3** (the authorized changes to existing tests). The compatibility list is **CC-21**, the supersession list **SV-21**, the manual checks **MB1–MB10**. Review findings will be cited as R*nnn*-*nn*.
+**Naming:** the matrix rows are **BS1–BS14** (page behaviour), **BR1–BR4** (CSS) and **BC1–BC4** (the authorized changes to existing tests). The compatibility list is **CC-21**, the supersession list **SV-21**, the manual checks **MB1–MB10**. Review findings will be cited as R*nnn*-*nn*.
 
-**Freeze boundary and hash procedure (R235-01 method, as in amendment NP):** the frozen block runs from "## Intent" through the last row (BC3) of "## I/O & Edge-Case Matrix", inclusive. It was frozen at G0 (Checkpoint 316, 2026-11-28); see the APPROVED comment and "Approval and freeze boundary". It is wrapped in `<frozen-after-approval>` markers, which lie outside the hashed range. Before hashing, every provisional marker inside the boundary was resolved (R314-16, R315-01):
+**Freeze boundary and hash procedure (R235-01 method, as in amendment NP):** the frozen block runs from "## Intent" through the last row (BC4 since the Checkpoint 318 amendment; BC3 before it) of "## I/O & Edge-Case Matrix", inclusive. It was frozen at G0 (Checkpoint 316, 2026-11-28) and re-frozen after the Checkpoint 318 amendment; see the APPROVED comment and "Approval and freeze boundary". It is wrapped in `<frozen-after-approval>` markers, which lie outside the hashed range. Before hashing, every provisional marker inside the boundary was resolved (R314-16, R315-01):
 - every [OPEN] marker, and every bare OPEN inside a combined bracket, was replaced by its G0 decision;
 - each [FOR-G0] marker, and every bare FOR-G0 inside a combined bracket, became [APPROVED];
 - each of the 11 [DEV-DECIDED] markers became [APPROVED];
@@ -71,7 +78,7 @@ The hash is computed as follows:
 **Out of scope (non-goals):**
 - any change to S1, S3, S5, the error map, the loading behaviour or the request lifecycle beyond `reset()`;
 - real mode, `Ny fil`, its dialog, the leave warning or any upload behaviour (Epic 2);
-- any backend, API, fixture or dependency change;
+- any backend, API, fixture or dependency change, except the `test_readme` assertions authorized by CC-21 item 4;
 - the final demo fixture (Story 3.2) and the final README (Story 3.8);
 - `DESIGN.md` and `EXPERIENCE.md` (R224-05 stays open);
 - the optional G3-283-01/02 tests and the DemoProvider `<Activity>` limitation (`issues.md`), which this story does not reach;
@@ -89,9 +96,9 @@ The hash is computed as follows:
 - **[BINDING] Zoom, reflow, text spacing and targets** (UX-DR-38, `epics.md:278`): the new row and button keep every criterion at 320 CSS px, at 200% zoom and with text spacing; the button is at least 44px tall.
 - **[APPROVED] D1–D8** (decided at Checkpoint 313, approved at G0, Checkpoint 316), as recorded under "Decisions".
 
-**Ask First:** any change to S1, S3 or S5 behaviour; any announcement on reset; any change to the request lifecycle; any token change; any CSS beyond BR2; any change to an existing test beyond CC-21; any change to `DESIGN.md` or `EXPERIENCE.md`; any change to the fixture or the backend.
+**Ask First:** any change to S1, S3 or S5 behaviour; any announcement on reset; any change to the request lifecycle; any token change; any CSS beyond BR2; any change to an existing test beyond CC-21; any change to `DESIGN.md` or `EXPERIENCE.md`; any change to the fixture or the backend (beyond the CC-21 item 4 exception below).
 
-**Never:** changes to `backend/`, `samples/`, `package.json`/lockfiles/configuration, the frozen blocks or status of earlier specs, `issues.md`/session logs/`sprint-status.yaml` (outside their own approved steps). `_bmad-output/planning-artifacts/architecture/technology.md` is not a source.
+**Never:** changes to `backend/` (with exactly one exception: CC-21 item 4, the comment and assertions at `backend/tests/test_demo.py:858–860` inside `test_readme` (replaced by four lines: the comment and three assertions); no other line of that test, no other test or function in that file and no other backend file may change [APPROVED, Checkpoint 318]), `samples/`, `package.json`/lockfiles/configuration, the frozen blocks or status of earlier specs, `issues.md`/session logs/`sprint-status.yaml` (outside their own approved steps). `_bmad-output/planning-artifacts/architecture/technology.md` is not a source.
 
 ## Strings
 
@@ -116,6 +123,7 @@ No other user-visible text changes in the app. README and test-notes texts are u
 | Story 1.20 QR8, QR9 (frozen; `spec-1-20-quiz.md:363–364`) | no at-rule in the Story 1.20 section; `.quiz-list {` after D3a, nothing after the last rule | unchanged; both use the same `section()`, so they follow the moved boundary (CC-21 2) |
 | Story 1.16 R5, R7, R8 (`results-css.test.ts:37–41, 138–167`), Story 1.15 (`demo-css.test.ts:140–148`), Story 1.4 (`globals-css.test.ts:226–246`) | scans from their anchor to the end of the file: no width/height, raw colour, `outline: none`, custom colour property | **unaffected:** BR2 adds none of these (BR3) |
 | Amendment NP, NP2 and NP9 (`page-padding-css.test.ts`) | the page-padding block before every story anchor; no at-rule from `.quiz-list {` to the end | **unaffected:** the new section is appended after the Story 1.20 section and has no at-rule |
+| Story 1.13 D13 (frozen; `spec-1-13-temporary-fixture-demo-connector-and-post-api-demo.md:94`) and its README row (`:244`); `backend/tests/test_demo.py::test_readme` (`:846–866`) | D13: the temporary-fixture README note, and README line 13 "adjusted to say that the backend demo exists and the demo screen comes later"; the row: "contains the D13 note; no claim of a real AI run"; the test pins the line-13 wording at `:858–860` | **line-13 clause superseded** by D6, because the demo screen now exists (SV-21 7); the temporary-fixture note and the README row stay in force; the test's line-13 assertions change (CC-21 4; BC4). Discovered during G1 at Checkpoint 317 (G1-317-01), missed at Checkpoints 312–315. [APPROVED, Checkpoint 318] |
 | Story 1.15 C1–C5 (`demo-start.test.tsx:806–`) | the S4 heading is found by role and has the class `demo-results-heading` | unaffected (the h2 keeps its id, class and text) |
 | Story 1.16 D11 (frozen; `spec-1-16…:179`) | selection is local state, so it resets on every new mount; "Story 1.21 relies on this" | **relied on** (BS8, BS11) |
 | `issues.md` "Story 1.21 remount reset" (Story 1.19 R211-07, R218-03; Story 1.20 PD2) | done when the Story 1.21 flow keeps the unmount and a test covers the reset of the deck and the quiz | **fulfilled by BS9–BS11** |
@@ -180,8 +188,9 @@ No other user-visible text changes in the app. README and test-notes texts are u
 | 1 | `results-shell.test.tsx`, **S1** "Resultater's element children in D3 order" (`:141–165`) [APPROVED, D8] | the children's tags are `h2` then seven `div`s; `children[0]` is `#results-heading` with the heading text | D1 puts the h2 in a row wrapper | the children's tags are eight `div`s. `children[0]` has the class `demo-results-header`, and its element children are exactly the h2 (`id="results-heading"`, the heading text) and the `Tilbake til start` button, in that order. `children[1]`–`children[7]` are checked exactly as before. The test name keeps "(S1)" and gains "Story 1.21 heading row". | the notices, the tab list and the four panels in order; the heading's id and text |
 | 2 | `quiz-css.test.ts`, the `section()` helper (`:96–100`), used by QR7, QR8, QR9 [APPROVED, D8] | the Story 1.20 section runs from `.quiz-list {` to the end of the file | Story 1.21 appends a section; QR7's frozen text moves the boundary "to that section's first rule (its anchor), exactly as `flashcards-css.test.ts` moves its end boundary" | add `NEXT_SECTION_ANCHOR = ".demo-results-header {"`. `section()` ends at `rules.indexOf(NEXT_SECTION_ANCHOR)`, with an assertion that it exists after the start, as `flashcards-css.test.ts:108–114` does. The header comment (`:14–17`) and the helper comment (`:95`) are updated to name the new boundary. | QR1–QR9 unchanged: six flat rules in order, no at-rule, no custom property, nothing after the last rule, `.quiz-list {` once and after D3a |
 | 3 | the S4 focus-order assertions: `result-tabs.test.tsx` K7 (`:511`) and K8 (`:526`); `summary.test.tsx` PS4 (`:188`); `key-concepts.test.tsx` KP4 (`:489`); `flashcards.test.tsx` FP4 (`:615`, `:619`); `quiz.test.tsx` QP4 (`:747`, `:751`) [APPROVED, G0-Q1, Checkpoint 316; newly discovered at Checkpoint 313, not covered by D8; confirmed complete by the independent reviews at Checkpoints 314 and 315] | each lists the exact focus order starting `[button, <tab>, …]`, where `button` is `Vis eksempel` | D1 puts a focusable button before the tab list | in each of the eight assertions, `screen.getByRole("button", { name: "Tilbake til start" })` is inserted directly after `button`; nothing else changes. Three test names change to match the new order (R314-13), and no other name changes: K7 "Vis eksempel, then the selected tab, …" becomes "Vis eksempel, then Tilbake til start, then the selected tab, …"; PS4 "focus order: Vis eksempel, the Sammendrag tab, …" becomes "focus order: Vis eksempel, Tilbake til start, the Sammendrag tab, …"; KP4 "focus order: Vis eksempel, the Nøkkelbegreper tab, …" becomes "focus order: Vis eksempel, Tilbake til start, the Nøkkelbegreper tab, …". | every other element of each order, and its order; the `not.toContain` checks (PS5, KP5, FP6, QP5) are unchanged and need no change |
+| 4 | `backend/tests/test_demo.py`, **`test_readme`**, the comment and the two assertions at `:858–860` only [APPROVED, Checkpoint 318; G1-317-01] | `# The backend demo endpoint exists; the frontend demo screen does not yet.`, then `"demo-endepunkt (POST /api/demo)" in text` and `"Demoskjermen i frontend, opplasting og generering av egne resultater kommer i senere stories" in text` | D6 replaces exactly the README sentences these assertions pin; the second is no longer true, because the demo screen exists (SV-21 7) | the comment becomes `# The demo screen exists (Story 1.21, D6); uploads and own generation come later.`; the assertions become `"I demomodus (standard) viser appen et ferdig eksempel basert på den medfølgende eksempelforelesningen" in text`, `"Opplasting og generering av egne resultater kommer i senere stories" in text` and `"Demoskjermen i frontend" not in text`. Nothing else in the test or the file changes. | lines `:849–857` (the temporary-fixture note, `samples/demo-ai-output.json`, the Claude Code drafting, no real run through the app's AI integration, the replacement duty, `samples/PROVENANCE.md`), line `:861` (the outdated "appen har ingen funksjoner ennå" stays absent) and lines `:862–866` (no sentence claims a real AI run) |
 
-Items 1 and 2 were approved for drafting at Checkpoint 313 (D8). Item 3 is the consequence of D1 for six frozen tests in five files. The only alternative that avoids it is to place the button after the panels, which contradicts DESIGN.md:394 and EXPERIENCE.md T-1 ("one `Tab` reaches the results area (Ny fil)"). Item 3 was approved at G0 (G0-Q1, Checkpoint 316).
+Items 1 and 2 were approved for drafting at Checkpoint 313 (D8). Item 3 is the consequence of D1 for six frozen tests in five files. The only alternative that avoids it is to place the button after the panels, which contradicts DESIGN.md:394 and EXPERIENCE.md T-1 ("one `Tab` reaches the results area (Ny fil)"). Item 3 was approved at G0 (G0-Q1, Checkpoint 316). Item 4 was added by the Checkpoint 318 amendment, approved by the developer (Option A, with the explicit supersession of the Story 1.13 D13 line-13 clause, SV-21 item 7).
 
 **SV-21 — supersession and clarifications (approved at G0, Checkpoint 316; no earlier spec is edited):**
 1. **Story 1.16 D3** (`spec-1-16…:147`): in demo S4, the first direct child of `Resultater` is the row `div.demo-results-header` holding the h2 and `Tilbake til start`. The notices, the tab list and the panels follow as direct children in the D3 order.
@@ -190,6 +199,7 @@ Items 1 and 2 were approved for drafting at Checkpoint 313 (D8). Item 3 is the c
 4. **Story 1.20 QR7–QR9:** the Story 1.20 section ends at `.demo-results-header {`, as QR7's frozen text provides.
 5. **`ResultTabs.tsx` and Story 1.16 D11 notes:** "reset when a new results session mounts ResultTabs again" now includes the path S4 → `Tilbake til start` → S1 → `Vis eksempel` → S4.
 6. **Story 1.16 D9** (`spec-1-16…:167`): the guarantee that `Vis eksempel` keeps its DOM node (and so its focus) extends to the transition S4 → S1 through `Tilbake til start`. BS4 proves it (R314-07).
+7. **Story 1.13 D13** (`spec-1-13-temporary-fixture-demo-connector-and-post-api-demo.md:94`): the README line-13 clause, "the backend demo exists and the demo screen comes later", described the state at Story 1.13. Story 1.21 D6 replaces it because the demo screen now exists. D13's temporary-fixture note and the README row at line 244, "contains the D13 note; no claim of a real AI run", stay in force unchanged. The Story 1.13 specification is not edited. This supersedes only that historical clause; every other Story 1.13 requirement stays binding (CC-21 item 4; approved by the developer at Checkpoint 318).
 
 ## Acceptance criteria
 
@@ -200,7 +210,7 @@ Items 1 and 2 were approved for drafting at Checkpoint 313 (D8). Item 3 is the c
 5. After a new `Vis eksempel`, Sammendrag is selected, the deck is on card 1 with the answer hidden, and every quiz answer is hidden; the results components are new mounts (BS8–BS11).
 6. The flow works repeatedly and under React Strict Mode. Reset is ignored in S3 and S5 (in S1 it has no observable effect) (BS12–BS14).
 7. The CSS has exactly the approved rule in the approved place; everything existing is unchanged (BR1–BR4; the whole suite passes).
-8. The existing tests change only as CC-21 allows (BC1–BC3).
+8. The existing tests change only as CC-21 allows (BC1–BC4).
 9. The README has exactly the D6 edits; C-2 is unchanged; U-1 stays open.
 10. With the network off, Key Flow 2 works end to end from the README (MB1). The manual checklist and T-1 to T-3 are run, and the results are recorded in `docs/testing/test-notes.md`, with findings fixed or listed as unresolved (MB2–MB10).
 
@@ -244,10 +254,11 @@ The page rows render `<Home />` with the recorded demo reply through `demo-fixtu
 | BC1 | `results-shell.test.tsx` S1, as amended by CC-21 item 1 | as CC-21 item 1 |
 | BC2 | `quiz-css.test.ts` `section()`, as amended by CC-21 item 2 | the section ends at `.demo-results-header {`; QR1–QR9 pass unchanged otherwise |
 | BC3 | the eight focus-order assertions, as amended by CC-21 item 3 | each has `Tilbake til start` directly after `Vis eksempel` and is otherwise unchanged (G0-Q1, approved at Checkpoint 316) |
+| BC4 | `backend/tests/test_demo.py::test_readme`, as amended by CC-21 item 4, run against the D6 README | it passes; it fails if either new D6 sentence is removed, if the obsolete "Demoskjermen i frontend" statement is reintroduced, or if any C-2 statement checked at `:849–857` or `:862–866` is removed or turned into a real-run claim; the lines at `:849–857`, `:861` and `:862–866` before the change (`:849–857`, `:862` and `:863–867` after it) are byte-for-byte unchanged |
 
 </frozen-after-approval>
 
-**Row count:** 21 rows (BS1–BS14, BR1–BR4, BC1–BC3), approved at G0 (Checkpoint 316).
+**Row count:** 22 rows (BS1–BS14, BR1–BR4, BC1–BC4): 21 approved at G0 (Checkpoint 316), and BC4 added by the Checkpoint 318 amendment.
 
 ## Code Map [APPROVED]
 
@@ -262,16 +273,17 @@ The page rows render `<Home />` with the recorded demo reply through `demo-fixtu
 | `frontend/__tests__/quiz-css.test.ts` | CC-21 item 2 only |
 | `frontend/__tests__/result-tabs.test.tsx`, `summary.test.tsx`, `key-concepts.test.tsx`, `flashcards.test.tsx`, `quiz.test.tsx` | CC-21 item 3 only (G0-Q1, approved at Checkpoint 316) |
 | `README.md` | D6 only |
+| `backend/tests/test_demo.py` | CC-21 item 4 only: the comment and assertions at `:858–860` in `test_readme` (replaced by four lines: the comment and three assertions; Checkpoint 318 amendment) |
 | `docs/testing/test-notes.md` | new, at the documentation step (D5) |
 | `_bmad-output/implementation-artifacts/spec-1-21-back-to-start-and-demo-acceptance.md` | this spec |
 
-That is 15 files: 4 new (`back-to-start.test.tsx`, `back-to-start-css.test.ts`, `docs/testing/test-notes.md`, this spec) and 11 modified (`DemoProvider.tsx`, `DemoOutcome.tsx`, `globals.css`, `results-shell.test.tsx`, `quiz-css.test.ts`, `result-tabs.test.tsx`, `summary.test.tsx`, `key-concepts.test.tsx`, `flashcards.test.tsx`, `quiz.test.tsx`, `README.md`) (R314-12). Deliberately unchanged: `DemoControls.tsx`, `focus-target.ts`, `StatusRegion.tsx`, `ResultTabs.tsx`, `FlashcardDeck.tsx`, `QuizList.tsx`, every other test and every earlier spec. G0-Q1 was approved at Checkpoint 316, so the five files of CC-21 item 3 and row BC3 stay in scope.
+That is 16 files: 4 new (`back-to-start.test.tsx`, `back-to-start-css.test.ts`, `docs/testing/test-notes.md`, this spec) and 12 modified (`DemoProvider.tsx`, `DemoOutcome.tsx`, `globals.css`, `results-shell.test.tsx`, `quiz-css.test.ts`, `result-tabs.test.tsx`, `summary.test.tsx`, `key-concepts.test.tsx`, `flashcards.test.tsx`, `quiz.test.tsx`, `README.md`, `backend/tests/test_demo.py`) (R314-12; Checkpoint 318 amendment). Deliberately unchanged: `DemoControls.tsx`, `focus-target.ts`, `StatusRegion.tsx`, `ResultTabs.tsx`, `FlashcardDeck.tsx`, `QuizList.tsx`, every other test and every earlier spec. G0-Q1 was approved at Checkpoint 316, so the five files of CC-21 item 3 and row BC3 stay in scope.
 
 ## Verification plan
 
 ### G1 — automated
-- **Focused:** the two new test files and the seven changed test files.
-- **Full:** `npm test` three consecutive runs, `npx tsc --noEmit --incremental false`, `npm run lint`, `npm run build`, backend `uv run --no-sync pytest -q` (unchanged backend; expected 1,132). Run from the uppercase `C:\Users\…\frontend` path with the existing `maxWorkers: 8`; no timeout, assertion or configuration change.
+- **Focused:** the two new test files, the seven changed frontend test files, and `backend/tests/test_demo.py::test_readme` (CC-21 item 4).
+- **Full:** `npm test` three consecutive runs, `npx tsc --noEmit --incremental false`, `npm run lint`, `npm run build`, backend `uv run --no-sync pytest -q` (backend changed only by CC-21 item 4; expected 1,132). Run from the uppercase `C:\Users\…\frontend` path with the existing `maxWorkers: 8`; no timeout, assertion or configuration change.
 - **Independent mutation checks** (a reviewer agent; scratch copies only; a control run first). Each must be killed; survivors are findings.
   - **Behaviour:**
     - `reset()` allowed in S3 or S5 (in S1 the mutant is equivalent and is not run, R314-03);
@@ -296,6 +308,14 @@ That is 15 files: 4 new (`back-to-start.test.tsx`, `back-to-start-css.test.ts`, 
     - `.demo-results-heading` changed, for example `margin: 0` or an added `overflow-wrap` (killed by BR3, R314-05);
     - a rule inserted between `.quiz-item__answer-text` and `.demo-results-header`, or the section comment removed or duplicated (killed by BR1).
   - **CC-21:** each amended assertion reverted, to show it now fails against the new markup.
+  - **BC4 (README, CC-21 item 4):** on a scratch copy of the README:
+    - remove the first new D6 sentence;
+    - remove "Opplasting og generering av egne resultater kommer i senere stories";
+    - reintroduce "Demoskjermen i frontend, opplasting og generering av egne resultater kommer i senere stories";
+    - remove one C-2 statement (for example the temporary-fixture note);
+    - add a sentence claiming a real AI run.
+
+    `test_readme` must fail on each.
 
 ### G2 — manual (developer-reported)
 Record the Windows build and Chrome version. Use the DevTools device toolbar and Console as in amendment NP. Where a row says "developer-reported", the developer's own observation is the evidence.
@@ -350,6 +370,16 @@ The developer then approves the exact staging list.
   - the frozen-block SHA-256 (`c05a9e2776d5d901868a1a9783bc5778d5618ba51c074ccef0394d884667906c`).
 
   Only the developer can change the frozen block.
+- **Amendment (Checkpoint 318):** the developer approved Option A for G1-317-01 and, in a supplementary approval, SV-21 item 7.
+  - Inside the block:
+    - the out-of-scope list, Ask First and Never gain the one-file, one-test backend exception;
+    - a new "Affected requirements" row;
+    - CC-21 item 4 and the closing sentence;
+    - SV-21 item 7;
+    - acceptance criterion 8 (BC1–BC4);
+    - the new row BC4.
+  - Outside the block: the naming line, the freeze paragraph, the row count, the Code Map, the G1 plan and the mutation plan.
+  - The frozen-block SHA-256 changed from `c05a9e2776d5d901868a1a9783bc5778d5618ba51c074ccef0394d884667906c` (21 rows) to `42d1e170c6dc32d8d1108d6875429ae9e1c97830ad50af3f4851ec7ac16bf408` (22 rows), recorded in the AMENDED comment. The block now ends at the BC4 row.
 - **Frozen-block hash method (R235-01):**
   1. Normalise CRLF to LF.
   2. Take the lines from the one starting with `## Intent` through the last line matching `^\| (BS|BR|BC)\d+ \|`, inclusive. The `frozen-after-approval` marker lines and the blank lines around them are excluded.
@@ -432,11 +462,34 @@ The developer formally approved all seven at G0 (Checkpoint 316, 2026-11-28), as
   - Frozen-block SHA-256: `c05a9e2776d5d901868a1a9783bc5778d5618ba51c074ccef0394d884667906c` (21 rows).
 
   No requirement, row, value or test strategy changed. Committed alone at Checkpoint 316; no implementation.
+- **2026-11-28 — Checkpoint 317 (implementation and G1, not committed):** the 13 implementation files were implemented. The frontend passed (647/647 three times; tsc, lint and build). Backend pytest failed 1 test, `test_demo.py::test_readme` (G1-317-01): a cross-story test dependency on Story 1.13 D13's README line-13 wording, missed at Checkpoints 312–315. G1 stopped for an amendment.
+- **2026-11-28 — Checkpoint 318: amendment approved by the developer and re-frozen.**
+  - **The root-cause assessment was corrected before amending:** the pinned wording comes from Story 1.13's frozen D13, not only from the test.
+  - **Approved:** Option A (the original Checkpoint 318 authorization), and in a supplementary approval SV-21 item 7, superseding only D13's line-13 clause.
+  - **Added:**
+    - CC-21 item 4;
+    - the one-file, one-test backend exception (out-of-scope list, Ask First, Never);
+    - an "Affected requirements" row;
+    - BC4 (22 rows);
+    - the 16-file Code Map (4 new, 12 modified);
+    - the G1 and mutation-plan wording.
+  - **Targeted independent review:** PASS WITH FINDINGS.
+    - R318-01: the out-of-scope list exception, applied.
+    - R318-02: the line numbers after the change, applied.
+    - R318-03: the re-freeze bookkeeping, done.
+
+    On a scratch copy it showed:
+    - the amended `test_readme` passes against the D6 README;
+    - it fails when either new sentence is removed, when the obsolete sentence is reintroduced, when the temporary-fixture note is removed, or when a real-run claim is added;
+    - the original test fails against the D6 README.
+  - **Frozen-block SHA-256:** `c05a9e2776d5d901868a1a9783bc5778d5618ba51c074ccef0394d884667906c` → `42d1e170c6dc32d8d1108d6875429ae9e1c97830ad50af3f4851ec7ac16bf408`.
+
+  Committed alone at Checkpoint 318; the implementation is not committed.
 
 ## Verification
 
-### G0 (Checkpoint 316, 2026-11-28)
-Approved and frozen. Frozen-block SHA-256 `c05a9e2776d5d901868a1a9783bc5778d5618ba51c074ccef0394d884667906c`; 21 rows.
+### G0 (Checkpoint 316, 2026-11-28; amended at Checkpoint 318)
+Approved and frozen at Checkpoint 316 with frozen-block SHA-256 `c05a9e2776d5d901868a1a9783bc5778d5618ba51c074ccef0394d884667906c` and 21 rows. Amended and re-frozen at Checkpoint 318: frozen-block SHA-256 `42d1e170c6dc32d8d1108d6875429ae9e1c97830ad50af3f4851ec7ac16bf408`, 22 rows.
 
 ### G1, G2, G3
-No result yet; implementation has not started.
+G1 is in progress (Checkpoints 317–318); no G2 or G3 result yet.
