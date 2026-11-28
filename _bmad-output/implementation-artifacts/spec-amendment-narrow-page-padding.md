@@ -2,7 +2,7 @@
 title: 'Cross-story amendment: narrow-viewport page padding'
 type: 'amendment'
 created: '2026-11-25'
-status: 'ready-for-dev'
+status: 'done'
 route: 'dispatch'
 review_loop_iteration: 1
 context:
@@ -27,7 +27,7 @@ Approved together:
 - the five-entry Code Map (four implementation files, one new and three modified, plus this spec).
 Freeze boundary: from "## Intent" through the last row (NPC2) of "## I/O & Edge-Case Matrix", inclusive; the <frozen-after-approval> marker lines are excluded from the hash; "## Code Map" and everything after it are outside the block. The block below is frozen: any change to it requires explicit renewed approval by the developer. This approval authorizes no implementation, test change, commit or push; those need separate checkpoints. -->
 
-> **Status:** G0 approved and frozen at Checkpoint 297 (2026-11-26) and committed as `8720351`; implemented and committed as `78a7f33` (Checkpoint 304, 2026-11-28) after G1 PASS, G2 PASS and G3 PASS WITH FINDINGS; documentation at Checkpoint 305. `status` stays `ready-for-dev` until the post-merge closeout.
+> **Status:** G0 approved and frozen at Checkpoint 297 (2026-11-26) and committed as `8720351`; implemented and committed as `78a7f33` (Checkpoint 304, 2026-11-28) after G1 PASS, G2 PASS and G3 PASS WITH FINDINGS; documentation at Checkpoint 305 (`93d06d7`). Merged into `main` as `0c3460d` via PR #50 (2026-11-28); `status` is `done` since the closeout at Checkpoint 308.
 
 **How to read this spec.** Tags as in Stories 1.17–1.20:
 - **[BINDING]** — an approved requirement from `epics.md`, `EXPERIENCE.md`, `DESIGN.md`, the PRD or the **frozen block** of an earlier approved spec, with its source;
@@ -367,6 +367,10 @@ The developer decided all five questions at Checkpoint 296, after the independen
 - **2026-11-28 — Checkpoint 305 (documentation, outside the frozen block):**
   - the status line, "Implementation Notes" and "Verification" were filled in;
   - the frozen block and its SHA-256 `8e11cd13…b1cc` are unchanged, and `status` stays `ready-for-dev` until the post-merge closeout.
+- **2026-11-28 — Checkpoints 307–308 (push, merge and closeout, administrative only):**
+  - The branch was pushed at `93d06d7` and merged into `main` as `0c3460d` via PR #50, with both CI checks passing.
+  - `status` changed from `ready-for-dev` to `done`, and the "Closeout" record was added under "Verification".
+  - The frozen block and its SHA-256 `8e11cd13…b1cc` are unchanged. `sprint-status.yaml` and `issues.md` are unchanged (G0-Q5).
 
 ## Verification
 
@@ -456,3 +460,22 @@ Its mutation run (fresh copies; control 91/91) had 57 mutations: 49 killed and 8
 
 ### Final acceptance (Checkpoint 304, 2026-11-28)
 G2 approved as PASS and G3 as PASS WITH FINDINGS by the developer; the implementation was committed as `78a7f33`. G2-D5-01's closure criteria are met: G1 passed, the mandatory MP rows passed, the MP5 width check gave 168px (inside 167 ±1), and the readability judgement was positive with and without text spacing.
+
+### Closeout (Checkpoint 308, 2026-11-28)
+- **Pull request:** [#50](https://github.com/IBE160-2026/G42-eide/pull/50) "feat: improve narrow-viewport page padding".
+  - Base `main` at `e272825`, head `amendment/narrow-page-padding` at `93d06d79e850e754234a3666c5f93923cf21b535`.
+  - 3 commits (`8720351`, `78a7f33`, `93d06d7`), 7 changed files, 1,001 insertions and 12 deletions.
+  - Created and merged by the developer in the GitHub web interface.
+- **CI:** workflow run 46171092909 (`CI`, event `pull_request`, on `93d06d7`): both checks passed.
+  - Backend (pytest): success, 17:33:17Z–17:33:31Z (14 s).
+  - Frontend (Vitest; `npm ci`, `npm test`, `npm run build`): success, 17:33:17Z–17:34:16Z (59 s).
+- **Merge:** on 2026-11-28 at 17:35:08Z, as merge commit `0c3460d97a56b4244bf9b93f25e9ba9ef6604e5f`.
+  - Parents: `e272825bd6e739739e282e83d7e65251fb3eb21c` (the previous `main`) and `93d06d7…` (the approved head).
+  - The merged tree (`399c6aa…`) is identical to the approved branch head, and `origin/main` contains no other new commit.
+  - Local `main` was fast-forwarded from `e272825` to `0c3460d`. The amendment branch was not deleted.
+- **Final acceptance:** G0 (Checkpoint 297), G1 PASS (Checkpoint 299), G2 PASS (Checkpoints 300–304) and G3 PASS WITH FINDINGS (Checkpoint 303), all approved by the developer. The amendment is complete and `status` is `done`.
+  - G2-D5-01 is closed.
+  - G-4 stays open for Stories 1.21 and 3.6.
+  - R224-05 stays open for the `DESIGN.md` and `EXPERIENCE.md` breakpoint documentation.
+  - `sprint-status.yaml` has no entry for this amendment and is unchanged (G0-Q5).
+  - Story 1.21 can start.
