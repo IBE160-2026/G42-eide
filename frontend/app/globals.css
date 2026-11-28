@@ -193,6 +193,18 @@ body {
   padding-inline: var(--padding-page-inline);
 }
 
+/* Narrow viewports (480 CSS px or less): page and header side padding 16px
+ * (cross-story amendment NP; Story 1.4 D-9 narrowed; Story 1.20 D5 option 2). */
+@media (max-width: 480px) {
+  .page {
+    padding-inline: var(--space-4);
+  }
+
+  .app-header {
+    padding: var(--space-3) var(--space-4);
+  }
+}
+
 /* Form controls inherit the font (deferred from Story 1.4). */
 button,
 input,
