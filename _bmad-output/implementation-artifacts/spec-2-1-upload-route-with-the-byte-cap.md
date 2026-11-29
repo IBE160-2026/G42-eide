@@ -2,7 +2,7 @@
 title: 'Story 2.1: Upload route with the byte cap (POST /api/generate)'
 type: 'feature'
 created: '2026-11-29'
-status: 'ready-for-dev'
+status: 'done'
 route: 'dispatch'
 review_loop_iteration: 1
 context:
@@ -15,7 +15,7 @@ context:
 Freeze edits: status, the frozen markers, D9's tag and the "Decided questions" heading; no requirement, row or value changed. Whole file as presented at Handover A: 2efa3bce796d729ee38dc699a1af2a4a71b9d753a466e3c36dd8fb0a07478921.
 Frozen-block SHA-256 (R235-01: CRLF to LF, the lines from "## Intent" through the last line matching ^\| UR\d+ , joined with LF, no trailing LF, UTF-8): df8418478126a2d1853b3ca0c63673c99cdbaf28db3b16a6c84e04956da739c1; 22 rows (UR1-UR22). The marker lines are excluded. -->
 
-> **Status:** approved and frozen at Checkpoint 330 (2026-11-29). Implemented in Handover B; `status` becomes `done` only after the merge.
+> **Status:** approved and frozen at Checkpoint 330 (2026-11-29). Implemented as `447b675`; merged into `main` as `2cead45` via PR #54 (2026-11-29); `status` is `done` since the closeout carried on Story 2.2's branch (Checkpoint 332).
 
 <frozen-after-approval reason="human-owned intent — do not modify unless human renegotiates">
 
@@ -181,3 +181,10 @@ The author closed the findings after the review; the reviewer did not review the
 | Manual, paid calls | none |
 
 **Limits:** the delivered code was tested as raw ASGI. The live Uvicorn and Chrome 158 observations under "Verified facts" were made with the Checkpoint 329 prototype, whose receiving logic is the same; other browsers were not tested. A root logging handler, if someone configured one, would still receive library records (D8).
+
+## Closeout (Checkpoint 332, 2026-11-29)
+
+- **Pull request:** [#54](https://github.com/IBE160-2026/G42-eide/pull/54), head `3003b136cc8a02b6a6133a32c82c7772d298e4c0`; 3 commits (`b96ed59`, `447b675`, `3003b13`), 10 files, 1,627 insertions, 9 deletions. Created and merged by the developer.
+- **Merge:** `2cead45adc1d3893e5815eade9b9bfacba0f0f00`, parents `e9027bf` and `3003b13`; the merged tree equals the approved head's tree. CI run 46260327138: Backend (pytest) and Frontend (Vitest) success.
+- **Carried forward:** browser verification of the final code (Story 2.11) and the root logging handler limit (D8), both in `issues.md`.
+- The frozen block (22 rows) is unchanged.
