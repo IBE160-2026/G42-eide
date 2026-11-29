@@ -159,3 +159,29 @@ Tests: `backend/tests/test_cost_gate.py`, with a connector that records the orde
 | R332-06 | MINOR | Applied: CG20 requires the positive wording |
 | R332-07 | MINOR | Applied: D9, the ownership rule |
 | R332-08, 09 | NOTE | Applied: CG4, CG8, CG10, CG19 |
+
+**Checkpoint 333, independent code review** (a reviewer that did not write the code; scratch copy): PASS WITH FINDINGS, 0 BLOCKER, 0 MAJOR, 4 MINOR, 1 NOTE; no money, correctness, concurrency or privacy bug. It confirmed the frozen hash, D1–D10 and this story's part of D11, CC-22, SV-22, the Code Map, the Checkpoint 332 corrections, and that the five prototype failures are resolved without weakened assertions.
+
+| Finding | Severity | Disposition |
+|---|---|---|
+| R333-01 | MINOR | Closed: CG18 checks every refusal on every logger |
+| R333-02 | MINOR | Closed: gate, counter and runner state compared before and after |
+| R333-03 | MINOR | Closed: CG20 also scans `config.py` |
+| R333-04 | MINOR | Closed: CG19 asserts that refusals count nothing |
+| R333-05 | NOTE | Closed: session log, `issues.md`, sprint status |
+
+The author closed the findings after the review; the reviewer did not review them again. Its five surviving mutants were rebuilt and are killed.
+
+## Verification record (Checkpoint 333, 2026-11-29)
+
+| Check | Result |
+|---|---|
+| CG1–CG23, `test_cost_gate.py` | 157 passed |
+| Full backend suite, once by the author, on the final files | 1,539 passed, exit 0 (1,385 − 3 CC-22 cases + 157) |
+| Selected mutations (scratch copy, control passes) | 51 of 51 killed before the review's findings; 6 of 6 for the findings killed afterwards |
+| Frontend | unchanged, not run locally; CI runs it |
+| Manual, paid calls | none |
+
+Two of the 51 mutants survived at first. One ("count retried") was built so that it changed nothing and was corrected. The other ("lock released early") showed a gap in CG11, which now asserts one lock acquisition around the whole sequence. Two further mutants that duplicated others were replaced.
+
+**Limits:** no provider was contacted; the provider statements under "Verified facts" are documentation claims. The safeguards follow the settings, not the connector, until Story 2.3 fulfils D11 (e). The counter is per process and resets at restart.
