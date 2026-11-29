@@ -32,7 +32,7 @@ Frozen-block SHA-256 before the amendment (Checkpoint 316, 21 rows): c05a9e2776d
 Frozen-block SHA-256 after the amendment, by the same R235-01 method, from "## Intent" through the last row (BC4): 42d1e170c6dc32d8d1108d6875429ae9e1c97830ad50af3f4851ec7ac16bf408 (22 rows).
 G0-Q1 to G0-Q7, BS1–BS14, BR1–BR4, BC1–BC3 and MB1–MB10 are unchanged. -->
 
-> **Status:** G0 approved and frozen at Checkpoint 316 (2026-11-28); amended and re-frozen at Checkpoint 318 (22 rows); `status: ready-for-dev`. Implementation is in progress and not yet committed.
+> **Status:** G0 approved and frozen at Checkpoint 316 (2026-11-28); amended and re-frozen at Checkpoint 318 (22 rows, `7ad79bc`); implemented and committed as `9983dfd` (Checkpoint 322, 2026-11-29) after G1 PASS, G2 PASS with two approved exceptions (MB7, MB10) and G3 PASS WITH FINDINGS; documentation at Checkpoint 323. `status: ready-for-dev` until the closeout after the merge (G0-Q6).
 
 **How to read this spec.** Tags as in Stories 1.17–1.20 and amendment NP:
 - **[BINDING]** — an approved requirement from `epics.md`, `EXPERIENCE.md`, `DESIGN.md`, the PRD or the **frozen block** of an earlier approved spec, with its source;
@@ -425,6 +425,21 @@ The developer formally approved all seven at G0 (Checkpoint 316, 2026-11-28), as
 - **G0-Q6 — tracking:** Story 1.21 and Epic 1 are marked `done` only at the close-out, after every applicable acceptance criterion and gate has been satisfied or explicitly dispositioned.
 - **G0-Q7 — offline interpretation of AC 2:** approved. `uv sync`, `npm install` and `.env.local` are prepared while online beforehand. With the network disconnected, only the approved local start commands run and the demo walkthrough is completed (MB1).
 
+## Implementation Notes
+
+- **Implementation commit:** `9983dfd6f97eaf50517d4d04abca1abed01d9446` — feat(story-1.21): add Back to Start and demo acceptance, Checkpoint 322, 2026-11-29; parent `7ad79bc23257dd28c1fef26e0d851543f0c737f3` (the Checkpoint 318 amendment). 14 files, 702 insertions, 35 deletions: the Code Map without this spec and `docs/testing/test-notes.md`, which belong to the documentation step.
+- **Design as approved:** `reset()` in `DemoProvider.tsx` (PD1), the heading row and the synchronous focus move in the click handler in `DemoOutcome.tsx` (PD2, D3), the exact D2 rule at the end of `globals.css`, D6 in `README.md` and CC-21 items 1–4. No deviation.
+- **Spec history:** frozen at Checkpoint 316 (`f59e109`, 21 rows); amended and re-frozen at Checkpoint 318 (`7ad79bc`, 22 rows). The frozen block is unchanged by implementation and documentation.
+- **Corrections after G3 (Checkpoint 321A):** only `back-to-start.test.tsx` and one comment in `DemoOutcome.tsx`; the compiled component code is identical. See G3 below.
+- **Coverage limits:**
+  - BS8–BS11 prove the complete S4→S1→S3→S4 cycle, not `reset()` in isolation: either the S1 or the S3 unmount alone satisfies them (G3-320-07).
+  - BS12 proves that a pending announcement is cancelled for a double activation only (R321-02).
+  - "Focus before reset" in the click handler is observably equivalent and survives.
+- **Corrections to earlier records:**
+  - The Checkpoint 318 report said that each of the 22 rows was backed by a caught mutation. That was wrong for BS8–BS11 (killed there only by general button mutants), and the focus checks in BS12 and BS14 were vacuous. Checkpoints 320 and 321A corrected both, with mutants that retain real state.
+  - The amendment text committed as `7ad79bc` included the R318-01 and R318-02 edits, applied after the Checkpoint 318 review. The Checkpoint 320 reviewer checked the difference (G3-320-09).
+  - The Checkpoint 317 report said that no Story 1.13 requirement was affected; corrected at Checkpoint 318 before the amendment (SV-21 item 7).
+
 ## Spec Change Log
 
 - **2026-11-28 — draft (Checkpoint 313):** first draft on branch `story/1-21-back-to-start` (from `main` at `c60aa33`), from the Checkpoint 312 discovery and the developer's decisions D1–D8. Discovery for the draft found that D1 also changes the exact S4 focus order in six frozen tests (Story 1.16 K7 and K8, Story 1.17 PS4, Story 1.18 KP4, Story 1.19 FP4, Story 1.20 QP4), which CP312 had not listed. It is proposed as CC-21 item 3 and left [OPEN] (G0-Q1). Not reviewed, not approved, not committed.
@@ -486,10 +501,66 @@ The developer formally approved all seven at G0 (Checkpoint 316, 2026-11-28), as
 
   Committed alone at Checkpoint 318; the implementation is not committed.
 
+- **2026-11-29 — Checkpoint 322: gates accepted, implementation committed.** The developer approved G2 (PASS with two approved exceptions), G3 (PASS WITH FINDINGS) and MB7's alternative acceptance method. Implementation committed as `9983dfd`.
+- **2026-11-29 — Checkpoint 323: documentation.** Outside the frozen block only: the status line, "Implementation Notes", this log and "Verification". `docs/testing/test-notes.md` created, `issues.md` updated, session log 963 written. `status` stays `ready-for-dev` until the closeout. No requirement, row, MB wording or hash changed.
+
 ## Verification
 
 ### G0 (Checkpoint 316, 2026-11-28; amended at Checkpoint 318)
 Approved and frozen at Checkpoint 316 with frozen-block SHA-256 `c05a9e2776d5d901868a1a9783bc5778d5618ba51c074ccef0394d884667906c` and 21 rows. Amended and re-frozen at Checkpoint 318: frozen-block SHA-256 `42d1e170c6dc32d8d1108d6875429ae9e1c97830ad50af3f4851ec7ac16bf408`, 22 rows.
 
-### G1, G2, G3
-G1 is in progress (Checkpoints 317–318); no G2 or G3 result yet.
+### G1, automated (Checkpoints 317–321A): PASS
+- **Checkpoint 317 (2026-11-28):** frontend passed; backend 1 failed, 1,131 passed (`test_readme`, G1-317-01). Resolved by the Checkpoint 318 amendment.
+- **Checkpoint 318 (2026-11-28):** PASS.
+- **Checkpoint 321A (2026-11-29):** full rerun on the final files, and the accepted evidence for the commit. Checkpoint 322 confirmed that the 14 files were identical and reran nothing.
+
+| Check (Checkpoint 321A) | Result | Exit |
+|---|---|---|
+| `npm test`, three runs | 647/647 each (34.5 s, 36.3 s, 36.0 s); 626 before plus 21 new tests | 0 |
+| `npx tsc --noEmit --incremental false` | no output | 0 |
+| `npm run lint` | no findings | 0 |
+| `npm run build` | compiled; 3/3 static pages; run in a scratch copy because the developer's dev server was in use | 0 |
+| backend `uv run --no-sync pytest -q` | 1,132 passed | 0 |
+
+**Mutation evidence** (scratch copies only):
+- **Checkpoint 318, independent reviewer:** 71 mutations: 69 killed and 2 equivalent (reset in S1; a `ResultTabs` key only on the success branch). Its frontend control passed 647/647. The claim derived from it for BS8–BS11 is corrected under "Implementation Notes".
+- **Checkpoint 320, G3 reviewer:** one mutant that only BS4 caught showed that the focus checks in BS12 and BS14 were vacuous (G3-320-02). Further non-equivalent mutants survived (G3-320-03 to 05), three of them all 647 tests: reset working only once, a pending announcement not cancelled, and an `onbeforeunload` handler in S4.
+- **Checkpoint 321A:** every non-equivalent mutant that had survived, or been missed by its intended row, at Checkpoint 320 is killed by the intended rows. Keeping `ResultTabs` mounted through the cycle fails BS8–BS11; keeping only the tab, deck or quiz state fails exactly BS8, BS9 or BS10. The reviewer's first pass found R321-01, and its second pass verified the fix.
+- **BC4:** `test_readme` fails on every planned README mutation; the original test fails against the D6 README.
+
+### G2, manual (Checkpoints 319–322): PASS with two approved exceptions
+Performed and reported by the developer, with ChatGPT's step-by-step guidance; Claude performed no manual check and has not seen the screenshots ChatGPT reviewed. Environment: Windows 11 26H2, build 26300.10075; Chrome 158.0.8127.88 (64-bit). The full evidence, its sources and its limits are in the [test notes](../../docs/testing/test-notes.md).
+
+| Row | Disposition |
+|---|---|
+| MB1–MB6 | PASS |
+| MB7 | **PASS WITH APPROVED EXCEPTION** |
+| MB8, MB9 | PASS |
+| MB10 | **NOT TESTED**: no macOS access; exception approved by the developer on 29 November 2026. Never recorded as passed. |
+
+**MB7, exception approved by the developer at Checkpoint 322 (2026-11-29):**
+
+> MB7, hidden-heading clause only: accepted by approved alternative evidence. (1) Developer-reported: in Windows Narrator with Chrome, H in scan mode read the Sammendrag h3. (2) Automated: Chrome's accessibility tree and rows P3 and P4 show the correct level 3 heading first in each of the four panels. Down Arrow did not read it. The Nøkkelbegreper, Flashkort and Quiz headings were not heard with Narrator. The remaining Narrator navigation behaviour is listed as unresolved, with the developer's approval.
+
+- **Sources kept apart:** the Narrator observations are the developer's. The accessibility tree was read by Claude in a separate headless Chrome 158.0.8127.88 (Checkpoint 321B). P3 and P4 are Story 1.16 rows.
+- **Basis:** acceptance criterion 10 and the G2 pass rule allow a finding to be listed as unresolved with the developer's approval. No frozen text changed.
+- The follow-up criterion for the screen-reader item says that an item that is not positive stays listed. By the developer's decision the old entry is closed and this item stays listed as its own open issue (Story 3.6, T-3). It is not a confirmed product defect.
+
+### G3, independent review (Checkpoints 320 and 321A): PASS WITH FINDINGS
+A reviewer agent that did not write the change reviewed it against the frozen spec; it found no product defect. Its fresh runs at Checkpoint 320: Vitest 647/647 on a scratch copy; tsc and lint exit 0. Accepted by the developer at Checkpoint 322 with no open MAJOR finding. The test notes did not exist yet. The same reviewer checked them, with the other documentation, against the developer's reported results at Checkpoint 323: PASS WITH FINDINGS, no MAJOR (4 MINOR, R323-01 to 04; 5 NOTE, R323-05 to 09). R323-01 to 07 and 09 (earlier environments, mutation and log wording, the region-name limit, the checklist result, preparation, MB8 details, this paragraph) were applied. R323-08 (an optional reference to the WCAG 2.2 notes at `EXPERIENCE.md:274`) was not applied; D5 does not require it.
+
+| Finding | Severity | Final disposition |
+|---|---|---|
+| G3-320-01 | MAJOR | Closed: the G2 evidence gaps were answered at Checkpoint 321B, and the last one (MB7's hidden heading) through the approved alternative acceptance method. |
+| G3-320-02 | MINOR | Corrected, verified: BS12 and BS14 focus `Tilbake til start` before the reset. |
+| G3-320-03 | MINOR | Corrected, verified: BS14 resets a second time. |
+| G3-320-04 | MINOR | Corrected, verified: BS12 clicks before the announcement is written. |
+| G3-320-05 | MINOR | Corrected, verified: BS7 checks `window.onbeforeunload`. |
+| R321-01 | MINOR | Corrected, verified: BS7 also records every assignment of the handler (part of 05). |
+| G3-320-06 | MINOR | Corrected, verified: a comment in `DemoOutcome.tsx`. |
+| G3-320-08 | NOTE | Corrected, verified: BS13b marker; BS10 item 5. |
+| G3-320-07, 09, 10 | NOTE | Accepted: 07 and 09 under "Implementation Notes"; 10 (only MB1 ran offline) in the test notes. |
+| R321-02, 03, 04 | NOTE | Accepted without action: 02 under "Implementation Notes"; 03, a few contrived mutants fall outside the frozen rows; 04, BS7 could report a leftover handler at an earlier line. |
+
+### Final acceptance (Checkpoint 322, 2026-11-29)
+The developer approved G2, G3, both exceptions and the issue dispositions; the implementation was committed as `9983dfd`. Remaining: push, pull request, merge verification and closeout (`status: done`, `1-21-back-to-start-and-demo-acceptance: done` and `epic-1: done`; G0-Q6).
