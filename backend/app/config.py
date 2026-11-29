@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Annotated
 from urllib.parse import urlsplit
 
-from pydantic import Field, PositiveInt, SecretStr, ValidationError, field_validator, model_validator
+from pydantic import Field, NonNegativeInt, PositiveInt, SecretStr, ValidationError, field_validator, model_validator
 from pydantic_core import PydanticCustomError
 from pydantic_settings import BaseSettings, SettingsConfigDict, SettingsError
 
@@ -80,7 +80,10 @@ class Settings(BaseSettings):
     ai_effort: str = "low"
     ai_max_tokens: PositiveInt = 16000
     ai_timeout_seconds: PositiveFiniteFloat = 90
-    ai_call_cap: PositiveInt = 20
+    # Spending safeguards (Story 2.2). A cap of 0 refuses every paid call. The margin allows
+    # for the provider's token count being an estimate.
+    ai_call_cap: NonNegativeInt = 20
+    ai_token_margin: PositiveInt = 1000
 
     max_upload_bytes: PositiveInt = 10485760
     # Room for the form fields and the multipart framing around the file (Story 2.1, D4).

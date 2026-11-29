@@ -3,8 +3,12 @@
 ``PassRunner`` is built once with its connector, settings and the app's shared
 ``PassGuard``; ``run_pass(doc, filename, inputs, source)`` keeps the architecture's call
 shape. Pipeline failures raise ``PassFailure``; programming errors raise ``ValueError`` or
-``TypeError``. The cost gate and the paid-call counter are not part of this module yet
-(Epic 2).
+``TypeError``.
+
+In real mode the spending safeguards (Story 2.2) stand between stage 3 and stage 4, for both
+sources: the cost gate, then the paid-call counter, immediately before ``generate``. Demo
+mode uses neither. The safeguards follow the settings, not the connector, so a connector to
+a paid provider must never be combined with demo settings.
 
 Callers pass inputs built by ``read_generation_inputs``. Async routes must call
 ``run_pass`` through a thread pool, and every route must use ``app.state.pass_guard``.
@@ -30,6 +34,7 @@ from app.contracts.inputs import GenerationInputs
 from app.contracts.options import AiMode
 from app.contracts.responses import GenerationResponse
 from app.contracts.results import ValidatedResults
+from app.pipeline.cost_gate import check_cost_gate
 from app.pipeline.failures import PassFailure
 from app.pipeline.pass_guard import PassGuard
 from app.pipeline.stage1_validate import validate_bytes
@@ -72,7 +77,10 @@ class PassRunner:
             checked = validate_bytes(doc, filename, max_pdf_pages=self._settings.max_pdf_pages)
             extracted = extract_document(checked, max_text_chars=self._settings.max_text_chars)
             request = build_request(extracted, inputs)
-            # Cost gate: not in this story (Epic 2).
+            if self._mode == "real":
+                check_cost_gate(self._connector, request, self._settings, self._guard)
+                if not self._guard.try_count_paid_call(self._settings.ai_call_cap):
+                    raise PassFailure("session_call_limit_reached")
             reply = self._generate(request)
             results = validate_output(reply, extracted)
             return respond(results, extracted, self._mode)
