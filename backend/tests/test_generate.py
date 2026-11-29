@@ -708,7 +708,7 @@ class BlockingConnector:
         self.go = threading.Event()
 
     def count_input_tokens(self, request: ConnectorRequest) -> int:
-        raise AssertionError("not part of this story")
+        return self.inner.count_input_tokens(request)
 
     def generate(self, request: ConnectorRequest) -> ConnectorReply:
         self.entered.set()
@@ -840,7 +840,7 @@ def test_ur17_client_leaves_during_the_pass(real_app: FastAPI) -> None:
 def test_ur17_a_failing_pass_releases_the_lock(real_app: FastAPI) -> None:
     class Broken:
         def count_input_tokens(self, request: ConnectorRequest) -> int:
-            raise AssertionError
+            return 1000
 
         def generate(self, request: ConnectorRequest) -> ConnectorReply:
             raise RuntimeError(SECRET)
