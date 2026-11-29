@@ -160,3 +160,24 @@ Workflow documentation delivered on the same branch: `_bmad-output/planning-arti
 | R329-14 | NOTE | Accepted: worst-case parsing 3.7 s (near-boundary data) and 6.7 s (1,000,000 one-byte chunks), in small steps |
 | R329-15, 16 | MINOR, NOTE | Workflow record: 15 applied; 16 confirmed (the heading at `epics.md:1582` is Story 3.6) |
 
+**Checkpoint 330, independent code review** (a reviewer that did not write the code; scratch copy): PASS WITH FINDINGS, 0 BLOCKER, 0 MAJOR, 5 MINOR, 3 NOTE, no product defect. It confirmed the frozen hash, D1–D9, the Code Map scope and the Checkpoint 329 corrections R329-01 to 11 and 13. 5,994 fuzzed requests in three chunk sizes gave no 500 and no split difference (bodies starting with CR or LF excluded). The full suite passed in normal and shuffled order.
+
+| Finding | Severity | Disposition |
+|---|---|---|
+| R330-01 to 05 | MINOR | Closed with tests: the rest of D2's order; filename decoding; UR18 for 403, 502, 409, 500 and disconnect; UR10 no connector; the 18-digit length |
+| R330-06, 07 | NOTE | Closed with tests: excess not stored; `app.state` by identity; `charset` ignored |
+| R330-08 | NOTE | No change: preamble text other than CR/LF is the parser's behaviour (D5) |
+
+The author closed the findings after the review; the reviewer did not review them again. The reviewer's surviving mutants, or an equivalent of each, were rerun and are killed.
+
+## Verification record (Checkpoint 330, 2026-11-29)
+
+| Check | Result |
+|---|---|
+| UR1–UR22, `test_generate.py` | 253 passed |
+| Full backend suite, once, on the final files | 1,385 passed (1,132 before + 253), exit 0 |
+| Selected mutations (scratch copy, control passes) | 48 of 48 killed before the review; 12 of 12 for the review's gaps killed afterwards |
+| Frontend | unchanged, not run locally; CI runs it |
+| Manual, paid calls | none |
+
+**Limits:** the delivered code was tested as raw ASGI. The live Uvicorn and Chrome 158 observations under "Verified facts" were made with the Checkpoint 329 prototype, whose receiving logic is the same; other browsers were not tested. A root logging handler, if someone configured one, would still receive library records (D8).

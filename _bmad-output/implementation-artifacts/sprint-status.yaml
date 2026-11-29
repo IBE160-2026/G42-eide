@@ -59,8 +59,8 @@ development_status:
   1-21-back-to-start-and-demo-acceptance: done
   epic-1-retrospective: optional
 
-  epic-2: backlog
-  2-1-upload-route-with-the-byte-cap-post-api-generate: backlog
+  epic-2: in-progress
+  2-1-upload-route-with-the-byte-cap-post-api-generate: review
   2-2-cost-gate-call-cap-token-ceiling-paid-call-counter: backlog
   2-3-real-anthropic-connector: backlog
   2-4-real-mode-start-screen-privacy-notice-and-settings: backlog
