@@ -11,10 +11,10 @@ import { describe, expect, test } from "vitest";
  *
  * - Comments are removed before anything is matched, so a selector named only in a comment
  *   never satisfies a check.
- * - The Story 1.20 section runs from its first rule `.quiz-list {` to the end of the file. It
- *   holds exactly six flat rules (no at-rule, no grouped or multi-line selector). A later,
- *   separately approved story that appends its own section moves the end boundary to that
- *   section's first rule, as flashcards-css.test.ts does (CC-20 item 9; QR7).
+ * - The Story 1.20 section runs from its first rule `.quiz-list {` up to the Story 1.21
+ *   section's first rule `.demo-results-header {` (Story 1.21, CC-21 item 2), as
+ *   flashcards-css.test.ts moves its end boundary (CC-20 item 9; QR7). It holds exactly six
+ *   flat rules (no at-rule, no grouped or multi-line selector).
  * - Each rule is found by its exact, whole selector and must occur once; its declarations
  *   must be exactly the approved set with exact values.
  *
@@ -43,6 +43,8 @@ function stripComments(text: string): string {
 const css = readFileSync(resolve(__dirname, "../app/globals.css"), "utf8").split(CRLF).join(LF);
 const rules = stripComments(css);
 const SECTION_ANCHOR = ".quiz-list {";
+/** The first rule of the Story 1.21 section, which ends the Story 1.20 section (CC-21 item 2). */
+const NEXT_SECTION_ANCHOR = ".demo-results-header {";
 /** The Story 1.19 D3a media query, which the Story 1.20 section must follow. */
 const MEDIA_QUERY = "@media (max-width: 480px)";
 const CLASS_NAMES = [".quiz-list", ".quiz-item", ".quiz-item__question", ".quiz-item__answer", ".quiz-item__answer-text"];
@@ -92,11 +94,13 @@ function count(text: string, part: string): number {
   return text.split(part).length - 1;
 }
 
-/** The Story 1.20 section: from `.quiz-list {` to the end of the file (comments removed). */
+/** The Story 1.20 section: from `.quiz-list {` up to `.demo-results-header {` (comments removed). */
 function section(): string {
   const start = rules.indexOf(SECTION_ANCHOR);
   expect(start, "the Story 1.20 section starts with .quiz-list {").toBeGreaterThan(0);
-  return rules.slice(start);
+  const end = rules.indexOf(NEXT_SECTION_ANCHOR);
+  expect(end, "the Story 1.21 section starts after the Story 1.20 section").toBeGreaterThan(start);
+  return rules.slice(start, end);
 }
 
 /** The section's rules, after checking that they are flat and that nothing follows the last one. */

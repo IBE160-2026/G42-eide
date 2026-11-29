@@ -849,3 +849,14 @@ textarea {
   font-weight: var(--font-body-weight);
   line-height: var(--font-body-line-height);
 }
+
+/* --- Story 1.21: back to start (D1, D2; UX-DR-30; DESIGN.md demo results heading) --- */
+
+/* The demo results heading and Tilbake til start share one row that wraps at narrow widths. */
+.demo-results-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-4);
+}

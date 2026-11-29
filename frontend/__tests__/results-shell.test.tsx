@@ -138,11 +138,11 @@ describe("notices on the page (N1, N3)", () => {
 });
 
 describe("the results shell (S1–S4)", () => {
-  test("Resultater's element children in D3 order (S1)", async () => {
+  test("Resultater's element children in D3 order, with the Story 1.21 heading row (S1)", async () => {
     await showResults();
     const children = Array.from(resultsSection().children);
     expect(children.map((child) => child.tagName.toLowerCase())).toEqual([
-      "h2",
+      "div",
       "div",
       "div",
       "div",
@@ -151,8 +151,13 @@ describe("the results shell (S1–S4)", () => {
       "div",
       "div",
     ]);
-    expect(children[0].id).toBe("results-heading");
-    expect(children[0].textContent).toBe(RESULTS_HEADING);
+    // Story 1.21 (CC-21 item 1): the heading row holds exactly the heading and Tilbake til start.
+    expect(children[0].classList.contains("demo-results-header")).toBe(true);
+    const row = Array.from(children[0].children);
+    expect(row.map((child) => child.tagName.toLowerCase())).toEqual(["h2", "button"]);
+    expect(row[0].id).toBe("results-heading");
+    expect(row[0].textContent).toBe(RESULTS_HEADING);
+    expect(row[1].textContent).toBe("Tilbake til start");
     expect(children[1].classList.contains("notice-warning")).toBe(true);
     expect(children[2].classList.contains("notice-info")).toBe(true);
     expect(children[3].getAttribute("role")).toBe("tablist");

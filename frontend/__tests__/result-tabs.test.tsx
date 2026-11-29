@@ -504,12 +504,13 @@ describe("demo S4 on the page: panels (P1–P4)", () => {
 describe("demo S4 on the page: focus order and side effects (K7, K8, K10)", () => {
   setupDemoTest();
 
-  test("Vis eksempel, then the selected tab, then the visible panel and its page links (K7)", async () => {
+  test("Vis eksempel, then Tilbake til start, then the selected tab, then the visible panel and its page links (K7)", async () => {
     const button = await showResults();
     const summaryLinks = Array.from(pagePanel("summary").querySelectorAll<HTMLElement>("a.page-link"));
     expect(summaryLinks).toHaveLength(5);
     expect(focusOrder(main())).toEqual([
       button,
+      screen.getByRole("button", { name: "Tilbake til start" }),
       screen.getByRole("tab", { name: "Sammendrag" }),
       pagePanel("summary"),
       ...summaryLinks,
@@ -525,6 +526,7 @@ describe("demo S4 on the page: focus order and side effects (K7, K8, K10)", () =
     expect(conceptLinks).toHaveLength(6);
     expect(focusOrder(main())).toEqual([
       button,
+      screen.getByRole("button", { name: "Tilbake til start" }),
       screen.getByRole("tab", { name: "Nøkkelbegreper" }),
       pagePanel("key-concepts"),
       ...conceptLinks,

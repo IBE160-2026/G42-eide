@@ -30,9 +30,19 @@ import { announce } from "./StatusRegion";
  * - `announce`, `setState` and the abort happen only in the handler, the outcome path or
  *   the effect cleanup — never during render or inside a state updater.
  *
+ * Back to start (Story 1.21, PD1, D4): `reset()` returns the flow from S4 (`success`) to S1
+ * (`idle`). It returns at once in every other phase, so it never touches a request in
+ * flight, its abort controller, its timer or its id; in `success` none of them exists. It
+ * sends no request and announces nothing: `announce("")` only clears the region (and
+ * cancels a pending write), so `Resultatene er klare` does not stay there after the return
+ * to S1. It is called only from the `Tilbake til start` click handler, as `start()` is called
+ * only from `Vis eksempel`'s. Leaving `success` unmounts the results (`ResultTabs`), so the
+ * next results session starts on Sammendrag with card 1 and every answer hidden.
+ *
  * Focus is the UI's job: it moves focus to the error headline in an effect keyed by
  * `errorId` (the id of the request that produced the error), so a repeated identical
- * error moves focus again (D9).
+ * error moves focus again (D9). After `reset()`, the `Tilbake til start` click handler moves
+ * focus to `Vis eksempel` itself (Story 1.21, D3).
  *
  * KNOWN LIMITATION (Story 1.15, Checkpoint 93/94; recovery deferred, frozen D7 kept):
  * a cleanup during an in-flight request correctly aborts it and makes its id stale, but a
@@ -58,6 +68,12 @@ export interface DemoFlow {
   canStart: boolean;
   /** Starts one demo request if allowed; otherwise does nothing. Call it only from the click handler. */
   start: () => void;
+  /**
+   * Returns from S4 (`success`) to S1 (`idle`) and clears the status region without
+   * announcing anything; in every other phase it does nothing (Story 1.21, PD1). Call it only
+   * from the `Tilbake til start` click handler.
+   */
+  reset: () => void;
 }
 
 const LOADING_TEXT = "Henter eksempel …";
@@ -133,9 +149,15 @@ export function DemoProvider({ children }: { children: ReactNode }) {
     });
   }, [clearTimer, update]);
 
+  const reset = useCallback(() => {
+    if (stateRef.current.phase !== "success") return;
+    update({ phase: "idle" });
+    announce("");
+  }, [update]);
+
   const value = useMemo<DemoFlow>(
-    () => ({ state, canStart: allowsStart(state), start }),
-    [state, start],
+    () => ({ state, canStart: allowsStart(state), start, reset }),
+    [state, start, reset],
   );
 
   return <DemoContext.Provider value={value}>{children}</DemoContext.Provider>;
