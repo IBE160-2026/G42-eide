@@ -34,6 +34,9 @@ logger = logging.getLogger(LOGGER_NAME)
 # Key in ``scope["state"]`` holding the request start time (``time.perf_counter()``).
 START_KEY = "error_timer_start"
 
+# Libraries whose own warnings can hold document or request content (Story 2.1, D8).
+_LIBRARY_LOGGERS = ("pypdf", "python_multipart")
+
 _FRAMEWORK_ONLY: frozenset[ErrorCode] = frozenset({"not_found", "method_not_allowed"})
 
 
@@ -193,10 +196,12 @@ class _CurrentStderrHandler(logging.StreamHandler):  # type: ignore[type-arg]
 
 
 def configure_logging() -> None:
-    """Switch off Uvicorn's access log and give ``app.errors`` one handler (idempotent).
+    """Set up logging (idempotent): Uvicorn's access log off, one ``app.errors`` handler.
 
     ``app.errors`` does not propagate, so no line is duplicated when the root logger
-    has handlers.
+    has handlers. The libraries in ``_LIBRARY_LOGGERS`` get a ``NullHandler``, so Python no
+    longer prints their records to stderr as a last resort; their levels, filters and
+    propagation stay unchanged.
     """
     logging.getLogger("uvicorn.access").disabled = True
     if not any(isinstance(h, _CurrentStderrHandler) for h in logger.handlers):
@@ -205,3 +210,7 @@ def configure_logging() -> None:
         logger.addHandler(handler)
     logger.setLevel(logging.INFO)
     logger.propagate = False
+    for name in _LIBRARY_LOGGERS:
+        library = logging.getLogger(name)
+        if not any(type(h) is logging.NullHandler for h in library.handlers):
+            library.addHandler(logging.NullHandler())

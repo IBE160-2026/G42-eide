@@ -83,6 +83,8 @@ class Settings(BaseSettings):
     ai_call_cap: PositiveInt = 20
 
     max_upload_bytes: PositiveInt = 10485760
+    # Room for the form fields and the multipart framing around the file (Story 2.1, D4).
+    max_upload_overhead_bytes: PositiveInt = 65536
     max_pdf_pages: PositiveInt = 80
     max_text_chars: PositiveInt = 200000
     max_input_tokens: PositiveInt = 60000

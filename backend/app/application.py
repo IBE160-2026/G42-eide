@@ -8,6 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.demo import router as demo_router
 from app.api.errors import CatchAllMiddleware, configure_logging, register_error_handlers
+from app.api.generate import router as generate_router
 from app.api.status import router as status_router
 from app.config import Settings, SettingsRefused, load_settings
 from app.connectors.demo import DemoConnector
@@ -34,6 +35,9 @@ def create_app(settings: Settings) -> FastAPI:
     else:
         application.state.demo_runner = None
         application.state.demo_sample_pdf = None
+    # Uploads (Story 2.1): no runner in either mode. Real mode refuses uploads until the real
+    # connector (Story 2.3) exists behind the cost gate (Story 2.2).
+    application.state.generate_runner = None
     register_error_handlers(application)
     # The last-added middleware is outermost: CORS → catch-all → exception handlers → router.
     application.add_middleware(CatchAllMiddleware)
@@ -46,6 +50,7 @@ def create_app(settings: Settings) -> FastAPI:
     )
     application.include_router(status_router)
     application.include_router(demo_router)
+    application.include_router(generate_router)
     return application
 
 
