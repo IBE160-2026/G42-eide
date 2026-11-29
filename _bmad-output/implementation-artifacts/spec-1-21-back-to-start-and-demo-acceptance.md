@@ -2,7 +2,7 @@
 title: 'Story 1.21: Back to start, and demo acceptance'
 type: 'story'
 created: '2026-11-28'
-status: 'ready-for-dev'
+status: 'done'
 route: 'dispatch'
 review_loop_iteration: 1
 context:
@@ -32,7 +32,7 @@ Frozen-block SHA-256 before the amendment (Checkpoint 316, 21 rows): c05a9e2776d
 Frozen-block SHA-256 after the amendment, by the same R235-01 method, from "## Intent" through the last row (BC4): 42d1e170c6dc32d8d1108d6875429ae9e1c97830ad50af3f4851ec7ac16bf408 (22 rows).
 G0-Q1 to G0-Q7, BS1–BS14, BR1–BR4, BC1–BC3 and MB1–MB10 are unchanged. -->
 
-> **Status:** G0 approved and frozen at Checkpoint 316 (2026-11-28); amended and re-frozen at Checkpoint 318 (22 rows, `7ad79bc`); implemented and committed as `9983dfd` (Checkpoint 322, 2026-11-29) after G1 PASS, G2 PASS with two approved exceptions (MB7, MB10) and G3 PASS WITH FINDINGS; documentation at Checkpoint 323. `status: ready-for-dev` until the closeout after the merge (G0-Q6).
+> **Status:** G0 approved and frozen at Checkpoint 316 (2026-11-28); amended and re-frozen at Checkpoint 318 (22 rows, `7ad79bc`); implemented and committed as `9983dfd` (Checkpoint 322, 2026-11-29) after G1 PASS, G2 PASS with two approved exceptions (MB7, MB10) and G3 PASS WITH FINDINGS; documentation at Checkpoint 323 (`63c0a33`). Merged into `main` as `7b38ae4` via PR #52 (2026-11-29); `status` is `done` since the closeout at Checkpoint 325.
 
 **How to read this spec.** Tags as in Stories 1.17–1.20 and amendment NP:
 - **[BINDING]** — an approved requirement from `epics.md`, `EXPERIENCE.md`, `DESIGN.md`, the PRD or the **frozen block** of an earlier approved spec, with its source;
@@ -503,6 +503,7 @@ The developer formally approved all seven at G0 (Checkpoint 316, 2026-11-28), as
 
 - **2026-11-29 — Checkpoint 322: gates accepted, implementation committed.** The developer approved G2 (PASS with two approved exceptions), G3 (PASS WITH FINDINGS) and MB7's alternative acceptance method. Implementation committed as `9983dfd`.
 - **2026-11-29 — Checkpoint 323: documentation.** Outside the frozen block only: the status line, "Implementation Notes", this log and "Verification". `docs/testing/test-notes.md` created, `issues.md` updated, session log 963 written. `status` stays `ready-for-dev` until the closeout. No requirement, row, MB wording or hash changed.
+- **2026-11-29 — Checkpoint 325 (closeout, administrative only):** PR #52 merged as `7b38ae4`. `status` `ready-for-dev` → `done`; the status line and the "Closeout" record under "Verification" updated. The frozen block, the 22 rows, the MB wording, the gate results, both approved exceptions and the follow-ups are unchanged. `sprint-status.yaml`: Story 1.21 and `epic-1` `done` (G0-Q6).
 
 ## Verification
 
@@ -564,3 +565,10 @@ A reviewer agent that did not write the change reviewed it against the frozen sp
 
 ### Final acceptance (Checkpoint 322, 2026-11-29)
 The developer approved G2, G3, both exceptions and the issue dispositions; the implementation was committed as `9983dfd`. Remaining: push, pull request, merge verification and closeout (`status: done`, `1-21-back-to-start-and-demo-acceptance: done` and `epic-1: done`; G0-Q6).
+
+### Closeout (Checkpoint 325, 2026-11-29)
+- **Pull request:** [#52](https://github.com/IBE160-2026/G42-eide/pull/52) "Story 1.21: Back to start and demo acceptance". Base `main` at `c60aa33`, head `story/1-21-back-to-start` at `63c0a332e9719ca1d71d39cb5218315118ac4f16`; 4 commits (`f59e109`, `7ad79bc`, `9983dfd`, `63c0a33`), 18 changed files, 1,526 insertions, 39 deletions. Created and merged by the developer in the GitHub web interface.
+- **CI:** workflow run 46250105241 (`CI`, event `pull_request`, on `63c0a33`): Backend (pytest) success; Frontend (Vitest, including the production build) success.
+- **Merge:** 2026-11-29 at 10:01:49Z as `7b38ae4b635898ed61568870b71fcd4a62836cdd`; first parent `c60aa33c7dca1b8d49c1ab84178a72f47d814902`, second parent the approved head. The merged tree equals the approved head's tree.
+- **Epic 1:** complete per `epics.md:353` (approved sample PDF, Story 1.12; working offline demo, this story); all 21 stories are `done`. The retrospective stays `optional` and has not been performed.
+- **Carried forward, open:** the Narrator Down Arrow follow-up (Story 3.6, T-3), Story 1.16 G2 (M-4), G-4, U-1, R224-05, the `DemoProvider` effect cleanup, G3-283-01 and G3-283-02.
