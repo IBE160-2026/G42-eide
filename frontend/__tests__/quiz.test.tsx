@@ -744,11 +744,12 @@ describe("demo S4 on the page: the quiz list", () => {
       expect(actual).toHaveLength(expected.length);
       expected.forEach((element, k) => expect(actual[k], `focus stop ${k + 1}`).toBe(element));
     };
-    expectOrder([button, tab, quizPanel, ...toggles]);
+    const back = screen.getByRole("button", { name: "Tilbake til start" });
+    expectOrder([button, back, tab, quizPanel, ...toggles]);
     fireEvent.click(toggles[0]);
     const links = Array.from(answer(listItems(quizList())[0]).querySelectorAll<HTMLElement>("a.page-link"));
     expect(links.map((link) => link.getAttribute("href"))).toEqual([`${DEMO_PDF}#page=3`, `${DEMO_PDF}#page=6`]);
-    expectOrder([button, tab, quizPanel, toggles[0], ...links, ...toggles.slice(1)]);
+    expectOrder([button, back, tab, quizPanel, toggles[0], ...links, ...toggles.slice(1)]);
   });
 
   test("with Sammendrag selected, the quiz list already exists in the hidden panel; nothing of it is focusable (QP5)", async () => {

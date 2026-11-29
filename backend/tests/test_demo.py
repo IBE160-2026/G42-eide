@@ -855,9 +855,10 @@ def test_readme() -> None:
     # Replacement before final submission.
     assert "skal erstattes med resultater fra en godkjent, faktisk KI-kjøring før endelig innlevering" in text
     assert "samples/PROVENANCE.md" in text
-    # The backend demo endpoint exists; the frontend demo screen does not yet.
-    assert "demo-endepunkt (POST /api/demo)" in text
-    assert "Demoskjermen i frontend, opplasting og generering av egne resultater kommer i senere stories" in text
+    # The demo screen exists (Story 1.21, D6); uploads and own generation come later.
+    assert "I demomodus (standard) viser appen et ferdig eksempel basert på den medfølgende eksempelforelesningen" in text
+    assert "Opplasting og generering av egne resultater kommer i senere stories" in text
+    assert "Demoskjermen i frontend" not in text
     assert "appen har ingen funksjoner ennå" not in text  # the outdated sentence is gone
     # No claim of a real AI run: every sentence about a real KI run negates it or states the
     # replacement duty.

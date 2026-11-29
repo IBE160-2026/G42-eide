@@ -10,7 +10,7 @@ Repoet inneholder gruppens applikasjon og dokumentasjon av utvikling, testing og
 
 ## Kjøre prosjektet lokalt
 
-AI Study Buddy består av en backend (FastAPI, i `backend/`) og en frontend (Next.js, i `frontend/`). Backend har nå et demo-endepunkt (`POST /api/demo`) som behandler den medfølgende eksempel-PDF-en og returnerer forhåndslagde studieresultater. Demoskjermen i frontend, opplasting og generering av egne resultater kommer i senere stories. Ingen API-nøkkel er nødvendig for å kjøre demomodusen eller testene.
+AI Study Buddy består av en backend (FastAPI, i `backend/`) og en frontend (Next.js, i `frontend/`). I demomodus (standard) viser appen et ferdig eksempel basert på den medfølgende eksempelforelesningen, med Sammendrag, Nøkkelbegreper, Flashkort, Quiz og lenker til sidene i eksempel-PDF-en. Opplasting og generering av egne resultater kommer i senere stories. Ingen API-nøkkel er nødvendig for å kjøre demomodusen eller testene.
 
 ### Demoresultater (midlertidige)
 
@@ -50,6 +50,16 @@ npm run dev
 ```
 
 Frontend kjører da på `http://localhost:3000`. På Windows (PowerShell) kan du bruke `Copy-Item .env.example .env.local` i stedet for `cp`.
+
+### Prøve demoen
+
+1. Start backend og frontend som beskrevet over.
+2. Åpne `http://localhost:3000`.
+3. Trykk **Vis eksempel**. Resultatene vises i fanene Sammendrag, Nøkkelbegreper, Flashkort og Quiz.
+4. Lenkene «PDF-side N» åpner eksempel-PDF-en på riktig side i en ny fane.
+5. **Tilbake til start** tar deg tilbake til startskjermen.
+
+Når avhengighetene er installert (`uv sync` og `npm install`), trenger demoen ingen internettforbindelse: frontend kjører på `localhost:3000` og backend, med eksempel-PDF-en, på `127.0.0.1:8000`.
 
 ### Tester
 

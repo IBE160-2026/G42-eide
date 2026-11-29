@@ -612,11 +612,12 @@ describe("demo S4 on the page: the flashcard deck", () => {
     const showAnswer = toggle(deckPanel);
     const previous = navButton(deckPanel, "Forrige");
     const next = navButton(deckPanel, "Neste");
-    expect(focusOrder(main())).toEqual([button, tab, deckPanel, showAnswer, previous, next]);
+    const back = screen.getByRole("button", { name: "Tilbake til start" });
+    expect(focusOrder(main())).toEqual([button, back, tab, deckPanel, showAnswer, previous, next]);
     fireEvent.click(showAnswer);
     const link = answer(deckPanel).querySelector("a.page-link") as HTMLElement;
     expect(link).not.toBeNull();
-    expect(focusOrder(main())).toEqual([button, tab, deckPanel, showAnswer, link, previous, next]);
+    expect(focusOrder(main())).toEqual([button, back, tab, deckPanel, showAnswer, link, previous, next]);
   });
 
   test("after switching to Quiz and back, the current card and its revealed answer are kept (FP5)", async () => {

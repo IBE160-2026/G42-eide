@@ -481,12 +481,18 @@ describe("demo S4 on the page: the key concepts and their page links", () => {
     }
   });
 
-  test("focus order: Vis eksempel, the Nøkkelbegreper tab, the panel, then its six links (KP4)", async () => {
+  test("focus order: Vis eksempel, Tilbake til start, the Nøkkelbegreper tab, the panel, then its six links (KP4)", async () => {
     const button = await showResults();
     const tab = selectKeyConcepts();
     const links = conceptLinks();
     expect(links).toHaveLength(6);
-    expect(focusOrder(main())).toEqual([button, tab, panel("key-concepts"), ...links]);
+    expect(focusOrder(main())).toEqual([
+      button,
+      screen.getByRole("button", { name: "Tilbake til start" }),
+      tab,
+      panel("key-concepts"),
+      ...links,
+    ]);
   });
 
   test("with Sammendrag selected, the concept links are hidden and out of the focus order (KP5)", async () => {

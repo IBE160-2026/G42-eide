@@ -183,10 +183,11 @@ describe("demo S4 on the page: the summary and its page links", () => {
     }
   });
 
-  test("focus order: Vis eksempel, the Sammendrag tab, the panel, then its links in page order (PS4)", async () => {
+  test("focus order: Vis eksempel, Tilbake til start, the Sammendrag tab, the panel, then its links in page order (PS4)", async () => {
     const button = await showResults();
     expect(focusOrder(main())).toEqual([
       button,
+      screen.getByRole("button", { name: "Tilbake til start" }),
       screen.getByRole("tab", { name: "Sammendrag" }),
       panel("summary"),
       ...summaryLinks(),
