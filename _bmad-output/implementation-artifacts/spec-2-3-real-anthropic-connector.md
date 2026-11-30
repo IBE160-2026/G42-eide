@@ -188,3 +188,42 @@ Tests: `backend/tests/test_real_connector.py`, with the **real SDK** on an `http
 | R335-12 | MINOR | Applied: RC12 |
 | R335-13 | MINOR | Applied: D10, RC4; Story 3.1 duty |
 | R335-14 to 17 | NOTE | Applied: D8, RC16, RC1, fact 8; R335-17 accepted as a limit |
+
+**Checkpoint 336, independent code review** (a reviewer that did not write the code; scratch copy, installed SDK on fake transports and a fake socket backend): PASS WITH FINDINGS, 0 BLOCKER, 0 MAJOR, 6 MINOR, 6 NOTE. No spending bypass, retry, redirect or credential or document leak. It confirmed the frozen hash, D1–D12 against the code, the Checkpoint 335 corrections, CC-23 without weakened assertions, and SV-23.
+
+| Finding | Severity | Disposition |
+|---|---|---|
+| R336-01 | MINOR | Fixed: a non-`ConnectorError` could escape on absurd token counts; the usage text is built inside the `try` (RC13, RC14) |
+| R336-02 | MINOR | Fixed: the reply's bytes must be UTF-8; wrong bytes were replaced before (RC13) |
+| R336-03 | MINOR | Fixed: the diagnostic line shows the reply's own status (RC25) |
+| R336-04 | MINOR | Closed: RC14 also checks attributes, module globals and warnings |
+| R336-05 | MINOR | Closed for the new test file; other files can still depend on an unusable proxy setting of the computer |
+| R336-06 | MINOR | Closed: nine surviving mutants now have tests |
+| R336-07 | NOTE | Recorded below |
+| R336-08, 09 | NOTE | Accepted; `issues.md` |
+| R336-10 | NOTE | Recorded below |
+| R336-11 | NOTE | Existing behaviour of FastAPI's import, unchanged |
+| R336-12 | NOTE | Fixed: no frame of a refusal holds the key (RC5) |
+
+The author closed the findings after the review; the reviewer did not review them again.
+
+**Implementation notes, outside the frozen block:**
+
+- **Raw replies (R336-07).** The connector calls `messages.with_raw_response.create` and `.count_tokens` and reads the reply's JSON envelope itself. The probe passed, but the tests then showed that the SDK *converts* wrong types in optional integer fields (`true` and `"1"` become `1`), which D8 calls a malformed reply; fact 11 says only "without validation". The raw reply makes D8 exact. Same method, one request, no retry; both calls carry one fixed header, `X-Stainless-Raw-Response: raw`. The AI's text is still parsed only by Gate 2.
+- **Packages (R336-10).** Fact 1 calls `opentelemetry-api` new. It was already locked, through FastAPI. `uv add` added four packages (`anthropic` 2.3.0, `docstring-parser` 0.18.0, `jiter` 0.19.0, `sniffio` 1.3.1) and upgraded none, so D1 holds.
+
+## Verification record (Checkpoint 336, 2026-11-30)
+
+| Check | Result |
+|---|---|
+| Installed SDK | `anthropic` 2.3.0; its source equals the wheel read at Checkpoint 335; no known advisory (OSV) for it or its dependencies |
+| Probe before product code | facts 3–4 and 6–11 observed on a fake transport; also `SSLKEYLOGFILE` is ignored |
+| RC1–RC26, `test_real_connector.py` | 463 passed |
+| Full backend suite, on the final files | 2,007 passed, exit 0 (1,539 + 463 + 5 in `test_config.py`) |
+| Selected mutations (scratch copy, control passes, final files) | 158 of 158 killed |
+| Frontend | unchanged, not run locally; CI runs it |
+| Manual, paid or provider calls | none |
+
+The last mutation round before the final files had three survivors of 160: an untested empty `content` (test added), a redundant line (removed) and a typing-only guard (equivalent, left out of the count). An earlier full run (2,004 passed) preceded these last edits.
+
+**Limits:** every result is the app and the installed SDK against a **fake transport**. Nothing shows how the provider behaves: acceptance of the schema, count accuracy, charging, real error texts, compilation time, output quality. Linux was not run locally; CI does.
