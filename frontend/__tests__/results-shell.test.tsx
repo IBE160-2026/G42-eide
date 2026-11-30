@@ -219,10 +219,9 @@ describe("the results shell (S1–S4)", () => {
     await renderHome("real");
     expect(screen.queryByRole("tablist")).toBeNull();
     expect(document.querySelector(".notice-warning")).toBeNull();
-    expect(document.querySelector(".notice-info")).toBeNull();
+    // Story 2.4 (SV-24): the external-AI notice is there; no notice in the results area.
+    expect(resultsSection().querySelector(".notice-info")).toBeNull();
     expect(document.querySelector(".upload-bar-locked")).toBeNull();
-    expect(resultsSection().children).toHaveLength(0);
-    expect(uploadSection().children).toHaveLength(0);
   });
 });
 

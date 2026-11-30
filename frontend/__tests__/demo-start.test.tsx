@@ -966,16 +966,16 @@ describe("startup retry focus (F) and real mode (G1)", () => {
     expect(document.activeElement).toBe(showExample());
   });
 
-  test("successful Prøv igjen in real mode focuses the header h1 (F2)", async () => {
+  test("successful Prøv igjen in real mode focuses Last opp (F2; Story 2.4, SV-24)", async () => {
     await failThenRetry("real");
-    expect(document.activeElement).toBe(screen.getByRole("heading", { level: 1 }));
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Last opp" }));
   });
 
-  test("real mode: no banner, no demo controls, both sections empty (G1)", async () => {
+  test("real mode: no banner, no demo controls (G1; Story 2.4, SV-24)", async () => {
     await renderHome("real");
     expect(document.querySelector(".demo-banner")).toBeNull();
-    expect(uploadSection().children).toHaveLength(0);
-    expect(resultsSection().children).toHaveLength(0);
+    expect(document.querySelector(".demo-guidance")).toBeNull();
+    expect(document.querySelector(".settings-note")).toBeNull();
     expect(screen.queryByRole("button", { name: "Vis eksempel" })).toBeNull();
   });
 });

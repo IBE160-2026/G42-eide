@@ -8,6 +8,9 @@ import { registerStartupFocusTarget } from "../lib/focus-target";
 import { fakeResponse, stubControllableFetch, validStatus } from "./status-fixtures";
 
 const HEADLINE = "Får ikke kontakt med appens server";
+/** The real-mode S1 guidance (Story 2.4, SV-24). */
+const REAL_GUIDANCE =
+  "Last opp en PDF- eller TXT-fil (maks 10 MB) for å få sammendrag, nøkkelbegreper, flashkort og quizspørsmål. PDF-filer får også sidehenvisninger.";
 const ACTION = "Sjekk at serveren er startet, og trykk «Prøv igjen».";
 
 let requests: ReturnType<typeof stubControllableFetch>["requests"];
@@ -103,11 +106,11 @@ describe("S0 Starter …", () => {
     expect(requests[0].init.cache).toBe("no-store");
   });
 
-  test("first-load success: Starter … gone, Resultater empty, focus not moved", async () => {
+  test("first-load success: Starter … gone, only the guidance in Resultater, focus not moved", async () => {
     render(<Home />);
     await settle(0, fakeResponse(200, { ...validStatus(), mode: "real" }));
-    expect(results().textContent).toBe("");
-    expect(results().children).toHaveLength(0);
+    expect(results().textContent).toBe(REAL_GUIDANCE);
+    expect(results().children).toHaveLength(1);
     expect(document.activeElement).toBe(document.body);
     expect(screen.getByRole("status").textContent).toBe("");
     expect(vi.getTimerCount()).toBe(0);
@@ -247,16 +250,16 @@ describe("Prøv igjen", () => {
     expect(document.activeElement).toBe(headline());
   });
 
-  test("retry success without a registered target: S0x gone, focus on the header h1", async () => {
+  test("retry success in real mode: S0x gone, focus on Last opp (Story 2.4, SV-24)", async () => {
     await renderFailed();
     const button = retryButton();
     button.focus();
     fireEvent.click(button);
     await settle(1, fakeResponse(200, { ...validStatus(), mode: "real" }));
 
-    expect(results().textContent).toBe("");
+    expect(results().textContent).toBe(REAL_GUIDANCE);
     expect(title().id).toBe("app-title");
-    expect(document.activeElement).toBe(title());
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Last opp" }));
   });
 });
 
@@ -450,7 +453,7 @@ test("strict mode: the first request is aborted by cleanup without showing S0x",
   expect(results().textContent).toBe("Starter …");
   expect(requests[1].signal.aborted).toBe(false);
   await settle(1, fakeResponse(200, { ...validStatus(), mode: "real" }));
-  expect(results().textContent).toBe("");
+  expect(results().textContent).toBe(REAL_GUIDANCE);
   expect(document.activeElement).toBe(document.body);
 });
 
