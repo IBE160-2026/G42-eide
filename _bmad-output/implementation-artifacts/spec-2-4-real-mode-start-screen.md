@@ -149,3 +149,39 @@ Tests: `frontend/__tests__/real-start.test.tsx` (the real `<Home />` with a fake
 | R342-04: Chrome's link name has an extra space | NOTE | fact 7, Q4 |
 | R342-05: an expected value in RS7 was wrong (10,433,331 bytes is `9,9`) | MINOR | RS7 corrected, 10,433,332 added |
 | R342-06: rounding can show a limit slightly too high | NOTE | Resolved at Checkpoint 343, before freezing: D6 and RS7 round down |
+
+**Checkpoint 343, normal code review** (by the author; no independent review for this story):
+
+| Finding | Severity | Disposition |
+|---|---|---|
+| R343-01: the browser check's isolation rule also blocked `localhost`, so it first measured nothing | MINOR (check only) | page served on 127.0.0.1; the check fails without its elements |
+| R343-02: a layout check that finds nothing could be vacuous | MINOR (check only) | four negative controls added; all detected |
+| R343-03: the handler guard of `Generer` would be untested through the page alone, because the page passes no handler | MINOR | tested on the component with a handler, without and with a file |
+
+No product defect was found.
+
+## Verification record (Checkpoint 343, 2026-11-30)
+
+| Check | Result |
+|---|---|
+| RS1–RS18 | 44 new tests pass (26 + 12 + 6) |
+| RS19, headless Chrome 158, built page | 64 checks pass, 0 fail, including four negative controls; demo S1 (DOM, positions and styles) identical to `main` at all seven widths |
+| RS20, full frontend suite on the final code | 691 passed in 30 files (647 + 44); only CC-24's edits |
+| Lint, type check with generated types, production build | pass |
+| Dependencies | `package.json`, the lockfile and the installed modules unchanged (SHA-256) |
+| Backend | unchanged, not run locally; CI runs it |
+| Manual smoke check (status-only stub) | developer-reported: all passed; see below |
+
+**Manual smoke check (developer-reported, 2026-11-30).** The developer reported that all smoke checks passed, with these details. Nothing in this table was observed by Claude Code.
+
+| Check | Reported detail |
+|---|---|
+| SM2, SM4: notice and guidance | both visible |
+| SM3: privacy link | opened in a separate tab |
+| SM5: settings | language changed to `Engelsk`, detail level to `Detaljert`, course code `LOG 201` entered |
+| SM7: guarded buttons | `Last opp` and `Generer` stayed guarded; no file picker and no generation |
+| SM1: `Prøv igjen`; SM6: `Tab` order and focus rings; SM8: demo | covered by "all passed"; no detail given |
+
+Automated evidence for the same points is separate: RS6, RS16 and RS19 (focus, tab order, rings, demo comparison), RS3 and RS13–RS15.
+
+**Limits:** RS19 is headless Chrome 158 on Windows with an answered `/api/status`; other browsers, real zoom and screen readers are not covered (2.11, 3.6). Requests from a new tab opened by the link were stopped by name resolution, so the page itself was not loaded there.
