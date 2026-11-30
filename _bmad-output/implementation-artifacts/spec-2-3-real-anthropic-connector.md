@@ -2,7 +2,7 @@
 title: 'Story 2.3: Real Anthropic connector'
 type: 'feature'
 created: '2026-11-29'
-status: 'ready-for-dev'
+status: 'done'
 route: 'dispatch'
 review_loop_iteration: 1
 context:
@@ -15,7 +15,7 @@ context:
 Freeze edits: status, the frozen markers and the "Decided questions" heading; no requirement, row or value changed. Whole file as presented at Handover A: 76fdf0813241f828efe9f063c3f0f0c2670ee4961464dea0b48882ffb8301906.
 Frozen-block SHA-256 (R235-01: CRLF to LF, the lines from "## Intent" through the last line matching ^\| RC\d+ , joined with LF, no trailing LF, UTF-8): 3f2bca4952160f2ff69ab7356161c635f1d04dfd5c4a8547ad0be312d8ef9268; 26 rows (RC1-RC26). The marker lines are excluded. -->
 
-> **Status:** approved and frozen at Checkpoint 336 (2026-11-30). Implemented in Handover B; `status` becomes `done` only after the merge.
+> **Status:** approved and frozen at Checkpoint 336 (2026-11-30). Implemented as `71d4664`; merged into `main` as `74d08d8` via PR #56 (2026-11-30); `status` is `done` since the closeout carried on Story 2.4's branch.
 
 <frozen-after-approval reason="human-owned intent — do not modify unless human renegotiates">
 
@@ -227,3 +227,29 @@ The author closed the findings after the review; the reviewer did not review the
 The last mutation round before the final files had three survivors of 160: an untested empty `content` (test added), a redundant line (removed) and a typing-only guard (equivalent, left out of the count). An earlier full run (2,004 passed) preceded these last edits.
 
 **Limits:** every result is the app and the installed SDK against a **fake transport**. Nothing shows how the provider behaves: acceptance of the schema, count accuracy, charging, real error texts, compilation time, output quality. Linux was not run locally; CI does.
+
+## Closeout (Checkpoint 338, 2026-11-30)
+
+- **Pull request:** [#56](https://github.com/IBE160-2026/G42-eide/pull/56), head `7a4c595ba903e607b17237e25aef1ee598bd2c58`; 4 commits (`1de9cbd`, `78bc5a2`, `71d4664`, `7a4c595`), 18 files, 2,078 insertions, 36 deletions. Created and merged by the developer.
+- **Merge:** `74d08d8f4d1ab11e163800d6d4170acbd4003b7a`, parents `5ba6706` and `7a4c595`; the merged tree equals the approved head's tree. CI run 46360664160: Backend (pytest, on Linux) and Frontend (Vitest) success.
+- **Carried forward:** the first approved real call and every other real-provider verification, the Story 3.1 duty and the limits review, all in `issues.md`. No provider call had been made at the merge.
+- The frozen block (26 rows) is unchanged.
+
+## First real call (Checkpoint 341, 2026-11-30)
+
+One TXT upload to `POST /api/generate` on the merged code (`74d08d8`), approved and run by the developer with `AI_CALL_CAP=1`. Not part of the story's acceptance; no automated test uses a key.
+
+| Evidence | Value | Source |
+|---|---|---|
+| Request | one upload, HTTP 200, 9.552402 s | developer-reported |
+| Log, count | `outcome=ok status=200 duration_ms=372 input_tokens=3171` | developer-reported |
+| Log, generate | `outcome=ok status=200 duration_ms=9152 input_tokens=3171 output_tokens=1798 stop=complete` | developer-reported |
+| Console | zero usage and cost, as of 16:56 UTC, before the call: **pending** | developer-reported |
+| Document | own Norwegian TXT, SHA-256 `7a56f604…d5ef`, unchanged | independently verified |
+| Response file | 3,980 bytes, SHA-256 `b83ffeb397daab027b118f8f66365f8f5a1e21791cb4803fa67a8f950d910aab`; `mode` real; 6 flashcards, 6 quiz items, 6 key concepts, distinct; every `pages` empty; `skipped_pages` empty; valid against `GenerationResponse` | independently verified |
+| Content | every statement traceable to the document; one spelling error («tør luft») and a few unidiomatic phrases | independently read; developer reviewed screenshots |
+| Arithmetic | 3,171 × 0.10 + 1,798 × 0.50 per million = USD 0.0012161; counted minus reported input = 0 | independently verified (from the reported numbers and documented prices) |
+
+**What it shows:** facts 2–5 hold for this request: the model, effort, schema and parameters are accepted, and for this document the count equals the reported input. **What it does not show:** the charge, PDF page references, English output, other detail levels, refusals, timeouts, error answers, a real browser or reliability. The response and the document are not committed.
+
+**Cleanup (Checkpoint 342).** Developer-reported: the two log lines saved to a local file outside the repository; the server shut down normally; `backend/.env` **kept** with the key, `AI_MODE` changed from `real` to `demo`, `AI_CALL_CAP` still 1; the configuration check printed `mode demo | key set True`; no second generation. (Checkpoints 338 and 341 had proposed deleting the file.) Independently verified without reading the file: it is ignored by Git, untracked and in no commit; processes 4704 and 65104 are gone and nothing listens on port 8000; the saved log holds exactly the two lines above.
