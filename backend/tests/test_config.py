@@ -36,6 +36,7 @@ def test_defaults(make_settings: MakeSettings) -> None:
     assert settings.ai_effort == "low"
     assert settings.ai_max_tokens == 16000
     assert settings.ai_timeout_seconds == 90
+    assert settings.ai_count_timeout_seconds == 20
     assert settings.ai_call_cap == 20
     assert settings.max_upload_bytes == 10485760
     assert settings.max_pdf_pages == 80
@@ -129,11 +130,12 @@ def test_integer_limits_must_be_positive(
     _assert_invalid_setting(make_settings, value)
 
 
+@pytest.mark.parametrize("name", ["AI_TIMEOUT_SECONDS", "AI_COUNT_TIMEOUT_SECONDS"])
 @pytest.mark.parametrize("value", ["0", "-1", "nan", "inf", "-inf"])
 def test_timeout_must_be_positive_and_finite(
-    monkeypatch: pytest.MonkeyPatch, make_settings: MakeSettings, value: str
+    monkeypatch: pytest.MonkeyPatch, make_settings: MakeSettings, name: str, value: str
 ) -> None:
-    monkeypatch.setenv("AI_TIMEOUT_SECONDS", value)
+    monkeypatch.setenv(name, value)
     _assert_invalid_setting(make_settings, value)
 
 

@@ -29,6 +29,8 @@ from app.contracts.errors import (
 from app.pipeline.failures import PassFailure
 
 LOGGER_NAME = "app.errors"
+# One content-free line per provider call (Story 2.3, D9).
+AI_LOGGER_NAME = "app.ai"
 logger = logging.getLogger(LOGGER_NAME)
 
 # Key in ``scope["state"]`` holding the request start time (``time.perf_counter()``).
@@ -196,20 +198,22 @@ class _CurrentStderrHandler(logging.StreamHandler):  # type: ignore[type-arg]
 
 
 def configure_logging() -> None:
-    """Set up logging (idempotent): Uvicorn's access log off, one ``app.errors`` handler.
+    """Set up logging (idempotent): Uvicorn's access log off, one handler each for
+    ``app.errors`` and ``app.ai``.
 
-    ``app.errors`` does not propagate, so no line is duplicated when the root logger
+    Neither propagates, so no line is duplicated when the root logger
     has handlers. The libraries in ``_LIBRARY_LOGGERS`` get a ``NullHandler``, so Python no
     longer prints their records to stderr as a last resort; their levels, filters and
     propagation stay unchanged.
     """
     logging.getLogger("uvicorn.access").disabled = True
-    if not any(isinstance(h, _CurrentStderrHandler) for h in logger.handlers):
-        handler = _CurrentStderrHandler()
-        handler.setFormatter(logging.Formatter("%(message)s"))
-        logger.addHandler(handler)
-    logger.setLevel(logging.INFO)
-    logger.propagate = False
+    for own in (logger, logging.getLogger(AI_LOGGER_NAME)):
+        if not any(isinstance(h, _CurrentStderrHandler) for h in own.handlers):
+            handler = _CurrentStderrHandler()
+            handler.setFormatter(logging.Formatter("%(message)s"))
+            own.addHandler(handler)
+        own.setLevel(logging.INFO)
+        own.propagate = False
     for name in _LIBRARY_LOGGERS:
         library = logging.getLogger(name)
         if not any(type(h) is logging.NullHandler for h in library.handlers):

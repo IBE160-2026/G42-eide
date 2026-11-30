@@ -2,7 +2,7 @@
 title: 'Story 2.2: Cost gate (call cap, token ceiling, paid-call counter)'
 type: 'feature'
 created: '2026-11-29'
-status: 'ready-for-dev'
+status: 'done'
 route: 'dispatch'
 review_loop_iteration: 1
 context:
@@ -15,7 +15,7 @@ context:
 Freeze edits: status, the frozen markers, the Q3 and Q4 tags and the "Decided questions" heading; no requirement, row or value changed. Whole file as presented at Handover A: 9a3c54306cea468b33b4ee9880d8aeea7f72949a54dd54b21a69e7730414fd4f.
 Frozen-block SHA-256 (R235-01: CRLF to LF, the lines from "## Intent" through the last line matching ^\| CG\d+ , joined with LF, no trailing LF, UTF-8): a52d398843adbe8ab95930bfabbca813f866c68feaea0a306c4b3c7af6b316a4; 23 rows (CG1-CG23). The marker lines are excluded. -->
 
-> **Status:** approved and frozen at Checkpoint 333 (2026-11-29). Implemented in Handover B; `status` becomes `done` only after the merge.
+> **Status:** approved and frozen at Checkpoint 333 (2026-11-29). Implemented as `e9f7f62`; merged into `main` as `5ba6706` via PR #55 (2026-11-29); `status` is `done` since the closeout carried on Story 2.3's branch.
 
 <frozen-after-approval reason="human-owned intent — do not modify unless human renegotiates">
 
@@ -185,3 +185,11 @@ The author closed the findings after the review; the reviewer did not review the
 Two of the 51 mutants survived at first. One ("count retried") was built so that it changed nothing and was corrected. The other ("lock released early") showed a gap in CG11, which now asserts one lock acquisition around the whole sequence. Two further mutants that duplicated others were replaced.
 
 **Limits:** no provider was contacted; the provider statements under "Verified facts" are documentation claims. The safeguards follow the settings, not the connector, until Story 2.3 fulfils D11 (e). The counter is per process and resets at restart.
+
+## Closeout (Checkpoint 335, 2026-11-29)
+
+- **Pull request:** [#55](https://github.com/IBE160-2026/G42-eide/pull/55), head `276b46431321a281b5ecb87d8edfa1a15410e6c1`; 4 commits (`b06d0c4`, `679d898`, `e9f7f62`, `276b464`), 14 files, 1,153 insertions, 19 deletions. Created and merged by the developer.
+- **Merge:** `5ba67064af8b676ce767c8cd19f50463df967170`, parents `2cead45` and `276b464`; the merged tree equals the approved head's tree. CI run 46296643907: Backend (pytest) and Frontend (Vitest) success.
+- **Verified fact 2, later documentation** (read at Checkpoint 335, not measured): Anthropic's billing article says that failed requests are not charged, but that a request on track to succeed is charged when the client disconnects or times out; some refusals are billed. D5's rule (every started generation counts) is unchanged.
+- **Carried forward:** the Story 2.3 and 3.1 duties (D11) and the limits review, all in `issues.md`.
+- The frozen block (23 rows) is unchanged.
