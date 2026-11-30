@@ -204,8 +204,10 @@ def spy_app(make_settings: Callable[..., Settings]) -> AppFactory:
 
 @pytest.fixture
 def real_app(make_settings: Callable[..., Settings]) -> FastAPI:
-    """A real-mode app; the test sets ``generate_runner``."""
-    return create_app(make_settings(ai_mode="real", anthropic_api_key=FAKE_KEY))
+    """A real-mode app without a runner; the test sets ``generate_runner``."""
+    application = create_app(make_settings(ai_mode="real", anthropic_api_key=FAKE_KEY))
+    application.state.generate_runner = None
+    return application
 
 
 def reply_json(pages: list[int]) -> str:
@@ -533,15 +535,22 @@ def test_d2_order_of_refusals(real_app: FastAPI, spy_app: AppFactory) -> None:
     assert_too_large(send_form(application, form(file_part()), content_type=None, **huge))  # before the type
 
 
-def test_ur10_real_mode_creates_no_connector(
+def test_ur10_real_mode_creates_no_demo_connector_and_one_runner(
     make_settings: Callable[..., Settings], monkeypatch: pytest.MonkeyPatch
 ) -> None:
     def refuse(*args: Any, **kwargs: Any) -> Any:
-        raise AssertionError("real mode created a connector or a runner")
+        raise AssertionError("real mode created a demo connector")
+
+    runners: list[PassRunner] = []
+
+    def recorded(**kwargs: Any) -> PassRunner:
+        runners.append(PassRunner(**kwargs))
+        return runners[-1]
 
     monkeypatch.setattr("app.application.DemoConnector", refuse)
-    monkeypatch.setattr("app.application.PassRunner", refuse)
-    create_app(make_settings(ai_mode="real", anthropic_api_key=FAKE_KEY))
+    monkeypatch.setattr("app.application.PassRunner", recorded)
+    application = create_app(make_settings(ai_mode="real", anthropic_api_key=FAKE_KEY))
+    assert runners == [application.state.generate_runner]
 
 
 # --- form rules (UR11, UR12) ----------------------------------------------------------------

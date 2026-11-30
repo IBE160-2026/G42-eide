@@ -6,8 +6,8 @@ is fixed, and nothing of the body is read before step 6:
 1. demo mode: ``demo_mode_no_uploads`` (403);
 2. an ``Origin`` other than the app's own: ``invalid_request``. A multipart POST needs no
    CORS preflight, so CORS alone would not stop another website from starting a pass;
-3. no ``state.generate_runner``: ``ai_unavailable``. Real mode fails closed until the real
-   connector exists (Story 2.3);
+3. no ``state.generate_runner``: ``ai_unavailable``. An app without a runner fails closed;
+   real mode has the real connector's runner (Story 2.3);
 4. a declared length above the file limit plus the multipart overhead: ``file_too_large``.
    The header can only refuse; a missing or misleading one leaves the decision to step 6;
 5. a content type that is not multipart with a boundary: ``invalid_request``;

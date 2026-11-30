@@ -789,7 +789,7 @@ def test_cg23_app_wiring(make_settings: MakeSettings, mode: dict[str, Any]) -> N
     application = create_app(make_settings(**mode))
     assert type(application.state.pass_guard) is PassGuard
     assert application.state.pass_guard.paid_calls == 0
-    assert application.state.generate_runner is None
+    assert (application.state.generate_runner is None) == (not mode)
     if not mode:
         assert application.state.demo_runner._guard is application.state.pass_guard
 

@@ -10,11 +10,24 @@ from app.api.demo import router as demo_router
 from app.api.errors import CatchAllMiddleware, configure_logging, register_error_handlers
 from app.api.generate import router as generate_router
 from app.api.status import router as status_router
-from app.config import Settings, SettingsRefused, load_settings
+from app.config import Settings, SettingsRefused, load_settings, refuse_unsafe_sdk_environment
 from app.connectors.demo import DemoConnector
 from app.pipeline.pass_guard import PassGuard
 from app.pipeline.pass_runner import PassRunner
 from app.samples import DEMO_FIXTURE, SAMPLE_PDF, SAMPLES_DIR
+
+
+def build_real_runner(settings: Settings, guard: PassGuard) -> PassRunner:
+    """The only way to build a runner on the real connector (Story 2.3, D10).
+
+    The spending safeguards follow the runner's settings, so the connector and the runner get
+    the same object. The SDK is imported here, in real mode only, after its environment has
+    been checked.
+    """
+    refuse_unsafe_sdk_environment()
+    from app.connectors.real import RealConnector
+
+    return PassRunner(connector=RealConnector(settings), settings=settings, guard=guard)
 
 
 def create_app(settings: Settings) -> FastAPI:
@@ -23,8 +36,8 @@ def create_app(settings: Settings) -> FastAPI:
     application.state.settings = settings
     # One pass lock per app instance, shared by every route's PassRunner (AD-16, D6).
     application.state.pass_guard = PassGuard()
-    # Demo mode: one demo runner on the shared guard (Story 1.13, D1). Real mode builds no
-    # connector of any kind; ``POST /api/demo`` then refuses with ``demo_not_enabled``.
+    # Demo mode: one demo runner on the shared guard (Story 1.13, D1). Real mode builds
+    # no demo connector; ``POST /api/demo`` then refuses with ``demo_not_enabled``.
     if settings.ai_mode == "demo":
         application.state.demo_runner = PassRunner(
             connector=DemoConnector(SAMPLES_DIR / DEMO_FIXTURE),
@@ -35,9 +48,10 @@ def create_app(settings: Settings) -> FastAPI:
     else:
         application.state.demo_runner = None
         application.state.demo_sample_pdf = None
-    # Uploads (Story 2.1): no runner in either mode. Real mode refuses uploads until the real
-    # connector (Story 2.3) exists behind the cost gate (Story 2.2).
-    application.state.generate_runner = None
+    # Uploads (Story 2.1): the real connector behind the cost gate, in real mode only.
+    application.state.generate_runner = (
+        build_real_runner(settings, application.state.pass_guard) if settings.ai_mode == "real" else None
+    )
     register_error_handlers(application)
     # The last-added middleware is outermost: CORS → catch-all → exception handlers → router.
     application.add_middleware(CatchAllMiddleware)
@@ -64,4 +78,9 @@ def load_settings_or_exit() -> Settings:
 
 def build_app() -> FastAPI:
     """Build the app from the environment and ``backend/.env``."""
-    return create_app(load_settings_or_exit())
+    settings = load_settings_or_exit()
+    try:
+        return create_app(settings)
+    except SettingsRefused as refusal:
+        message = str(refusal)
+    raise SystemExit(message)

@@ -4,6 +4,7 @@ Values come from the environment and ``backend/.env`` only. ``AI_MODE`` defaults
 ``demo``; ``real`` without an API key refuses to start and never falls back (AR-5).
 """
 
+import os
 from pathlib import Path
 from typing import Annotated
 from urllib.parse import urlsplit
@@ -26,6 +27,10 @@ INVALID_SETTINGS_MESSAGE = (
     "Backend starter ikke: en innstilling i miljøet eller backend/.env har ugyldig verdi."
 )
 
+# Variables of the provider SDK that have no setting here and that its client cannot be told to
+# ignore: one logs whole requests, the other can replace the API key's header (Story 2.3, D2).
+UNSAFE_SDK_VARIABLES = ("ANTHROPIC_LOG", "ANTHROPIC_CUSTOM_HEADERS")
+
 _MISSING_KEY_ERROR = "missing_api_key"
 
 PositiveFiniteFloat = Annotated[float, Field(gt=0, allow_inf_nan=False)]
@@ -36,6 +41,12 @@ class SettingsRefused(Exception):
 
     The message is a fixed Norwegian text and never contains a setting value.
     """
+
+
+def refuse_unsafe_sdk_environment() -> None:
+    """Real mode only: refuse before the SDK is imported, because importing it acts on them."""
+    if any(os.environ.get(name, "").strip() for name in UNSAFE_SDK_VARIABLES):
+        raise SettingsRefused(INVALID_SETTINGS_MESSAGE)
 
 
 def _is_single_origin(value: str) -> bool:
@@ -79,7 +90,9 @@ class Settings(BaseSettings):
     ai_model: str = "claude-haiku-5-5"
     ai_effort: str = "low"
     ai_max_tokens: PositiveInt = 16000
+    # Limits for each network operation, not deadlines for a whole call.
     ai_timeout_seconds: PositiveFiniteFloat = 90
+    ai_count_timeout_seconds: PositiveFiniteFloat = 20
     # Spending safeguards (Story 2.2). A cap of 0 refuses every paid call. The margin allows
     # for the provider's token count being an estimate.
     ai_call_cap: NonNegativeInt = 20
