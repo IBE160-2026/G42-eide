@@ -24,14 +24,17 @@ import PageLinks from "./PageLinks";
  *   click for Enter and Space as well). The buttons are never re-keyed, so focus stays on the
  *   pressed button (UX-DR-18, D8).
  * - An empty deck renders nothing, after all hook calls (D5).
- * - Term and answer are plain text nodes; no heading, no `lang`, no `role`, no `aria-label`.
+ * - Term and answer are plain text nodes; no heading, no `role`, no `aria-label`. `textLang`
+ *   marks only those two (Story 2.6, D8).
  */
 export default function FlashcardDeck({
   cards,
   pdfSource,
+  textLang,
 }: {
   cards: readonly ValidatedFlashcard[];
   pdfSource: string | null;
+  textLang?: "en";
 }) {
   const [index, setIndex] = useState(0);
   const [revealedCards, setRevealedCards] = useState<ReadonlySet<number>>(() => new Set());
@@ -67,7 +70,7 @@ export default function FlashcardDeck({
     <div className="flashcard-deck">
       <p className="flashcard__counter" aria-live="polite" aria-atomic="true">{`Kort ${index + 1} av ${cards.length}`}</p>
       <div className="flashcard">
-        <p className="flashcard__term">{card.front}</p>
+        <p className="flashcard__term" lang={textLang}>{card.front}</p>
         <button
           type="button"
           className="button-secondary flashcard__toggle"
@@ -78,7 +81,7 @@ export default function FlashcardDeck({
           {revealed ? "Skjul svar" : "Vis svar"}
         </button>
         <div id={answerId} className="flashcard__answer" hidden={!revealed}>
-          <p className="flashcard__answer-text">{card.back}</p>
+          <p className="flashcard__answer-text" lang={textLang}>{card.back}</p>
           <PageLinks pages={card.pages} pdfSource={pdfSource} />
         </div>
       </div>

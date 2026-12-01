@@ -2,6 +2,7 @@ import { fileKind } from "../lib/file-check";
 import { formatFileSizeMb } from "../lib/format";
 import ErrorIcon from "./ErrorIcon";
 import FileIcon from "./FileIcon";
+import LockIcon from "./LockIcon";
 
 /** The id of the problem text; `Last opp` and `Generer` are described by it. */
 export const FILE_PROBLEM_ID = "real-file-problem";
@@ -13,16 +14,19 @@ export const FILE_PROBLEM_ID = "real-file-problem";
  *
  * Not interactive and not a live region. The name is a text node, so markup in it is inert;
  * `<bdi>` keeps bidirectional characters in it from reordering the text around it. The type
- * comes from the real extension; an unsupported type is not named.
+ * comes from the real extension; an unsupported type is not named. In the locked bar a
+ * decorative padlock follows (Story 2.6, D3).
  */
 export default function FileChip({
   name,
   size,
   problem,
+  locked = false,
 }: {
   name: string;
   size: number;
   problem: string | null;
+  locked?: boolean;
 }) {
   const kind = fileKind(name);
   const shownSize = `${formatFileSizeMb(size)} MB`;
@@ -40,6 +44,7 @@ export default function FileChip({
           </p>
         )}
       </div>
+      {locked && <LockIcon className="file-chip__icon" />}
     </div>
   );
 }

@@ -330,34 +330,20 @@ describe("problems and Generer (FC13–FC15, FC17)", () => {
   });
 
   test("Generer: unavailable, never natively disabled, and guarded, without a valid file (FC15)", async () => {
-    const onGenerate = vi.fn();
-    render(<AppStatusProvider><RealProvider><RealControls onGenerate={onGenerate} /></RealProvider></AppStatusProvider>);
+    render(<AppStatusProvider><RealProvider><RealControls /></RealProvider></AppStatusProvider>);
     await reply();
     const generate = screen.getByRole("button", { name: "Generer" });
-    for (const make of [null, BAD_TYPE, TOO_BIG, GOOD, BAD_TYPE]) {
+    for (const make of [null, BAD_TYPE, TOO_BIG, GOOD, BAD_TYPE, GOOD]) {
       if (make !== null) change(make());
       const valid = make === GOOD;
       expect(generate.getAttribute("aria-disabled")).toBe(valid ? null : "true");
       expect(generate.hasAttribute("disabled")).toBe(false);
-      onGenerate.mockClear();
+      if (valid) continue; // a press would start a generation (Story 2.6, CC-26)
       fireEvent.click(generate);
-      expect(onGenerate).toHaveBeenCalledTimes(valid ? 1 : 0);
-      if (valid) expect(onGenerate).toHaveBeenCalledWith();
+      expect(fetchMock).toHaveBeenCalledTimes(1);
     }
-  });
-
-  test("interim: with a valid file the page's Generer is available and starts nothing (FC17)", async () => {
-    await renderReal();
-    await choose(GOOD());
-    const generate = button("Generer");
-    generate.focus();
-    const before = document.body.innerHTML;
     fireEvent.click(generate);
-    fireEvent.click(generate, { detail: 0 });
-    await tick();
-    expect(document.body.innerHTML).toBe(before);
-    expect(document.activeElement).toBe(generate);
-    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(requests.map((request) => request.init.method)).toEqual(["GET", "POST"]);
   });
 
   test("descriptions: guidance in S1, the problem, nothing when valid (FC14)", async () => {
@@ -451,7 +437,8 @@ describe("the rest of the page (FC19–FC22)", () => {
     await renderReal();
     for (const make of [GOOD, BAD_TYPE, TOO_BIG, () => file("b.txt", 0), () => file("akkurat.pdf", LIMIT)]) {
       await choose(make()); // its own read methods throw
-      fireEvent.click(button("Generer"));
+      // A valid file is sent by a press (Story 2.6, CC-26).
+      if (button("Generer").hasAttribute("aria-disabled")) fireEvent.click(button("Generer"));
       await tick();
     }
     await act(async () => {

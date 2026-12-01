@@ -253,8 +253,8 @@ function chooseFile(): void {
 }
 
 describe("the buttons (RS13–RS15)", () => {
-  async function renderControls(props: Parameters<typeof RealControls>[0]) {
-    render(<AppStatusProvider><RealProvider><RealControls {...props} /></RealProvider></AppStatusProvider>);
+  async function renderControls() {
+    render(<AppStatusProvider><RealProvider><RealControls /></RealProvider></AppStatusProvider>);
     await reply(realStatus());
     return screen.getByRole("button", { name: "Generer" });
   }
@@ -274,26 +274,16 @@ describe("the buttons (RS13–RS15)", () => {
   });
 
   test("the guard itself: no file, no call (RS13)", async () => {
-    const onGenerate = vi.fn();
-    pressEveryWay(await renderControls({ onGenerate }));
-    expect(onGenerate).not.toHaveBeenCalled();
+    pressEveryWay(await renderControls());
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
-  test("with a file: available, one call per activation (RS14)", async () => {
-    const onGenerate = vi.fn();
-    const generate = await renderControls({ onGenerate });
+  test("with a file: available, one request from an activation (RS14; Story 2.6, CC-26)", async () => {
+    const generate = await renderControls();
     chooseFile();
     expect(generate.hasAttribute("aria-disabled")).toBe(false);
     fireEvent.click(generate);
-    expect(onGenerate).toHaveBeenCalledTimes(1);
-    expect(onGenerate).toHaveBeenCalledWith();
-  });
-
-  test("with a file but no handler, nothing happens (RS14)", async () => {
-    const generate = await renderControls({});
-    chooseFile();
-    fireEvent.click(generate);
-    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(requests.map((request) => request.init.method)).toEqual(["GET", "POST"]);
   });
 
   test("Generer is described by the guidance (RS14)", async () => {
