@@ -1,22 +1,32 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
+import type { ChangeEvent } from "react";
 import type { DetailLevel, OutputLanguage, StatusResponse } from "../lib/contracts";
+import { fileProblemText } from "../lib/file-check";
 import { registerStartupFocusTarget } from "../lib/focus-target";
 import { useAppStatus } from "./AppStatusProvider";
+import FileChip, { FILE_PROBLEM_ID } from "./FileChip";
+import { useRealFlow } from "./RealProvider";
+import { announce } from "./StatusRegion";
 import UploadIcon from "./UploadIcon";
 
 /*
- * The real-mode upload bar (Story 2.4, D3, D4, D7), inside the `Opplasting og innstillinger`
- * section; real mode only.
+ * The real-mode upload bar (Story 2.4, D3, D4, D7; Story 2.5, D1, D2, D6–D8), inside the
+ * `Opplasting og innstillinger` section; real mode only.
  *
- * - `Last opp` is the focus target after a successful startup retry (G-2). Until Story 2.5
- *   gives it a file input it is aria-disabled and does nothing, so it does not look usable.
+ * - `Last opp` opens the browser's file picker through a hidden native input for one file. It
+ *   is the focus target after a successful startup retry (G-2); choosing a file moves no focus.
+ * - A chosen file, valid or not, replaces the previous one; a cancelled picker changes nothing.
+ *   The input's value is cleared, so the same file can be chosen again. The file is checked by
+ *   name and size only and is neither read nor sent.
+ * - Every choice is announced: the problem, or `Fil valgt: <filnavn>` (D-3).
  * - The settings come from `/api/status` (values, order and defaults) and have visible labels.
  *   Their values are local state; nothing is stored or sent.
- * - `Generer` is never natively disabled: without a file it is aria-disabled, stays focusable,
- *   is described by the guidance, and its handler does nothing (UX-DR-18). The page passes
- *   neither `fileReady` nor `onGenerate` yet, so nothing can be started (Story 2.6).
+ * - `Generer` is never natively disabled: without a valid file it is aria-disabled, stays
+ *   focusable, is described by the guidance or the problem, and its handler does nothing
+ *   (UX-DR-18). INTERIM: the page passes no `onGenerate` yet, so with a valid file it is
+ *   available but starts nothing; Story 2.6 must replace this.
  * - There is no form, so Enter in a field starts nothing (WCAG 3.2.2).
  */
 const LANGUAGE_LABELS: Record<OutputLanguage, string> = {
@@ -33,8 +43,6 @@ const DETAIL_LABELS: Record<DetailLevel, string> = {
 const MAX_COURSE_CODE_CHARS = 100;
 
 interface RealControlsProps {
-  /** Whether a usable file is chosen; `Generer` is unavailable without one. */
-  fileReady?: boolean;
   onGenerate?: () => void;
 }
 
@@ -46,10 +54,12 @@ export default function RealControls(props: RealControlsProps) {
 
 function RealUploadBar({
   status,
-  fileReady = false,
   onGenerate,
 }: RealControlsProps & { status: StatusResponse }) {
   const { output_language: languages, detail_level: levels } = status.options;
+  const { max_upload_bytes: maxBytes } = status.limits;
+  const { file, chooseFile } = useRealFlow();
+  const fileInput = useRef<HTMLInputElement>(null);
   const [language, setLanguage] = useState(languages.default);
   const [level, setLevel] = useState(levels.default);
   const [courseCode, setCourseCode] = useState("");
@@ -59,12 +69,39 @@ function RealUploadBar({
     [],
   );
 
+  const problem = file === null ? null : fileProblemText(file, maxBytes);
+  const fileReady = file !== null && problem === null;
+
+  function onFileChange(event: ChangeEvent<HTMLInputElement>) {
+    const chosen = event.target.files?.[0];
+    event.target.value = "";
+    if (chosen === undefined) return;
+    chooseFile(chosen);
+    announce(fileProblemText(chosen, maxBytes) ?? `Fil valgt: ${chosen.name}`);
+  }
+
   return (
     <div className="upload-bar">
-      <button type="button" className="button-primary" ref={registerFocusTarget} aria-disabled="true">
+      <button
+        type="button"
+        className="button-primary"
+        ref={registerFocusTarget}
+        aria-describedby={problem === null ? undefined : FILE_PROBLEM_ID}
+        onClick={() => fileInput.current?.click()}
+      >
         <UploadIcon />
         Last opp
       </button>
+      <input
+        ref={fileInput}
+        type="file"
+        className="sr-only"
+        tabIndex={-1}
+        aria-hidden="true"
+        accept={[".pdf", ".txt", ...status.accepted_types].join(",")}
+        onChange={onFileChange}
+      />
+      {file !== null && <FileChip name={file.name} size={file.size} problem={problem} />}
       <div className="settings-field">
         <label htmlFor="real-output-language">Språk på resultatene</label>
         <select
@@ -109,7 +146,7 @@ function RealUploadBar({
         type="button"
         className="button-primary"
         aria-disabled={fileReady ? undefined : "true"}
-        aria-describedby="real-guidance"
+        aria-describedby={problem !== null ? FILE_PROBLEM_ID : file === null ? "real-guidance" : undefined}
         onClick={() => {
           if (!fileReady) return;
           onGenerate?.();

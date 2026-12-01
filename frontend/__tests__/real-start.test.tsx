@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import Home from "../app/page";
 import { AppStatusProvider } from "../components/AppStatusProvider";
 import RealControls from "../components/RealControls";
+import { RealProvider } from "../components/RealProvider";
 import type { StatusResponse } from "../lib/contracts";
 import { fakeResponse, stubControllableFetch, validStatus } from "./status-fixtures";
 
@@ -228,7 +229,8 @@ describe("the settings (RS9–RS12)", () => {
     await renderReal();
     const ids = [...document.querySelectorAll("[id]")].map((element) => element.id);
     expect(new Set(ids).size).toBe(ids.length);
-    for (const control of upload().querySelectorAll("select, input")) {
+    // The hidden file input is opened by its button and needs no label (Story 2.5, CC-25).
+    for (const control of upload().querySelectorAll("select, input:not([type=file])")) {
       expect(document.querySelectorAll(`label[for="${control.id}"]`)).toHaveLength(1);
     }
     expect([...main().querySelectorAll("[aria-label]")].map((e) => e.tagName)).toEqual(["SECTION", "SECTION"]);
@@ -244,9 +246,15 @@ function pressEveryWay(element: HTMLElement): void {
   }
 }
 
+/** Chooses a file through the hidden input, as the browser's picker does (Story 2.5, CC-25). */
+function chooseFile(): void {
+  const input = document.querySelector<HTMLInputElement>('input[type="file"]')!;
+  fireEvent.change(input, { target: { files: [new File(["x"], "a.pdf")] } });
+}
+
 describe("the buttons (RS13–RS15)", () => {
   async function renderControls(props: Parameters<typeof RealControls>[0]) {
-    render(<AppStatusProvider><RealControls {...props} /></AppStatusProvider>);
+    render(<AppStatusProvider><RealProvider><RealControls {...props} /></RealProvider></AppStatusProvider>);
     await reply(realStatus());
     return screen.getByRole("button", { name: "Generer" });
   }
@@ -273,7 +281,8 @@ describe("the buttons (RS13–RS15)", () => {
 
   test("with a file: available, one call per activation (RS14)", async () => {
     const onGenerate = vi.fn();
-    const generate = await renderControls({ fileReady: true, onGenerate });
+    const generate = await renderControls({ onGenerate });
+    chooseFile();
     expect(generate.hasAttribute("aria-disabled")).toBe(false);
     fireEvent.click(generate);
     expect(onGenerate).toHaveBeenCalledTimes(1);
@@ -281,7 +290,8 @@ describe("the buttons (RS13–RS15)", () => {
   });
 
   test("with a file but no handler, nothing happens (RS14)", async () => {
-    const generate = await renderControls({ fileReady: true });
+    const generate = await renderControls({});
+    chooseFile();
     fireEvent.click(generate);
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
@@ -293,19 +303,21 @@ describe("the buttons (RS13–RS15)", () => {
     expect(document.getElementById(id!)?.textContent).toBe(guidance("10"));
   });
 
-  test("Last opp is unavailable and focusable until Story 2.5 (RS15)", async () => {
+  test("Last opp is available and focusable, and a click only opens the picker (RS15; Story 2.5, SV-25)", async () => {
     await renderReal();
     const uploadButton = button("Last opp");
-    expect(uploadButton.getAttribute("aria-disabled")).toBe("true");
+    expect(uploadButton.hasAttribute("aria-disabled")).toBe(false);
     expect(uploadButton.hasAttribute("disabled")).toBe(false);
     expect([uploadButton.getAttribute("type"), uploadButton.tabIndex]).toEqual(["button", 0]);
     expect(uploadButton.textContent).toBe("Last opp");
+    const opened = vi.spyOn(HTMLInputElement.prototype, "click").mockImplementation(() => {});
     uploadButton.focus();
     const before = document.body.innerHTML;
-    pressEveryWay(uploadButton);
+    fireEvent.click(uploadButton);
+    expect(opened).toHaveBeenCalledTimes(1);
+    expect(opened.mock.instances[0]).toBe(document.querySelector('input[type="file"]'));
     expect(document.activeElement).toBe(uploadButton);
     expect(document.body.innerHTML).toBe(before);
-    expect(document.querySelector('input[type="file"]')).toBeNull();
   });
 });
 
@@ -313,7 +325,7 @@ describe("the whole page (RS16, RS18)", () => {
   test("tab order, no form, nothing announced (RS16)", async () => {
     await renderReal();
     const focusable = main().querySelectorAll<HTMLElement>(
-      "button:not([disabled]), select:not([disabled]), input:not([disabled]), textarea, a[href], [tabindex]:not([tabindex='-1'])",
+      "button:not([disabled]), select:not([disabled]), input:not([disabled]):not([tabindex='-1']), textarea, a[href], [tabindex]:not([tabindex='-1'])",
     );
     expect([...focusable].map((element) => element.id || visibleText(element))).toEqual([
       LINK_TEXT,
@@ -323,7 +335,7 @@ describe("the whole page (RS16, RS18)", () => {
       "real-course-code",
       "Generer",
     ]);
-    expect(main().querySelector("[tabindex]")).toBeNull();
+    expect([...main().querySelectorAll("[tabindex]")]).toEqual([document.querySelector('input[type="file"]')]);
     expect(document.querySelector("form")).toBeNull();
     expect(screen.getByRole("status").textContent).toBe("");
     expect(main().querySelector('[role="alert"], [aria-live], [draggable], dialog')).toBeNull();

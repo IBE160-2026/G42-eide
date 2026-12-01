@@ -7,6 +7,7 @@ import ExternalAiNotice from "../components/ExternalAiNotice";
 import Logo from "../components/Logo";
 import RealControls from "../components/RealControls";
 import RealOutcome from "../components/RealOutcome";
+import { RealProvider } from "../components/RealProvider";
 import StartupCheck from "../components/StartupCheck";
 import StatusRegion from "../components/StatusRegion";
 
@@ -23,19 +24,21 @@ export default function Home() {
       </header>
       <AppStatusProvider>
         <DemoProvider>
-          <main className="page">
-            <DemoBanner />
-            <ExternalAiNotice />
-            <section aria-label="Opplasting og innstillinger">
-              <DemoControls />
-              <RealControls />
-            </section>
-            <section aria-label="Resultater">
-              <StartupCheck />
-              <DemoOutcome />
-              <RealOutcome />
-            </section>
-          </main>
+          <RealProvider>
+            <main className="page">
+              <DemoBanner />
+              <ExternalAiNotice />
+              <section aria-label="Opplasting og innstillinger">
+                <DemoControls />
+                <RealControls />
+              </section>
+              <section aria-label="Resultater">
+                <StartupCheck />
+                <DemoOutcome />
+                <RealOutcome />
+              </section>
+            </main>
+          </RealProvider>
         </DemoProvider>
       </AppStatusProvider>
       <StatusRegion />
