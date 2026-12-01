@@ -26,15 +26,17 @@ import PageLinks from "./PageLinks";
  * - Display-only (UX-DR-40): no input, selection, score, saved progress, storage or request,
  *   and no live region; aria-expanded conveys the change (PD4).
  * - An empty list renders nothing, after all hook calls (D4).
- * - Question and answer are plain text nodes; no lang (D8), no role, no aria-label or
+ * - Question and answer are plain text nodes; `textLang` marks only those two (Story 2.6, D8); no role, no aria-label or
  *   aria-labelledby, and no aria-describedby other than the toggle's (D7).
  */
 export default function QuizList({
   items,
   pdfSource,
+  textLang,
 }: {
   items: readonly ValidatedQuizItem[];
   pdfSource: string | null;
+  textLang?: "en";
 }) {
   const [revealedItems, setRevealedItems] = useState<ReadonlySet<number>>(() => new Set());
   const baseId = useId();
@@ -58,7 +60,7 @@ export default function QuizList({
         const questionId = `${baseId}-question-${index}`;
         return (
           <li key={index} className="quiz-item">
-            <h4 id={questionId} className="quiz-item__question">{item.question}</h4>
+            <h4 id={questionId} className="quiz-item__question" lang={textLang}>{item.question}</h4>
             <button
               type="button"
               className="button-secondary quiz-item__toggle"
@@ -70,7 +72,7 @@ export default function QuizList({
               {revealed ? "Skjul svar" : "Vis svar"}
             </button>
             <div id={answerId} className="quiz-item__answer" hidden={!revealed}>
-              <p className="quiz-item__answer-text">{item.answer}</p>
+              <p className="quiz-item__answer-text" lang={textLang}>{item.answer}</p>
               <PageLinks pages={item.pages} pdfSource={pdfSource} />
             </div>
           </li>

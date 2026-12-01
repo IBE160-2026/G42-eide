@@ -2,7 +2,7 @@
 title: 'Story 2.5: Choose a file: file chip and browser pre-check'
 type: 'feature'
 created: '2026-12-01'
-status: 'ready-for-dev'
+status: 'done'
 route: 'dispatch'
 review_loop_iteration: 1
 context:
@@ -15,7 +15,7 @@ context:
 Freeze edits: status, the frozen markers, the approval tags in D5-D8 and D10, the "Decided questions" heading, and three clarifications the developer asked for (D3 contents, D5 exact bytes, D8 the Story 2.6 obligation). No row or value changed. Whole file as presented at Handover A: b11cdd71cae469ce93e2af9a3c82e69da111237e9ba1567baec2fad3afd8c619.
 Frozen-block SHA-256 (R235-01: CRLF to LF, the lines from "## Intent" through the last line matching ^\| FC\d+ , joined with LF, no trailing LF, UTF-8): ed28407616a999354ed92ac03a75b1198d83aa9d37c42ced251d73a9820d353f; 24 rows (FC1-FC24). The marker lines are excluded. -->
 
-> **Status:** approved and frozen at Checkpoint 346 (2026-12-01). Implemented in Handover B; `status` becomes `done` only after the merge.
+> **Status:** approved and frozen at Checkpoint 346 (2026-12-01). Implemented as `27f264c`; merged into `main` as `efed24d` via PR #58 (2026-12-01); `status` is `done` since the closeout carried on Story 2.6's branch.
 
 <frozen-after-approval reason="human-owned intent — do not modify unless human renegotiates">
 
@@ -200,3 +200,10 @@ No product defect was found.
 **Not covered by the manual check:** screen-reader announcements, narrow widths, network activity and generation. Announcements in the DOM (FC16, FC23), narrow widths and text spacing (FC23) and the absence of requests, reads and storage (FC20, FC23) have automated evidence only.
 
 **Limits:** synthetic files only (sparse files for the sizes). The native picker window itself is the browser's and was intercepted in FC23; the developer used it in the manual check. Headless Chrome 158 on Windows; other browsers, real zoom and screen readers come later (2.11, 3.6). The pre-check says nothing about a file's contents; the backend decides.
+
+## Closeout (Checkpoint 349, 2026-12-01)
+
+- **Pull request:** [#58](https://github.com/IBE160-2026/G42-eide/pull/58), head `b6690268b5617d56699448f17da0ef3e5b225b6a`; 4 commits (`7bc18e5`, `323f3c3`, `27f264c`, `b669026`), 20 files, 1,243 insertions, 47 deletions. Created and merged by the developer.
+- **Merge:** `efed24d2df51a142202035a8f0cb803e0d698301`, parents `d85d46b` and `b669026`; the merged tree equals the approved head's tree. CI run 46695664128: Backend (pytest) and Frontend (Vitest) success.
+- **Carried forward:** the interim `Generer` (Story 2.6) and the UX document follow-up, both in `issues.md`.
+- The frozen block (24 rows) is unchanged.

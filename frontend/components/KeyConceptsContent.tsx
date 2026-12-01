@@ -14,22 +14,25 @@ import PageLinks from "./PageLinks";
  * - An empty list renders nothing. The backend guarantees at least five concepts, but the
  *   frontend shape check allows an empty list (D5).
  * - Keys are the index: terms are not guaranteed unique and the list is never reordered.
- * - No heading, no `lang`, no `role` or `aria-label`; the term's weight is visual only (D2).
+ * - `textLang` marks only the term and the explanation (Story 2.6, D8).
+ * - No heading, no `role` or `aria-label`; the term's weight is visual only (D2).
  */
 export default function KeyConceptsContent({
   concepts,
   pdfSource,
+  textLang,
 }: {
   concepts: readonly ValidatedKeyConcept[];
   pdfSource: string | null;
+  textLang?: "en";
 }) {
   if (concepts.length === 0) return null;
   return (
     <ul className="key-concepts">
       {concepts.map((concept, index) => (
         <li key={index} className="key-concept">
-          <p className="key-concept__term">{concept.term}</p>
-          <p className="key-concept__explanation">{concept.explanation}</p>
+          <p className="key-concept__term" lang={textLang}>{concept.term}</p>
+          <p className="key-concept__explanation" lang={textLang}>{concept.explanation}</p>
           <PageLinks pages={concept.pages} pdfSource={pdfSource} />
         </li>
       ))}

@@ -63,11 +63,14 @@ export default function ResultTabs({
   results,
   labelledBy,
   pdfSource,
+  textLang,
 }: {
   results: ValidatedResults;
   labelledBy: string;
   /** The PDF the page links open; `null` renders no links (Story 1.17, D3). */
   pdfSource: string | null;
+  /** The language of the generated text when it is not the page's (Story 2.6, D8). */
+  textLang?: "en";
 }) {
   const [selected, setSelected] = useState(0);
   const tabs = tabDefinitions(results);
@@ -121,10 +124,10 @@ export default function ResultTabs({
           hidden={index !== selected}
         >
           <h3 className="sr-only">{tab.name}</h3>
-          {tab.key === "summary" && <SummaryContent summary={results.summary} pdfSource={pdfSource} />}
-          {tab.key === "key-concepts" && <KeyConceptsContent concepts={results.key_concepts} pdfSource={pdfSource} />}
-          {tab.key === "flashcards" && <FlashcardDeck cards={results.flashcards} pdfSource={pdfSource} />}
-          {tab.key === "quiz" && <QuizList items={results.quiz} pdfSource={pdfSource} />}
+          {tab.key === "summary" && <SummaryContent summary={results.summary} pdfSource={pdfSource} textLang={textLang} />}
+          {tab.key === "key-concepts" && <KeyConceptsContent concepts={results.key_concepts} pdfSource={pdfSource} textLang={textLang} />}
+          {tab.key === "flashcards" && <FlashcardDeck cards={results.flashcards} pdfSource={pdfSource} textLang={textLang} />}
+          {tab.key === "quiz" && <QuizList items={results.quiz} pdfSource={pdfSource} textLang={textLang} />}
         </div>
       ))}
     </>
