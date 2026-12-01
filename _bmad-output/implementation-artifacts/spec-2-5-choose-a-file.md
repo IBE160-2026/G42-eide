@@ -153,3 +153,50 @@ Tests: `frontend/__tests__/choose-file.test.tsx` (the real `<Home />`, faked `fe
 | R345-05: a separate inline message plus the chip's own text would be read twice | MINOR | D6, Q4 |
 | R345-06: choosing the same file again gives no event unless the value is cleared | MINOR | D2, FC6 |
 | R345-07: names with U+202E can look reversed even inside `<bdi>`; the type shown beside the name comes from the real extension | NOTE | D4, FC9 |
+
+**Checkpoint 346, normal code review** (by the author; no independent review for this story):
+
+| Finding | Severity | Disposition |
+|---|---|---|
+| R346-01: a test that watched the input's value on the prototype saw nothing, because React tracks it on the element | MINOR (test only) | the element's own setter is watched |
+| R346-02: the prototype repeated `overflow-wrap` on three rules | NOTE | simplified to one rule on the text container; no fault was observed |
+| R346-03: the traps and the request log of the browser check could be vacuous | MINOR (check only) | controls: a real read and a real upload attempt are detected |
+
+No product defect was found.
+
+**Decisions recorded:** D-3 is resolved (Q1). Q6 is an approved deviation from UX-DR-15 and DESIGN.md, for the file name only; those documents are unchanged (`issues.md`). SV-25 and CC-25 were applied as approved: six tests in `real-start.test.tsx`, no other existing assertion. **Story 2.6 must replace the interim `Generer`.**
+
+**Hash note:** the Checkpoint 346 message gave the draft's SHA-256 with six extra characters (70 instead of 64). The file matched the hash reported at Checkpoint 345, as the developer had allowed for.
+
+## Verification record (Checkpoint 346, 2026-12-01)
+
+| Check | Result |
+|---|---|
+| FC1–FC22 | 153 new tests pass |
+| FC23, headless Chrome 158, built page on port 3100 | 169 checks pass, 0 fail, including four negative controls; demo S1 identical to `main` at seven widths |
+| FC24, full frontend suite on the final code | 844 passed in 33 files (691 + 153); only CC-25's edits |
+| Lint, type check, production build | pass |
+| Dependencies | `package.json`, the lockfile and the installed modules unchanged (SHA-256) |
+| Backend | unchanged, not run locally; CI runs it |
+| Manual smoke check (status-only stub) | developer-reported (Checkpoint 347); see below |
+
+**Manual smoke check (developer-reported, Checkpoint 347, 2026-12-01).** Real mode and demo mode with the status-only stub and the dummy files. Nothing in this table was observed by Claude Code.
+
+| Check | Reported |
+|---|---|
+| Valid PDF | selected; name, type and size shown; `Generer` became available |
+| Valid TXT | replaced the PDF |
+| `for-stor.pdf` | `10,1 MB`, the approved message, `Generer` disabled |
+| `akkurat.pdf` | accepted at the exact 10 MB limit |
+| `dummy.docx` | the approved file-type message, `Generer` disabled |
+| Long file name | shown in full, without visible truncation, at the tested desktop width |
+| Settings | language, detail level and course code unchanged across selections |
+| Cancel | the existing selection was kept |
+| Same file again | the visible state stayed correct |
+| Keyboard | worked |
+| `Generer` with a valid file | no visible change, as intended until Story 2.6 |
+| Demo mode | shown correctly after a full refresh; settings locked; clicking `Last opp` opened no picker |
+
+**Not covered by the manual check:** screen-reader announcements, narrow widths, network activity and generation. Announcements in the DOM (FC16, FC23), narrow widths and text spacing (FC23) and the absence of requests, reads and storage (FC20, FC23) have automated evidence only.
+
+**Limits:** synthetic files only (sparse files for the sizes). The native picker window itself is the browser's and was intercepted in FC23; the developer used it in the manual check. Headless Chrome 158 on Windows; other browsers, real zoom and screen readers come later (2.11, 3.6). The pre-check says nothing about a file's contents; the backend decides.
