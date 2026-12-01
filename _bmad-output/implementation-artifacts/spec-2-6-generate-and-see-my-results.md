@@ -193,3 +193,55 @@ Tests: `frontend/__tests__/generate.test.tsx` (the real `<Home />`, faked `fetch
 | RR-03: GR15 and GR31 about announcements in S5 | MINOR | GR15 |
 | RR-04, RR-05: tracking and the Fast Refresh reservation | MINOR | SV-26, D9, D12 |
 | RR-06 to RR-09: evidence for timeouts, RS14, synthetic keys, a comment | NOTE | fact 2, CC-26, GR9, Code Map |
+
+**Checkpoint 350, independent code review** (a third reviewer, not the author; scratch only): approve with changes; no critical or major finding. The corrections were made by the author and checked with tests and mutations, not by the reviewer again.
+
+| Finding | Severity | Disposition |
+|---|---|---|
+| CR-01: `start` read the limit from a closure, not a ref (D1); unreachable from the page | MINOR | fixed; GR6 test |
+| CR-02: four guard mutations survived | MINOR (test) | tests added; all four killed |
+| CR-03: GR28 could not see a swallowed read or some storage calls | MINOR (test) | fixed; four mutations killed |
+| CR-04: focus could be taken on every file choice in S5 | MINOR (test) | fixed; mutations killed |
+| CR-05: presentation of S3, S5 and the indicator unpinned | MINOR (test) | fixed; nine mutations killed |
+| CR-06: two comments | MINOR | corrected |
+| CR-07, CR-08: S4's settings and the exact message unpinned | NOTE | tests added |
+| CR-09: the explicit file name made a new `File` | NOTE | argument removed; GR33 repeated |
+| CR-10: formatting | NOTE | corrected in `RealControls` |
+| CR-11: a re-shown page refocuses an old failure; unreachable with one route | NOTE | recorded for 2.9 |
+
+**Author's finding, R350-01 (MINOR, GR33):** a double click without moving the mouse loses focus, because the bar changes size at the first click and the second lands beside `Generer`. One request is sent. Existing demo behaviour is the same at most widths; a fix would need a layout or event change outside this story. Recorded in `issues.md`.
+
+## Verification record (Checkpoint 350, 2026-12-01)
+
+| Check | Result |
+|---|---|
+| GR1–GR32 | 280 new tests pass (`generate.test.tsx`, `generate-request.test.ts`) |
+| GR33, headless Chrome 158, built page, synthetic API | 135 checks pass, 0 fail, including seven negative controls; 21 demo states (S1, S4 and panels) identical to `main`; seven captured bodies correct through the backend's parser |
+| GR34, full frontend suite on the final code | 1,122 passed in 35 files; only CC-26's edits (844 − 1 removed in `choose-file` − 1 merged in `real-start` + 280 new) |
+| Mutations | 141 on scratch copies: 139 killed. Two survive as equivalent: the outcome's `mounted` check (the request id is made stale by the same cleanup), and announcing before the state update (both in one task; the region is written on the next tick) |
+| Backend timeout and lock release (Q2) | 90 existing targeted tests pass; simulated timeouts only |
+| Lint, type check, production build | pass |
+| Dependencies | `package.json`, the lockfile and the installed modules unchanged (SHA-256) |
+| Backend | unchanged; CI runs its suite |
+| Manual smoke check (synthetic stub) | developer-reported (Checkpoint 351); see below |
+
+**Recorded by GR33, not judged (D9, fact 5):** a connection dropped on a kept-alive connection: two network POSTs, the failure state once. After an aborted request, with fresh connections: one POST in this run (the review measured two in some orders). A file changed after the choice is sent with its new contents. Back navigation restores S4 without a request.
+
+**Limits:** synthetic replies and dummy files; headless Chrome 158 on Windows; no screen reader, real zoom, other browser, real `next dev`, real backend or real service. Nothing here says that one press can never cause two paid passes (D9).
+
+**Manual smoke check (developer-reported, Checkpoint 351, 2026-12-01)**, with the synthetic stub and dummy files. Nothing in this table was observed by Claude Code.
+
+| Check | Reported | Rows it supports |
+|---|---|---|
+| `ok.pdf` | Norwegian synthetic results; locked bar with the correct settings, `Resultater`, the AI warning, the PDF-side 2 notice and four tabs | GR13 (in S4), GR17 |
+| `ok.txt` | English synthetic results, Norwegian interface | GR3, GR17 |
+| Double click on `Generer` | one POST | GR9 |
+| `feil.pdf` | heading, recovery instruction and server message; the bar unlocked; `Generer` unavailable | GR24, GR31 |
+| `ok.txt` chosen after the error | the error and the unavailable `Generer` stay | GR31 |
+| Terminal | exactly three POSTs (`ok.pdf` nb, `ok.txt` en, `feil.pdf` nb); none after the replacement | GR1, GR10 |
+| Demo | the original example results; `Tilbake til start` returns to the start screen | GR32 |
+| Demo link to PDF page 5 | the correct address, but raw PDF text instead of the viewer | a fault in the stub, see below |
+
+**Not confirmed manually:** the loading screen and its controls, keyboard activation, the individual tabs, `Neste`, `Vis svar`, the absence of page links in real mode, and every accessibility check (announcements, focus, `lang`). These have automated evidence only.
+
+**The PDF link (S351-01):** the stub sent the sample PDF, byte for byte, as `Content-Type: application/json`. The product route sends `application/pdf` with `Content-Disposition: inline` (seen in-process on the unchanged backend, and asserted by `test_demo_sample_pdf.py`: 53 tests pass). In headless Chrome the same bytes at the same kind of address become an `application/pdf` document with the product's two headers (from the corrected stub), and a text document starting with `%PDF-1.3` with the faulty stub's; the visible viewer itself was not checked. The stub is corrected; no product code is changed. **Retest with the corrected stub (developer-reported, Checkpoint 352, 2026-12-01): worked. S351-01 is closed.** The manual check used the synthetic stub throughout; it is no verification of the real backend or the real AI service.
