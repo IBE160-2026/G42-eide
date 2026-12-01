@@ -2,7 +2,7 @@
 title: 'Story 2.4: Real-mode start screen: privacy notice and settings'
 type: 'feature'
 created: '2026-11-30'
-status: 'ready-for-dev'
+status: 'done'
 route: 'dispatch'
 review_loop_iteration: 1
 context:
@@ -15,7 +15,7 @@ context:
 Freeze edits: status, the frozen markers and the "Decided questions" heading. One content change, required by the developer at Checkpoint 343: R342-06, rounding down (D6, RS7). Whole file as presented at Handover A: 78735538ab30f3a2adbf58b830711567c76a613704bffc2cb2306609a74c6a34.
 Frozen-block SHA-256 (R235-01: CRLF to LF, the lines from "## Intent" through the last line matching ^\| RS\d+ , joined with LF, no trailing LF, UTF-8): 72cd35c9d9a81ea5325a0e9cf6233e135f85a408546a22bea04208738f8d081c; 20 rows (RS1-RS20). The marker lines are excluded. -->
 
-> **Status:** approved and frozen at Checkpoint 343 (2026-11-30). Implemented in Handover B; `status` becomes `done` only after the merge.
+> **Status:** approved and frozen at Checkpoint 343 (2026-11-30). Implemented as `b8318f9`; merged into `main` as `d85d46b` via PR #57 (2026-11-30); `status` is `done` since the closeout carried on Story 2.5's branch.
 
 <frozen-after-approval reason="human-owned intent — do not modify unless human renegotiates">
 
@@ -185,3 +185,10 @@ No product defect was found.
 Automated evidence for the same points is separate: RS6, RS16 and RS19 (focus, tab order, rings, demo comparison), RS3 and RS13–RS15.
 
 **Limits:** RS19 is headless Chrome 158 on Windows with an answered `/api/status`; other browsers, real zoom and screen readers are not covered (2.11, 3.6). Requests from a new tab opened by the link were stopped by name resolution, so the page itself was not loaded there.
+
+## Closeout (Checkpoint 345, 2026-12-01)
+
+- **Pull request:** [#57](https://github.com/IBE160-2026/G42-eide/pull/57), head `d1c69033e314f3492491641706075c658a6c6464`; 4 commits (`9920a20`, `503c496`, `b8318f9`, `d1c6903`), 18 files, 1,052 insertions, 25 deletions. Created and merged by the developer.
+- **Merge:** `d85d46b923a016f0d4c5d3f4002bf57aef03fa0d`, parents `74d08d8` and `d1c6903`; the merged tree equals the approved head's tree. CI run 46489717141: Backend (pytest) and Frontend (Vitest) success.
+- **Carried forward:** `Last opp` (Story 2.5), the privacy page and the development server's network binding (Story 2.11), all in `issues.md`.
+- The frozen block (20 rows) is unchanged.

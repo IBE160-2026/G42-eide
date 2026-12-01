@@ -481,6 +481,66 @@ textarea {
   overflow-wrap: anywhere;
 }
 
+/* --- Story 2.5: the file chip (DESIGN.md file-chip, file-chip-problem; D10). Placed here so
+ * that the sections after it stay as they are. --- */
+
+.file-chip {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  max-width: 100%;
+  min-height: var(--control-min-height);
+  padding: var(--space-1) var(--space-3);
+  background: var(--color-surface);
+  border: var(--border-hairline) solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+.file-chip__icon {
+  flex: none;
+  color: var(--color-primary);
+}
+
+/* The name always wraps and is never cut off (approved deviation, Q6). */
+.file-chip__text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.file-chip__name {
+  margin: 0;
+  color: var(--color-text);
+  font-size: var(--font-small-size);
+  font-weight: var(--font-ui-weight);
+  line-height: var(--font-small-line-height);
+}
+
+.file-chip__meta {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-caption-size);
+  font-weight: var(--font-caption-weight);
+  line-height: var(--font-caption-line-height);
+}
+
+.file-chip__problem {
+  margin: 0;
+  font-size: var(--font-small-size);
+  font-weight: var(--font-small-weight);
+  line-height: var(--font-small-line-height);
+}
+
+/* Problem variant: error tint and border, all text and the icon in the error ink. */
+.file-chip.file-chip-problem {
+  background: var(--color-error-bg);
+  border-color: var(--color-error-border);
+}
+
+.file-chip-problem :is(.file-chip__icon, .file-chip__name, .file-chip__meta, .file-chip__problem) {
+  color: var(--color-error-fg);
+}
+
 /* --- Story 2.4: the real-mode start screen (D8). Placed here because the Story 1.21 section
  * must stay last. --- */
 

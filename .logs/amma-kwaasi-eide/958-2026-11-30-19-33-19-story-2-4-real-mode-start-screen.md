@@ -25,3 +25,18 @@ Deliver Story 2.4: the external-AI notice, the settings and the guidance of the 
 - **Story 2.5:** `Last opp` gets its file input.
 - **Story 2.11:** the privacy link and its name in Narrator.
 - **Unchanged:** Console reconciliation, the local API key, the Story 3.1 duty, the limits review, C2, U-1 and U-2.
+
+## 2026-12-01 kl. 16:24 — Amma Kwaasi-Eide
+
+### Task
+Post-merge closeout of Story 2.4, carried on Story 2.5's branch.
+
+### Plan
+- Verify PR #57 through the GitHub API and git, fast-forward `main`, and prepare the closeout lines.
+
+### Result
+- **PR [#57](https://github.com/IBE160-2026/G42-eide/pull/57)** merged 2026-11-30 18:58:05Z as `d85d46b923a016f0d4c5d3f4002bf57aef03fa0d` (parents `74d08d8`, `d1c6903`; same tree as the approved head). CI run 46489717141: both checks success. `main` fast-forwarded.
+- Story 2.4: `done`. Commits `9920a20`, `503c496`, `b8318f9` and `d1c6903`.
+
+### Open items
+- Unchanged: Console reconciliation, the local API key, the Story 2.11 items, the Story 3.1 duty, the limits review, Norwegian quality, C2, U-1 and U-2 (`issues.md`).
