@@ -148,3 +148,55 @@ Tests: `frontend/__tests__/own-pdf-links.test.tsx` (the real `<Home />`, faked `
 | R353-05: revoking on `pagehide` would break back navigation | MINOR | D4; OP6, OP21 |
 | R353-06: the first control for R353-01 was vacuous (its pop-up was blocked); repeated with a user gesture | MINOR (check only) | fact 6 |
 | R353-07: the viewer's title is the URL's identifier, not the file name; the object URL (a random identifier) can appear in the browser's own history | NOTE | accepted; nothing of the document is in it |
+
+**Checkpoint 354, normal code review** (by the author; no independent review for this story):
+
+| Finding | Severity | Disposition |
+|---|---|---|
+| R354-01: OP21's colour reader ran in a background tab and returned nothing, so six checks failed and two records ("unchanged") were vacuous | MINOR (check only) | screenshots are decoded outside the browser; repeated |
+| R354-02: one over-long comment line in `RealOutcome` | NOTE | wrapped; comment only, the built page files are byte-identical to those OP21 checked |
+
+No product defect was found.
+
+## Verification record (Checkpoint 354, 2026-12-01)
+
+| Check | Result |
+|---|---|
+| OP1–OP20 | 68 new tests pass (`own-pdf-links.test.tsx` 44, `pdf-source.test.ts` 24); every page test also checks that creations and revocations pair up (OP13) |
+| OP21, headless Chrome 158, built page, synthetic server, dummy PDF | 98 checks pass, 0 fail, including six negative controls; demo identical to the approved Story 2.6 snapshot in 21 states |
+| OP22, full frontend suite on the final code | 1,190 passed in 37 files (1,122 + 68); only CC-27's edits |
+| Mutations (lifecycle and security) | 33 on scratch copies: 30 killed; three survive with a reason, see below |
+| Lint, type check, production build | pass |
+| Dependencies, backend | unchanged; CI runs the backend suite |
+| Manual smoke check | developer-reported pass at Checkpoint 355, see below |
+
+**Surviving mutations:** "revoked although kept" and "created again although live" cannot be told apart today, because the cleanup has always cleared the URL before a setup runs and no transition keeps it; the checks are kept for Story 2.10. "Announced again after show" has no effect: the status region is not yet mounted again when the provider's setup runs.
+
+**R353-01 on the final code:** a `File` named `x.pdf` with the type `text/html`. Control, the `File` used directly as an object URL after a user gesture: the tab opened, its script ran in the app's origin and wrote to the app's `localStorage`. Product: the same file through the real file input, a generation and a click on the real page link: the tab opened as `application/pdf`, no script ran and nothing was stored. This concerns the demonstrated path only. **R353-02:** OP11, OP12 and OP14, and the mutations of the cleanup and the setup. **R353-03:** OP15, also when the URL cannot be made again.
+
+**Recorded, not judged:** an open viewer showed the same page before and after revocation and after a reload of the app; reloading that viewer gave Chrome's error page.
+
+**Limits:** synthetic replies and dummy files; headless Chrome 158 on Windows; no screen reader, other browser, real backend or real service. The viewer is the browser's: the app guarantees the address and the type, not the page shown.
+
+## Developer smoke check (Checkpoint 355, 2026-12-02)
+
+**Developer-reported**, on the synthetic stub (`link_stub.py`) and the dummy files, with `npm run dev`; not repeated or observed by Claude Code. Screenshots were confirmed by the developer.
+
+| # | Step | Reported result |
+|---|---|---|
+| 1 | `min-forelesning.pdf`, `Generer`, Sammendrag `PDF-side 4` | the browser's viewer opened on page 4 of 6, showing `DUMMY PDF, SIDE 4` |
+| 2 | Nøkkelbegreper `PDF-side 6` | the viewer opened on page 6 of 6, showing `DUMMY PDF, SIDE 6` |
+| 3 | `min-tekst.txt`, `Generer` | results shown; no PDF page links in any of the four tabs |
+| 4 | stub in demo mode, reload, `Vis eksempel`, a page reference | the sample PDF opened on page 2 of 6 |
+
+Both servers were stopped with Ctrl+C by the developer.
+
+**Observation, synthetic server only:** the stub's terminal showed a `ConnectionAbortedError: [WinError 10053]` traceback from `link_stub.py`, in `do_GET` while writing the `GET /api/status` reply (`self.wfile.write(data)`), followed by exactly the two generation requests (`min-forelesning.pdf`, `nb`, 2,858 bytes; `min-tekst.txt`, `nb`, 501 bytes), both of which succeeded.
+
+*Assessment: a connection interruption in the synthetic server, not a confirmed product defect; non-blocking.*
+- **Reproduced on the mechanism level:** on a scratch port, a client that sent `GET /api/status` and closed the connection before the reply produced the identical traceback on the same lines (5 of 5). A normal request produced none; a fetch aborted before sending never reached the server.
+- **Plausible but unproven trigger:** `AppStatusProvider` (Story 1.5, unchanged by this story) aborts its status request in its effect cleanup. In development, React Strict Mode (on by default in the Next.js App Router) runs that effect twice and aborts the first request, and the page reloads in steps 3 and 4 also abort a request in flight. Which of these caused the reported traceback was not observed.
+- **Why it does not block:** the stub's threaded server handles each request separately and went on serving (both generations succeeded), the app reached the ready state, and Story 2.7 changes neither the status request nor its cleanup.
+- **Not covered:** the behaviour of the real backend (uvicorn) on the same interruption was not tested here.
+
+**Evidence limits unchanged:** synthetic server and dummy files only; no real AI service or real backend acceptance; no manual screen-reader or cross-browser check; the object URL refers to the chosen file and is not an immutable copy; revocation does not remove the contents of an already open PDF viewer; the security verification covers the demonstrated hostile-type path (R353-01), not every malicious PDF. The Story 2.10 lifecycle duties and all other open items in `issues.md` stay open.
