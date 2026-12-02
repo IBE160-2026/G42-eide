@@ -587,7 +587,7 @@ describe("the results (GR17–GR21)", () => {
     const tabs = within(tablist).getAllByRole("tab");
     expect(tabs.map((tab) => tab.textContent)).toEqual(["Sammendrag", "Nøkkelbegreper", `Flashkort (${results.flashcards.length})`, `Quiz (${results.quiz.length})`]);
     expect(tabs.map((tab) => tab.getAttribute("aria-selected"))).toEqual(["true", "false", "false", "false"]);
-    expect([...area().children].map((e) => e.getAttribute("role") ?? e.tagName)).toEqual(["H2", ...notes.map(() => "note"), "tablist", "tabpanel", "tabpanel", "tabpanel", "tabpanel"]);
+    expect([...area().children].map((e) => e.getAttribute("role") ?? e.tagName)).toEqual(["H2", ...notes.map(() => "note"), "DIV", "tablist", "tabpanel", "tabpanel", "tabpanel", "tabpanel"]);
     expect(area().querySelector(".summary-text")!.textContent).toBe(results.summary.text);
     expect([...area().querySelectorAll(".key-concept__term")].map((e) => e.textContent)).toEqual(results.key_concepts.map((c: { term: string }) => c.term));
     expect(area().querySelector(".flashcard__term")!.textContent).toBe(results.flashcards[0].front);
@@ -607,8 +607,11 @@ describe("the results (GR17–GR21)", () => {
     fireEvent.click(tab(/^Flashkort/));
     expect(area().querySelector(".flashcard__counter")!.textContent).toBe(`Kort 2 av ${RECORDED.results.flashcards.length}`);
     expect(area().querySelector(".flashcard__answer")!.hasAttribute("hidden")).toBe(false);
-    expect(main().textContent).not.toMatch(/Eksempelresultater|Tilbake til start|Ny fil|lagres ikke\. De/);
-    expect(listened.mock.calls.map(([type]) => type)).not.toContain("beforeunload");
+    expect(main().textContent).not.toMatch(/Eksempelresultater|Tilbake til start/);
+    // Story 2.10, CC-30: `Ny fil`, the not-saved note and one leave warning in real S4.
+    expect(within(area()).getAllByRole("button", { name: "Ny fil" })).toHaveLength(1);
+    expect(area().querySelector(".not-saved-note")!.textContent).toBe("Resultatene lagres ikke. De forsvinner hvis du lukker eller laster inn siden på nytt.");
+    expect(listened.mock.calls.filter(([type]) => type === "beforeunload")).toHaveLength(1);
     expect(posts()).toHaveLength(1);
   });
 

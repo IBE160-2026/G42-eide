@@ -7,20 +7,21 @@ import { realErrorView } from "../lib/real-errors";
 import { useAppStatus } from "./AppStatusProvider";
 import ErrorIcon from "./ErrorIcon";
 import LoadingIndicator from "./LoadingIndicator";
+import NewFileControl from "./NewFileControl";
 import { useRealFlow } from "./RealProvider";
 import ResultNotices from "./ResultNotices";
 import ResultTabs from "./ResultTabs";
 
 /*
  * The real-mode results area (Story 2.4, D5; Story 2.5, D9; Story 2.6, D5, D7, D12; Story 2.8,
- * D4, D6; Story 2.9, D1), inside the `Resultater` section; real mode only.
+ * D4, D6; Story 2.9, D1; Story 2.10, D1), inside the `Resultater` section; real mode only.
  *
  * - S1: the guidance, with the upload limit from `/api/status`; its id is `Generer`'s
  *   description. S2: nothing.
  * - S3: the loading indicator and text. The provider announces; focus stays on `Generer`.
- * - S4: the heading, the notices and the tabs. The page links open the student's own
- *   PDF (`pdfUrl`, Story 2.7); without a URL there are none, and never the demo PDF. English results get
- *   `lang` on the generated text only.
+ * - S4: the heading, the notices, the not-saved note with `Ny fil` (Story 2.10) and the tabs.
+ *   The page links open the student's own PDF (`pdfUrl`, Story 2.7); without a URL there are
+ *   none, and never the demo PDF. English results get `lang` on the generated text only.
  * - S5: the headline, the action text and the backend's message as plain text
  *   (`realErrorView`): the approved texts for every code, a network failure, an unrecognised
  *   reply and an interruption (Stories 2.8, 2.9). Focus moves to the headline once per error
@@ -69,6 +70,7 @@ export default function RealOutcome() {
             Resultater
           </h2>
           <ResultNotices skippedPages={state.response.skipped_pages} />
+          <NewFileControl />
           <ResultTabs
             results={state.response.results}
             labelledBy={RESULTS_HEADING_ID}

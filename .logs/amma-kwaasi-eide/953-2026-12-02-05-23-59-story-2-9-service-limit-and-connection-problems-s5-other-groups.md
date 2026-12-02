@@ -25,3 +25,19 @@ Deliver Story 2.9: the Temporary, Hard-stop and Reload-required groups get their
 ### Open items
 - **New, in `issues.md`:** user-triggered retry and duplicate spending (R359-01), to be reassessed with browser replay in Story 2.11.
 - **Unchanged:** the Story 2.9 superseding item and the planning-draft item (both close at this story's closeout), browser replay, the waiting state, the double click, CF-2 (documentation), Story 2.10's duties, own-PDF link limits, the UX documents, Console reconciliation, the local API key, G-5 and the other Story 2.11 items, the Story 3.1 duty and Epic 3 acceptance, Norwegian quality (3.5), the limits review, C2, U-1 and U-2.
+
+## 2026-12-02 kl. 05:54 — Amma Kwaasi-Eide
+
+### Task
+Post-merge closeout of Story 2.9, carried on Story 2.10's branch.
+
+### Plan
+- Verify PR #62 through the GitHub API and git, fast-forward `main`, and prepare the closeout lines.
+
+### Result
+- **PR [#62](https://github.com/IBE160-2026/G42-eide/pull/62)** merged 2026-12-02 04:51:57Z as `8c5c42d19c8dfbe682f864305fa1a25cdc362b25` (parents `64718a5`, `93ecd3a`; same tree as the approved head). CI run 46812717053: both checks success. `main` fast-forwarded; the story branch is kept.
+- Story 2.9: `done`. Commits `cbd8ccf`, `be1b985`, `13b83e0` and `93ecd3a`. Evidence unchanged (Checkpoints 360–361): automated and developer-reported; normal author review. Progress: 30 of 42 stories merged; two remain in Epic 2 (2.10, 2.11).
+- `issues.md`: the Story 2.9 superseding item and the planning-draft item are closed; nothing else.
+
+### Open items
+- Unchanged: R359-01, browser replay, G-5, CF-2 (documentation), the waiting state, the double click, Story 2.10's duties, own-PDF link limits, the UX documents, Console reconciliation, the local API key, the Story 2.11 items, the Story 3.1 duty, the limits review, Norwegian quality, C2, U-1 and U-2 (`issues.md`).
