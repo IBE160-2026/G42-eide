@@ -198,3 +198,45 @@ The questions as presented at Checkpoint 356, each **Decided: as recommended**. 
 | R356-03: re-showing the page (`<Activity>`) would focus an old error again (CR-11) | MINOR | D6 focuses once per `errorId`; FE12 |
 | R356-04: re-choosing the same file after `insufficient_content` may cost another paid call | NOTE | Q4; user-triggered, consistent with AR-16 |
 | R356-05: `file_too_large` with `limit: bytes` normally cannot pass the pre-check | NOTE | still tested (FE2); the file may change on disk, and the limits could differ |
+
+**Checkpoint 357, normal code review** (by the author; no independent review for this story):
+
+| Finding | Severity | Disposition |
+|---|---|---|
+| R357-01: two header comments (`RealOutcome`, `RealProvider`) wrapped badly, and one long JSX line in `RealControls` | NOTE | reflowed; comments and formatting only, the built static files are byte-identical to those FE22 checked |
+| R357-02: `focusedError` lives in `RealOutcome`; if that component were ever remounted (not reachable with one route), an old error could be focused once more | NOTE | accepted; recorded here |
+| R357-03: the provider's interruption is now its own failure kind; it keeps spec 2.6 D12 | NOTE | as D1, D2; FE14 |
+
+No product defect was found.
+
+## Verification record (Checkpoint 357, 2026-12-02)
+
+| Check | Result |
+|---|---|
+| FE1–FE21 | 89 new tests pass (`file-errors.test.tsx` 50, `real-errors.test.ts` 39) |
+| FE22, headless Chrome 158, built page, synthetic API, real mouse and keys | 25 checks pass, 0 fail, including three negative controls; demo identical to the approved Story 2.6 snapshot in 21 states |
+| FE23, full frontend suite on the final code | 1,279 passed in 39 files (1,190 + 89); only CC-28's edits (`generate-request.test.ts`); every other existing test unchanged and passing |
+| Mutations | 21 on scratch copies, all killed; control passes |
+| Lint, type check, production build | pass |
+| Dependencies, backend, CSS | unchanged; CI runs the backend suite |
+| Manual smoke check | developer-reported pass at Checkpoint 358, see below |
+
+**Limits:** synthetic replies and dummy files; headless Chrome 158 on Windows; no screen reader (the hidden chip text was checked in Chrome's accessibility tree only), other browser, real backend or real service. `insufficient_content` and the `characters`/`tokens` limits were never produced by a real pass here.
+
+## Developer smoke check (Checkpoint 358, 2026-12-02)
+
+**Developer-reported**, on the synthetic stub (`file_stub.py`) and the dummy files, with `npm run dev`; not repeated or observed by Claude Code. No real backend or AI service.
+
+| # | Step | Reported result |
+|---|---|---|
+| 1 | Detaljnivå `Detaljert`, Emnekode `LOG201`, `skannet.pdf`, `Generer` | `Fant ingen lesbar tekst`, the action text and the detail line; the red problem chip; `Generer` unavailable; `Detaljert` and `LOG201` kept |
+| 2 | Språk på resultatene changed to `Engelsk` | the error, the red chip and the unavailable `Generer` stayed; no POST was sent |
+| 3 | `for-lang.pdf`, `Generer` | `Dokumentet er for stort` with the 80-page action text |
+| 4 | `for-lite.txt`, `Generer` | `For lite innhold`, the action text and the detail line |
+| 5 | `min-forelesning.pdf`, `Generer` | results: the locked settings, English synthetic results, four tabs and PDF page links |
+
+The stub's terminal showed exactly four POSTs: `skannet.pdf` (`nb`, 2,856 bytes), `for-lang.pdf` (`en`, 2,857), `for-lite.txt` (`en`, 506), `min-forelesning.pdf` (`en`, 2,864); no traceback. Both servers were stopped with Ctrl+C by the developer.
+
+**Reported final states only:** the intermediate S2 state after each new file (the error gone and a normal chip before the press) and the focus position were not reported separately; they rest on FE7, FE11 and FE22. Whether `Generer` was pressed in step 2 was not reported separately; the reported count of four POSTs shows that nothing was sent after the language change.
+
+**Evidence limits unchanged:** synthetic replies and dummy files only; no real AI service or real backend acceptance; no screen reader or other browser; `insufficient_content` and the `characters`/`tokens` limits never came from a real pass. All open items in `issues.md` stay open.
