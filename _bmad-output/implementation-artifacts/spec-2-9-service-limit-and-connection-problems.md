@@ -162,3 +162,53 @@ The questions as presented at Checkpoint 359, each **Decided: as recommended**. 
 | R359-03: `invalid` could be read as "unknown code" only; it also covers a demo reply and malformed bodies | MINOR | D1, D3; SE4 |
 | R359-04: the demo and real texts are two copies today | MINOR | D10 shares the strings; SE19 |
 | R359-05: GR31 asserts the interim with a code that becomes Temporary | NOTE | CC-29 changes its reply to `invalid_request`, keeping its subject |
+
+**Checkpoint 360, normal code review** (by the author, with attention to retry safety, Q6):
+
+| Finding | Severity | Disposition |
+|---|---|---|
+| R360-01: the retry path. `start()` still sets `loading` synchronously before `fetch`, checks mounted, the limit and the file's pre-check; the only new condition is `canRetry` (Temporary only), on refs. Hard stop and Reload required cannot reach it, also not through a new file (the error stays) or a setting | check, no defect | SE5, SE7, SE9–SE11; 22 mutations |
+| R360-02: one header comment in `RealOutcome` over-long | NOTE | reflowed; comment only, the built static files are byte-identical to those SE21 checked |
+| R360-03: `lib/demo-errors.ts` reads the shared table with a non-null assertion at module load | NOTE | the four codes exist; SE19 and the demo suites cover it |
+| R360-04: `expectFailed` (GR24, GR26, GR28) also asserted `aria-disabled`; for the Temporary rows the approved value is "available" | NOTE | the helper takes the expected availability (part of CC-29's expected values); GR31 still asserts aria-disabled with `invalid_request` |
+
+No product defect was found; no defect in the retry guard or the spending protections. The backend (pass lock, call cap, `max_retries=0`) is unchanged.
+
+## Verification record (Checkpoint 360, 2026-12-02)
+
+| Check | Result |
+|---|---|
+| SE1–SE13, SE15–SE20 | 99 new tests pass (`service-errors.test.tsx`) |
+| Row SE14 | 28 new cases in `real-errors.test.ts` pass |
+| SE21, headless Chrome 158, built page, synthetic API, real mouse and keys | 20 checks pass, 0 fail, including two negative controls (overflow, the POST counter); demo identical to the approved Story 2.6 snapshot in 21 states |
+| SE22, full frontend suite on the final code | 1,406 passed in 40 files (1,279 + 28 + 99); only CC-29's edits |
+| Mutations (retry eligibility, groups, new-file rule, guard, timers, `online`, texts, demo strings and CF-2) | 22 on scratch copies, all killed; control passes |
+| Lint, type check, production build | pass |
+| Dependencies, backend, CSS | unchanged; CI runs the backend suite |
+| Manual smoke check | developer-reported pass at Checkpoint 361, see below |
+
+**GR31 (CC-29):** its reply is now `invalid_request`, a Reload-required code, so it still tests its original subject: after a failure, a new valid or invalid file is taken, the error stays, `Generer` stays aria-disabled and described, and nothing is sent. The newly permitted Temporary retry is covered separately (SE5–SE9, SE15, SE16).
+
+**Retry and spending evidence:** no request after 10 minutes of fake time, `online`, `focus`, `pageshow` or `visibilitychange`, in every group (SE18); a setting changes nothing (SE11, SE21); one POST per permitted press, also for ten clicks in one tick, a real double click and keys during S3 (SE7, SE21); Hard stop and Reload required send nothing from any activation or after a new file (SE5, SE9, SE10, SE21). These are application-initiated requests only; they do not prove exactly-once execution in the backend (R359-01, `issues.md`). In SE21, a reply whose body broke off was not resent by Chrome (one POST); the browser's replay of a POST on a connection closed before any reply stays open (spec 2.6 D9).
+
+**Limits:** synthetic replies and dummy files; headless Chrome 158 on Windows; no screen reader, other browser, real backend or real service; no 2.9 error came from a real pass.
+
+## Developer smoke check (Checkpoint 361, 2026-12-02)
+
+**Developer-reported**, with screenshots of the visible outcomes and of the stub's terminal, on the synthetic stub (`retry_stub.py`) and dummy files, with `npm run dev`; not repeated or observed by Claude Code. No real backend or AI service; no screen-reader or cross-browser check.
+
+| # | Step | Reported result |
+|---|---|---|
+| 1 | `travel.pdf`, `Generer` | `KI-tjenesten svarte ikke`; `Generer` available; normal file chip |
+| 2 | Detaljnivå `Standard` → `Detaljert`, one press | results, with the locked bar and PDF page links |
+| 3 | `feil-ref.pdf`, `Generer` | `Noe gikk uventet galt` with reference `a1b2c3d4`; `Generer` available |
+| 4 | `grense.pdf`, `Generer`; then `ugyldig.pdf` chosen | `Grensen for KI-kall er nådd`, `Generer` unavailable; the chip showed `ugyldig.pdf`, the Hard-stop error and the unavailable `Generer` stayed; no POST |
+| 5 | `ugyldig.pdf`, `Generer` | `Forespørselen var ugyldig` with the reload instruction; `Generer` unavailable |
+
+The stub's terminal showed exactly six POSTs: `travel.pdf` attempt 1 (`nb`, `standard`); `travel.pdf` attempt 2 (`nb`, `detailed`); `feil-ref.pdf` attempt 1 and attempt 2 (`nb`, `standard`); `grense.pdf` attempt 1; `ugyldig.pdf` attempt 1. The instructions expected five: the developer also pressed the available `Generer` once after the `internal_error`, a permitted Temporary retry that the stub answered with the same error; what the page showed after it was not reported separately. No POST during the Hard-stop file replacement. Both servers were stopped by the developer.
+
+**Observation, synthetic server only:** a `ConnectionAbortedError: [WinError 10053]` while the stub wrote a `GET /api/status` reply, consistent with the interruption reproduced at Checkpoint 355 (a client closing before the reply); the exact trigger was not established; all six POSTs reached the stub afterwards. No product defect.
+
+**Review record:** the findings above (R360-01 to R360-04) are from the normal code review by the author (Q6); no independent review was made.
+
+**Evidence limits unchanged:** synthetic replies and dummy files only; no real AI service or real backend acceptance; no screen reader or other browser; request counts are application-initiated requests and do not prove exactly-once execution in the backend; a retry after a lost reply may duplicate a paid pass (R359-01, open for Story 2.11); browser replay stays open (spec 2.6 D9).
