@@ -7,23 +7,25 @@ import { fileProblemText } from "../lib/file-check";
 import { GENERATE_LOADING_TEXT, requestGenerate } from "../lib/generate";
 import type { SubmittedSettings } from "../lib/generate";
 import { createPdfUrl } from "../lib/pdf-source";
-import { isFileFailure } from "../lib/real-errors";
+import { canRetry, clearsOnNewFile } from "../lib/real-errors";
 import type { RealFailure } from "../lib/real-errors";
 import { useAppStatus } from "./AppStatusProvider";
 import { announce } from "./StatusRegion";
 
 /*
  * The real-mode flow state (Story 2.5, D2; Story 2.6, D1, D6, D11; Story 2.7, D1, D3–D5;
- * Story 2.8, D3, D5, D7): the chosen file and the generation: S1/S2 `ready` → S3 `loading` →
- * S4 `success` or S5 `error`.
+ * Story 2.8, D3, D5, D7; Story 2.9, D5, D6): the chosen file and the generation: S1/S2 `ready`
+ * → S3 `loading` → S4 `success` or S5 `error`.
  *
  * - `start()` is the only place a request begins, and only `Generer`'s click handler calls it.
- *   It decides on refs, so several activations before a re-render send one request. There is
- *   no retry, no timer and no way out of `success` yet (Story 2.10).
+ *   It decides on refs, so several activations before a re-render send one request. It starts
+ *   from `ready`, or from an error that `canRetry` allows (Temporary only): that explicit press
+ *   is the only retry, and it may be a new paid call. Nothing retries by itself; there is no
+ *   timer and no way out of `success` yet (Story 2.10).
  * - `chooseFile()` also decides on refs and refuses while the bar is locked; the caller
- *   announces only an accepted file. After a file failure (`isFileFailure`) every accepted
- *   file, also the same one, leaves the error for `ready` (S2); it starts nothing. After any
- *   other failure the error stays until Story 2.9 (spec 2.6 D12).
+ *   announces only an accepted file. After a file or Temporary failure (`clearsOnNewFile`)
+ *   every accepted file, also the same one, leaves the error for `ready` (S2); it starts nothing.
+ *   After a Hard-stop or Reload-required failure the file is taken but the error stays.
  * - Every failure gets a new `errorId`, so the results area can move focus once per error.
  * - The file is the browser's reference, in memory. It is never read here and goes only into
  *   the one request. The settings are a snapshot taken at the press.
@@ -120,7 +122,7 @@ export function RealProvider({ children }: { children: ReactNode }) {
     if (before.phase === "loading" || before.phase === "success") return false;
     fileRef.current = next;
     setFile(next);
-    if (before.phase === "error" && isFileFailure(before.failure)) update({ phase: "ready" });
+    if (before.phase === "error" && clearsOnNewFile(before.failure)) update({ phase: "ready" });
     return true;
   }, [update]);
 
@@ -128,7 +130,9 @@ export function RealProvider({ children }: { children: ReactNode }) {
     (settings: SubmittedSettings) => {
       const chosen = fileRef.current;
       const max = limit.current;
-      if (!mounted.current || max === null || stateRef.current.phase !== "ready") return false;
+      const current = stateRef.current;
+      const allowed = current.phase === "ready" || (current.phase === "error" && canRetry(current.failure));
+      if (!mounted.current || max === null || !allowed) return false;
       if (chosen === null || fileProblemText(chosen, max) !== null) return false;
       const abort = new AbortController();
       controller.current = abort;

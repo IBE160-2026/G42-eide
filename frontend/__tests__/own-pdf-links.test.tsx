@@ -271,7 +271,9 @@ describe("creation (OP4–OP8, OP15)", () => {
     await boot();
     await press();
     await answer(value);
-    expect(screen.getByRole("heading", { level: 2 }).textContent).toBe("Noe gikk galt");
+    // Story 2.9, CC-29: `ai_unavailable` has its own headline.
+    const heading = _label === "an error envelope" ? "KI-tjenesten svarte ikke" : "Noe gikk galt";
+    expect(screen.getByRole("heading", { level: 2 }).textContent).toBe(heading);
     expect([urls, links()]).toEqual([[], []]);
   });
 
