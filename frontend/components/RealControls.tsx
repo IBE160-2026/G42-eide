@@ -6,6 +6,7 @@ import type { DetailLevel, OutputLanguage, StatusResponse } from "../lib/contrac
 import { fileProblemText } from "../lib/file-check";
 import { registerStartupFocusTarget } from "../lib/focus-target";
 import { GENERATE_ERROR_ACTION_ID } from "../lib/generate";
+import { realErrorView } from "../lib/real-errors";
 import { useAppStatus } from "./AppStatusProvider";
 import FileChip, { FILE_PROBLEM_ID } from "./FileChip";
 import LockIcon from "./LockIcon";
@@ -15,7 +16,8 @@ import UploadIcon from "./UploadIcon";
 
 /*
  * The real-mode upload bar (Story 2.4, D3, D4, D7; Story 2.5, D1, D2, D6–D8;
- * Story 2.6, D1, D3), inside the `Opplasting og innstillinger` section; real mode only.
+ * Story 2.6, D1, D3; Story 2.8, D4), inside the `Opplasting og innstillinger` section; real
+ * mode only.
  *
  * - `Last opp` opens the browser's file picker through a hidden native input for one file. It
  *   is the focus target after a successful startup retry (G-2); choosing a file moves no focus.
@@ -30,6 +32,8 @@ import UploadIcon from "./UploadIcon";
  *   focusable, is described by the guidance or the problem, and `start()` does nothing
  *   (UX-DR-18). After a failure it is described by the action text, or by a file problem.
  *   It keeps its DOM node in every state, and focus after a start.
+ * - S5 after a file rejection: the chip is the problem variant with the headline as hidden text;
+ *   the settings keep their values, and a setting alone changes nothing (D-4).
  * - Locked bar (S3, S4): `Låst`, the chip with a padlock, and the submitted settings as a
  *   `<dl>`; the file name stays in the chip (Q4). `Last opp` and the file input are disabled.
  * - There is no form, so Enter in a field starts nothing (WCAG 3.2.2).
@@ -70,6 +74,8 @@ function RealUploadBar({ status }: { status: StatusResponse }) {
   );
 
   const problem = file === null ? null : fileProblemText(file, maxBytes);
+  const rejection = state.phase === "error" ? realErrorView(state.failure, status.limits) : null;
+  const hiddenProblem = rejection?.group === "file" ? rejection.headline : null;
   const available = file !== null && problem === null && state.phase === "ready";
 
   let generateDescription: string | undefined;
@@ -112,7 +118,9 @@ function RealUploadBar({ status }: { status: StatusResponse }) {
         accept={[".pdf", ".txt", ...status.accepted_types].join(",")}
         onChange={onFileChange}
       />
-      {file !== null && <FileChip name={file.name} size={file.size} problem={problem} locked={locked} />}
+      {file !== null && (
+        <FileChip name={file.name} size={file.size} problem={problem} hiddenProblem={hiddenProblem} locked={locked} />
+      )}
       {submitted !== null ? (
         <dl className="locked-settings">
           <div>

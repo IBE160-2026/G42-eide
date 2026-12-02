@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { formatUploadLimitMb } from "../lib/format";
 import { GENERATE_ERROR_ACTION_ID, GENERATE_LOADING_TEXT } from "../lib/generate";
+import { realErrorView } from "../lib/real-errors";
 import { useAppStatus } from "./AppStatusProvider";
 import ErrorIcon from "./ErrorIcon";
 import LoadingIndicator from "./LoadingIndicator";
@@ -11,8 +12,8 @@ import ResultNotices from "./ResultNotices";
 import ResultTabs from "./ResultTabs";
 
 /*
- * The real-mode results area (Story 2.4, D5; Story 2.5, D9; Story 2.6, D5, D7, D12), inside the
- * `Resultater` section; real mode only.
+ * The real-mode results area (Story 2.4, D5; Story 2.5, D9; Story 2.6, D5, D7, D12; Story 2.8,
+ * D4, D6), inside the `Resultater` section; real mode only.
  *
  * - S1: the guidance, with the upload limit from `/api/status`; its id is `Generer`'s
  *   description. S2: nothing.
@@ -20,9 +21,10 @@ import ResultTabs from "./ResultTabs";
  * - S4: the heading, the notices and the tabs. The page links open the student's own
  *   PDF (`pdfUrl`, Story 2.7); without a URL there are none, and never the demo PDF. English results get
  *   `lang` on the generated text only.
- * - S5: INTERIM until Stories 2.8 and 2.9: one fallback text for every failure, and the
- *   backend's message when there is one (plain text). Focus moves to the headline; a failure is
- *   never announced.
+ * - S5: the headline, the action text and the backend's message as plain text
+ *   (`realErrorView`): the approved texts for the six file codes, and the interim fallback for
+ *   every other failure until Story 2.9. Focus moves to the headline once per error (`errorId`),
+ *   not again on a re-render or when the page is shown again; a failure is never announced.
  */
 const RESULTS_HEADING_ID = "results-heading";
 
@@ -30,11 +32,15 @@ export default function RealOutcome() {
   const { phase, status } = useAppStatus();
   const { file, state } = useRealFlow();
   const headlineRef = useRef<HTMLHeadingElement>(null);
-  const failed = state.phase === "error";
+  const focusedError = useRef<number | null>(null);
+  const errorId = state.phase === "error" ? state.errorId : null;
 
   useEffect(() => {
-    if (failed) headlineRef.current?.focus();
-  }, [failed]);
+    const headline = headlineRef.current;
+    if (errorId === null || errorId === focusedError.current || headline === null) return;
+    focusedError.current = errorId;
+    headline.focus();
+  }, [errorId]);
 
   if (phase !== "ready" || status?.mode !== "real") return null;
 
@@ -70,20 +76,22 @@ export default function RealOutcome() {
           />
         </>
       );
-    case "error":
+    case "error": {
+      const view = realErrorView(state.failure, status.limits);
       return (
         <div className="error-state">
           <ErrorIcon className="error-state__icon" />
           <div className="error-state__content">
             <h2 ref={headlineRef} tabIndex={-1} className="error-state__headline">
-              Noe gikk galt
+              {view.headline}
             </h2>
             <p id={GENERATE_ERROR_ACTION_ID} className="error-state__action">
-              Last inn siden på nytt, og prøv igjen.
+              {view.action}
             </p>
-            {state.message !== null && <p className="error-state__detail">{state.message}</p>}
+            {view.detail !== null && <p className="error-state__detail">{view.detail}</p>}
           </div>
         </div>
       );
+    }
   }
 }

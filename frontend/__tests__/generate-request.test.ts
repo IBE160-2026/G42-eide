@@ -9,7 +9,9 @@ import type { SubmittedSettings } from "../lib/generate";
  */
 
 const SETTINGS: SubmittedSettings = { language: "nb", level: "standard", courseCode: "" };
-const FAILURE = { kind: "failure", message: null };
+// Story 2.8, CC-28: the expected outcomes in D1's shapes.
+const FAILURE = { kind: "invalid" };
+const NETWORK = { kind: "network" };
 
 function reply() {
   return {
@@ -168,23 +170,30 @@ describe("failure (GR23–GR26)", () => {
     ...(code === "file_too_large" ? { limit: "bytes" } : {}),
     ...(code === "internal_error" ? { reference_id: "0123abcd" } : {}),
   });
+  const outcome = (code: string, message = "Melding.") => ({
+    kind: "error",
+    code,
+    message,
+    ...(code === "file_too_large" ? { limit: "bytes" } : {}),
+    ...(code === "internal_error" ? { referenceId: "0123abcd" } : {}),
+  });
 
   test.each(Object.keys(CODES))("%s gives its message and nothing else (GR24)", async (code) => {
     for (const status of [200, 400, 503]) {
       fetchMock.mockResolvedValue(new Response(JSON.stringify(envelope(code)), { status }));
-      expect(await send()).toEqual({ kind: "failure", message: "Melding." });
+      expect(await send()).toEqual(outcome(code));
     }
-    expect(classifyGenerateReply(JSON.stringify(envelope(code, "")))).toEqual(FAILURE);
+    expect(classifyGenerateReply(JSON.stringify(envelope(code, "")))).toEqual(outcome(code, ""));
   });
 
   test("the message is kept exactly (GR24)", () => {
-    expect(classifyGenerateReply(JSON.stringify(envelope("ai_unavailable", "  To\nlinjer. ")))).toEqual({ kind: "failure", message: "  To\nlinjer. " });
+    expect(classifyGenerateReply(JSON.stringify(envelope("ai_unavailable", "  To\nlinjer. ")))).toEqual(outcome("ai_unavailable", "  To\nlinjer. "));
   });
 
   test("there are 18 codes, and every limit is accepted (GR24)", () => {
     expect(Object.keys(CODES)).toHaveLength(18);
     for (const limit of ["bytes", "pages", "characters", "tokens"]) {
-      expect(classifyGenerateReply(JSON.stringify({ ...envelope("file_too_large"), limit }))).toEqual({ kind: "failure", message: "Melding." });
+      expect(classifyGenerateReply(JSON.stringify({ ...envelope("file_too_large"), limit }))).toEqual({ ...outcome("file_too_large"), limit });
     }
   });
 
@@ -214,11 +223,11 @@ describe("failure (GR23–GR26)", () => {
 
   test("fetch rejects, throws, or the body fails (GR26)", async () => {
     fetchMock.mockRejectedValue(new TypeError("MARKER"));
-    expect(await send()).toEqual(FAILURE);
+    expect(await send()).toEqual(NETWORK);
     fetchMock.mockImplementation(() => {
       throw new Error("MARKER");
     });
-    expect(await send()).toEqual(FAILURE);
+    expect(await send()).toEqual(NETWORK);
     const stream = new ReadableStream({
       start(controller) {
         controller.enqueue(new TextEncoder().encode('{"mode"'));
@@ -226,6 +235,6 @@ describe("failure (GR23–GR26)", () => {
       },
     });
     fetchMock.mockImplementation(async () => new Response(stream));
-    expect(await send()).toEqual(FAILURE);
+    expect(await send()).toEqual(NETWORK);
   });
 });

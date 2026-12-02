@@ -1,10 +1,10 @@
-import type { DetailLevel, ErrorCode, GenerationResponse, OutputLanguage } from "./contracts";
+import type { DetailLevel, ErrorCode, GenerationResponse, LimitKind, OutputLanguage } from "./contracts";
 import { isErrorEnvelope } from "./demo";
 import { isGenerationResponse } from "./generation";
 import { apiBaseUrl } from "./status";
 
 /*
- * The generation request and its reply (Story 2.6, D2, D4, D6).
+ * The generation request and its reply (Story 2.6, D2, D4, D6; Story 2.8, D1).
  *
  * - One `fetch` per call; no retry and no timer. A pass that has started in the backend goes on
  *   even if the request is aborted.
@@ -12,6 +12,8 @@ import { apiBaseUrl } from "./status";
  *   CORS preflight. Redirects are refused, so the document goes nowhere else.
  * - The body decides, never the HTTP status (AD-11), and the whole body is checked before
  *   anything of it is used. Nothing of an exception or of an unrecognised reply is kept.
+ * - The outcome keeps what the texts need: an envelope's code, `message`, `limit` and reference;
+ *   whether the connection failed (`network`) or the reply was not recognised (`invalid`).
  *
  * KNOWN LIMITATION (D9): the browser itself may send a POST again on a connection that is
  * closed before any reply. Page code can neither see nor prevent that.
@@ -29,12 +31,19 @@ export interface SubmittedSettings {
   courseCode: string;
 }
 
-/** `message` is the backend's own text, only from a valid envelope with a known code. */
+/**
+ * `error`: a valid envelope with a code of the closed list; `message` is the backend's own text,
+ * possibly empty. `network`: no reply could be read. `invalid`: anything else, including an
+ * unknown code.
+ */
 export type GenerateOutcome =
   | { kind: "success"; response: GenerationResponse }
-  | { kind: "failure"; message: string | null };
+  | { kind: "error"; code: ErrorCode; message: string; limit?: LimitKind; referenceId?: string }
+  | { kind: "network" }
+  | { kind: "invalid" };
 
-const FAILURE: GenerateOutcome = { kind: "failure", message: null };
+const INVALID: GenerateOutcome = { kind: "invalid" };
+const NETWORK: GenerateOutcome = { kind: "network" };
 
 /** AD-11's closed list: a record, so the type checker refuses a missing or an extra code. */
 const KNOWN_CODES: Readonly<Record<ErrorCode, true>> = {
@@ -74,14 +83,20 @@ export function classifyGenerateReply(text: string): GenerateOutcome {
   try {
     body = JSON.parse(text);
   } catch {
-    return FAILURE;
+    return INVALID;
   }
   if (isErrorEnvelope(body)) {
-    const known = Object.hasOwn(KNOWN_CODES, body.error_code) && body.message !== "";
-    return known ? { kind: "failure", message: body.message } : FAILURE;
+    if (!Object.hasOwn(KNOWN_CODES, body.error_code)) return INVALID;
+    return {
+      kind: "error",
+      code: body.error_code as ErrorCode,
+      message: body.message,
+      ...(body.limit === undefined ? {} : { limit: body.limit }),
+      ...(body.reference_id === undefined ? {} : { referenceId: body.reference_id }),
+    };
   }
   if (isGenerationResponse(body) && body.mode === "real") return { kind: "success", response: body };
-  return FAILURE;
+  return INVALID;
 }
 
 /** Sends the file and the settings once. Never throws. */
@@ -101,6 +116,6 @@ export async function requestGenerate(
     });
     return classifyGenerateReply(await response.text());
   } catch {
-    return FAILURE;
+    return NETWORK;
   }
 }
