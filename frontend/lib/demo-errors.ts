@@ -1,5 +1,6 @@
 import type { ErrorCode } from "./contracts";
 import type { DemoOutcome } from "./demo";
+import { ERROR_TEXTS, INTERNAL_ERROR_HEADLINE, internalErrorAction, NETWORK_TEXT, UNKNOWN_TEXT } from "./real-errors";
 
 /*
  * The Story 1.15 error and retry matrix as data (D10, D12, CF-2). The texts are the
@@ -11,6 +12,10 @@ import type { DemoOutcome } from "./demo";
  * `insufficient_content`, the file codes and the AI/cost codes, which the demo route
  * cannot meaningfully produce — falls back to the approved unknown-error texts
  * (the approved CF-2 deviation from UX-DR-34's general mapping).
+ *
+ * Since Story 2.9 (D10, Q4) the strings come from the shared table in `lib/real-errors.ts`, so the
+ * demo and real mode cannot drift apart; which codes have their own texts, the groups and the
+ * fallback are unchanged.
  */
 
 export type DemoErrorGroup = "temporary" | "reload";
@@ -29,42 +34,26 @@ interface ErrorText {
   group: DemoErrorGroup;
 }
 
+/** A shared fixed text with the demo's group. */
+function shared(code: ErrorCode, group: DemoErrorGroup): ErrorText {
+  const { headline, action } = ERROR_TEXTS[code]!;
+  return { headline, action: () => action, group };
+}
+
 const TEXTS: Partial<Record<ErrorCode, ErrorText>> = {
-  generation_in_progress: {
-    headline: "En generering pågår allerede",
-    action: () => "Vent til den er ferdig – den kan være startet i en annen fane – og prøv igjen.",
-    group: "temporary",
-  },
+  generation_in_progress: shared("generation_in_progress", "temporary"),
   internal_error: {
-    headline: "Noe gikk uventet galt",
-    action: (referenceId) =>
-      `Prøv igjen. Hvis feilen gjentar seg, oppgi referansen: ${referenceId ?? ""}.`,
+    headline: INTERNAL_ERROR_HEADLINE,
+    action: (referenceId) => internalErrorAction(referenceId ?? ""),
     group: "temporary",
   },
-  ai_output_invalid: {
-    headline: "Svaret besto ikke kvalitetskontrollen",
-    action: () =>
-      "KI-svaret var ufullstendig eller manglet gyldige sidehenvisninger, så det vises ikke. Du kan prøve igjen.",
-    group: "temporary",
-  },
-  invalid_request: {
-    headline: "Forespørselen var ugyldig",
-    action: () => "Last inn siden på nytt, og prøv igjen.",
-    group: "reload",
-  },
+  ai_output_invalid: shared("ai_output_invalid", "temporary"),
+  invalid_request: shared("invalid_request", "reload"),
 };
 
-const NETWORK: Omit<DemoErrorView, "detail"> = {
-  headline: "Mistet kontakten med serveren",
-  action: "Sjekk at serveren kjører, og prøv igjen.",
-  group: "temporary",
-};
+const NETWORK: Omit<DemoErrorView, "detail"> = { ...NETWORK_TEXT, group: "temporary" };
 
-const UNKNOWN: Omit<DemoErrorView, "detail"> = {
-  headline: "Noe gikk galt",
-  action: "Last inn siden på nytt, og prøv igjen.",
-  group: "reload",
-};
+const UNKNOWN: Omit<DemoErrorView, "detail"> = { ...UNKNOWN_TEXT, group: "reload" };
 
 /** The approved texts for `code`, or `undefined` (own properties only, so `toString` is not a code). */
 function textFor(code: string): ErrorText | undefined {

@@ -6,7 +6,7 @@ import type { DetailLevel, OutputLanguage, StatusResponse } from "../lib/contrac
 import { fileProblemText } from "../lib/file-check";
 import { registerStartupFocusTarget } from "../lib/focus-target";
 import { GENERATE_ERROR_ACTION_ID } from "../lib/generate";
-import { realErrorView } from "../lib/real-errors";
+import { canRetry, realErrorView } from "../lib/real-errors";
 import { useAppStatus } from "./AppStatusProvider";
 import FileChip, { FILE_PROBLEM_ID } from "./FileChip";
 import LockIcon from "./LockIcon";
@@ -16,8 +16,8 @@ import UploadIcon from "./UploadIcon";
 
 /*
  * The real-mode upload bar (Story 2.4, D3, D4, D7; Story 2.5, D1, D2, D6–D8;
- * Story 2.6, D1, D3; Story 2.8, D4), inside the `Opplasting og innstillinger` section; real
- * mode only.
+ * Story 2.6, D1, D3; Story 2.8, D4; Story 2.9, D4), inside the `Opplasting og innstillinger`
+ * section; real mode only.
  *
  * - `Last opp` opens the browser's file picker through a hidden native input for one file. It
  *   is the focus target after a successful startup retry (G-2); choosing a file moves no focus.
@@ -34,6 +34,8 @@ import UploadIcon from "./UploadIcon";
  *   It keeps its DOM node in every state, and focus after a start.
  * - S5 after a file rejection: the chip is the problem variant with the headline as hidden text;
  *   the settings keep their values, and a setting alone changes nothing (D-4).
+ * - S5 after a Temporary error: `Generer` is available for one explicit press (a retry with the
+ *   current file and settings). After a Hard-stop or Reload-required error it stays aria-disabled.
  * - Locked bar (S3, S4): `Låst`, the chip with a padlock, and the submitted settings as a
  *   `<dl>`; the file name stays in the chip (Q4). `Last opp` and the file input are disabled.
  * - There is no form, so Enter in a field starts nothing (WCAG 3.2.2).
@@ -76,7 +78,8 @@ function RealUploadBar({ status }: { status: StatusResponse }) {
   const problem = file === null ? null : fileProblemText(file, maxBytes);
   const rejection = state.phase === "error" ? realErrorView(state.failure, status.limits) : null;
   const hiddenProblem = rejection?.group === "file" ? rejection.headline : null;
-  const available = file !== null && problem === null && state.phase === "ready";
+  const startable = state.phase === "ready" || (state.phase === "error" && canRetry(state.failure));
+  const available = file !== null && problem === null && startable;
 
   let generateDescription: string | undefined;
   if (problem !== null) generateDescription = FILE_PROBLEM_ID;

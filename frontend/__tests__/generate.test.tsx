@@ -122,10 +122,14 @@ async function run(value?: unknown, chosen: File = file(), element?: ReactElemen
   if (value !== undefined) await answer(value);
 }
 
-function expectFailed(message: string | null = null): void {
+// Story 2.9, CC-29: the expected headline, action and availability per group.
+const UNKNOWN = ["Noe gikk galt", "Last inn siden på nytt, og prøv igjen."] as const;
+const NETWORK = ["Mistet kontakten med serveren", "Sjekk at serveren kjører, og prøv igjen."] as const;
+
+function expectFailed(message: string | null = null, [headline, action]: readonly [string, string] = UNKNOWN, available = false): void {
   expect([...area().querySelectorAll("h2, p")].map((e) => e.textContent)).toEqual([
-    "Noe gikk galt",
-    "Last inn siden på nytt, og prøv igjen.",
+    headline,
+    action,
     ...(message === null ? [] : [message]),
   ]);
   expect([...area().querySelectorAll("h2, p")].map((e) => e.className)).toEqual([
@@ -136,7 +140,7 @@ function expectFailed(message: string | null = null): void {
   const icon = area().querySelector(".error-state > svg.error-state__icon")!;
   expect([icon.getAttribute("aria-hidden"), icon.getAttribute("focusable")]).toEqual(["true", "false"]);
   expect(area().querySelectorAll("h2")).toHaveLength(1);
-  expect(generate().getAttribute("aria-disabled")).toBe("true");
+  expect(generate().getAttribute("aria-disabled")).toBe(available ? null : "true");
   expect(document.querySelector('[role="alert"], .upload-bar-locked, .loading-indicator')).toBeNull();
   expect(document.body.textContent).not.toContain("MARKER");
 }
@@ -655,29 +659,33 @@ describe("the results (GR17–GR21)", () => {
 });
 
 describe("failures and text safety (GR24, GR26, GR27, GR31)", () => {
+  const AI_UNAVAILABLE = [
+    "KI-tjenesten svarte ikke",
+    "Tjenesten kan være treg eller utilgjengelig akkurat nå. Vent litt, og prøv igjen.",
+  ] as const;
   test.each([
-    ["a known code", { error_code: "ai_unavailable", message: "Melding." }, "Melding."],
-    ["an unknown code", { error_code: "new_code", message: "MARKER" }, null],
-    ["an invalid envelope", { error_code: "ai_unavailable", message: "MARKER", extra: 1 }, null],
-    ["a demo reply", { ...RECORDED }, null],
-    ["HTML", "<h1>MARKER</h1>", null],
-  ])("%s (GR24)", async (_label, value, message) => {
+    ["a known code", { error_code: "ai_unavailable", message: "Melding." }, "Melding.", AI_UNAVAILABLE, true],
+    ["an unknown code", { error_code: "new_code", message: "MARKER" }, null, UNKNOWN, false],
+    ["an invalid envelope", { error_code: "ai_unavailable", message: "MARKER", extra: 1 }, null, UNKNOWN, false],
+    ["a demo reply", { ...RECORDED }, null, UNKNOWN, false],
+    ["HTML", "<h1>MARKER</h1>", null, UNKNOWN, false],
+  ] as const)("%s (GR24)", async (_label, value, message, texts, available) => {
     await run(value);
-    expectFailed(message);
-    expect(document.activeElement!.textContent).toBe("Noe gikk galt");
+    expectFailed(message, texts, available);
+    expect(document.activeElement!.textContent).toBe(texts[0]);
   });
 
   test("a network error, and one while reading the body (GR26)", async () => {
     await run();
     posts()[0].reject(new TypeError("MARKER"));
     await flush();
-    expectFailed();
+    expectFailed(null, NETWORK, true);
     cleanup();
     sent = [];
     await run();
     posts()[0].resolve(new Response(new ReadableStream({ start: (c) => c.error(new Error("MARKER")) })));
     await flush();
-    expectFailed();
+    expectFailed(null, NETWORK, true);
   });
 
   const MARKUP = "<img src=x onerror=alert(1)><b>x</b>&amp;{{7*7}}\n- [a](javascript:alert(1))";
@@ -699,7 +707,7 @@ describe("failures and text safety (GR24, GR26, GR27, GR31)", () => {
 
   test("markup in the message is inert (GR27)", async () => {
     await run({ error_code: "invalid_request", message: MARKUP });
-    expectFailed(MARKUP);
+    expectFailed(MARKUP, ["Forespørselen var ugyldig", "Last inn siden på nytt, og prøv igjen."]);
     expect(area().querySelector("img, b")).toBeNull();
   });
 
@@ -710,7 +718,7 @@ describe("failures and text safety (GR24, GR26, GR27, GR31)", () => {
     set("Emnekode (valgfritt)", "LOG201");
     await choose();
     fireEvent.click(generate());
-    await answer({ error_code: "ai_rate_limited", message: "Melding." });
+    await answer({ error_code: "invalid_request", message: "Melding." });
     const headline = screen.getByRole("heading", { level: 2 });
     expect([document.activeElement, headline.tabIndex]).toEqual([headline, -1]);
     expect(["Språk på resultatene", "Detaljnivå", "Emnekode (valgfritt)"].map((l) => screen.getByLabelText<HTMLInputElement>(l).value)).toEqual(["en", "brief", "LOG201"]);
@@ -731,7 +739,7 @@ describe("failures and text safety (GR24, GR26, GR27, GR31)", () => {
       expect(described()).toEqual(expected);
       for (const id of expected) if (id !== null) expect(document.querySelectorAll(`#${id}`)).toHaveLength(1);
       expect(region().textContent).toBe(said);
-      expectFailed("Melding.");
+      expectFailed("Melding.", ["Forespørselen var ugyldig", "Last inn siden på nytt, og prøv igjen."]);
       expect(generate().hasAttribute("disabled")).toBe(false);
       expect(document.activeElement).toBe(headline);
       fireEvent.click(generate());
@@ -781,7 +789,7 @@ describe("privacy (GR28)", () => {
     await flush();
     for (const spy of reads) expect(spy).not.toHaveBeenCalled();
     if (value.error_code === undefined) expect(screen.getByRole("heading", { level: 2 }).textContent).toBe("Resultater");
-    else expectFailed(value.message);
+    else expectFailed(value.message, ["Noe gikk uventet galt", "Prøv igjen. Hvis feilen gjentar seg, oppgi referansen: 0123abcd."], true);
     expect([localStorage.length, sessionStorage.length]).toEqual([0, 0]);
     for (const spy of spies) expect(spy).not.toHaveBeenCalled();
     expect(objectUrl.mock.calls.map(([object]) => [object.constructor.name, object.type])).toEqual(

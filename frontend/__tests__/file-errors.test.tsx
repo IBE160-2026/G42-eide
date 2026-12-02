@@ -186,10 +186,42 @@ function expectFileError(head: string, action: string, detail: string | null = "
   expect(generate().getAttribute("aria-disabled")).toBe("true");
 }
 
-function expectInterim(detail: string | null): void {
-  expect(texts()).toEqual(["Noe gikk galt", "Last inn siden på nytt, og prøv igjen.", ...(detail === null ? [] : [detail])]);
+// Story 2.9, CC-29: the expected texts and group of every failure that is not a file failure.
+const RELOAD = "Last inn siden på nytt, og prøv igjen.";
+const UNKNOWN: Expected = ["Noe gikk galt", RELOAD, "reload"];
+type Expected = [string, string, "temporary" | "hardstop" | "reload"];
+const EXPECTED: Record<string, Expected> = {
+  invalid_request: ["Forespørselen var ugyldig", RELOAD, "reload"],
+  demo_mode_no_uploads: UNKNOWN,
+  demo_not_enabled: UNKNOWN,
+  not_found: UNKNOWN,
+  method_not_allowed: UNKNOWN,
+  generation_in_progress: ["En generering pågår allerede", "Vent til den er ferdig – den kan være startet i en annen fane – og prøv igjen.", "temporary"],
+  ai_rate_limited: ["For mange forespørsler", "Du har sendt for mange forespørsler på kort tid. Vent litt før du prøver igjen.", "temporary"],
+  ai_unavailable: ["KI-tjenesten svarte ikke", "Tjenesten kan være treg eller utilgjengelig akkurat nå. Vent litt, og prøv igjen.", "temporary"],
+  ai_output_invalid: [
+    "Svaret besto ikke kvalitetskontrollen",
+    "KI-svaret var ufullstendig eller manglet gyldige sidehenvisninger, så det vises ikke. Du kan prøve igjen.",
+    "temporary",
+  ],
+  ai_credits_exhausted: [
+    "KI-kreditten er brukt opp",
+    "Det må fylles på kreditt i Anthropic-kontoen. Last deretter inn siden på nytt. Demoen fungerer fortsatt.",
+    "hardstop",
+  ],
+  session_call_limit_reached: [
+    "Grensen for KI-kall er nådd",
+    "Appen har en grense for antall KI-kall per oppstart for å beskytte budsjettet. Start serveren på nytt, og last inn siden på nytt.",
+    "hardstop",
+  ],
+  internal_error: ["Noe gikk uventet galt", "Prøv igjen. Hvis feilen gjentar seg, oppgi referansen: 0123abcd.", "temporary"],
+  network: ["Mistet kontakten med serveren", "Sjekk at serveren kjører, og prøv igjen.", "temporary"],
+};
+
+function expectOther(detail: string | null, [head, action, group]: Expected = UNKNOWN): void {
+  expect(texts()).toEqual([head, action, ...(detail === null ? [] : [detail])]);
   expect(chip().classList.contains("file-chip-problem")).toBe(false);
-  expect(generate().getAttribute("aria-disabled")).toBe("true");
+  expect(generate().getAttribute("aria-disabled")).toBe(group === "temporary" ? null : "true");
 }
 
 /** Exposes the flow, so that `start` and `chooseFile` can be called directly. */
@@ -422,15 +454,17 @@ describe("every other failure keeps spec 2.6 D12 (FE14, Q3)", () => {
     ["HTML", "<h1>MARKER</h1>", null],
   ];
 
-  test.each(cases)("%s", async (_label, value, detail) => {
+  test.each(cases)("%s", async (label, value, detail) => {
+    const expected = EXPECTED[label] ?? UNKNOWN;
     await fail(value);
-    expectInterim(detail);
+    expectOther(detail, expected);
     await choose(file("b.txt"));
-    expectInterim(detail);
+    if (expected[2] === "temporary") expect([headline(), generate().hasAttribute("aria-disabled")]).toEqual([null, false]);
+    else expectOther(detail, expected);
     expect(chip().querySelector(".file-chip__name")!.textContent).toBe("b.txt");
     fireEvent.click(generate());
     await flush();
-    expect(posts()).toHaveLength(1);
+    expect(posts()).toHaveLength(expected[2] === "temporary" ? 2 : 1);
   });
 
   test("a network failure", async () => {
@@ -439,9 +473,9 @@ describe("every other failure keeps spec 2.6 D12 (FE14, Q3)", () => {
     await press();
     posts()[0].reject(new TypeError("MARKER"));
     await flush();
-    expectInterim(null);
+    expectOther(null, EXPECTED.network);
     await choose(file("b.txt"));
-    expectInterim(null);
+    expect([headline(), generate().hasAttribute("aria-disabled")]).toEqual([null, false]);
     expect(document.body.textContent).not.toContain("MARKER");
   });
 
@@ -459,9 +493,9 @@ describe("every other failure keeps spec 2.6 D12 (FE14, Q3)", () => {
     await flush();
     result.rerender(shown(true));
     await flush();
-    expectInterim(null);
+    expectOther(null);
     await choose(file("b.txt"));
-    expectInterim(null);
+    expectOther(null);
     expect(posts()).toHaveLength(1);
   });
 });

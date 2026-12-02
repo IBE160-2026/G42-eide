@@ -13,7 +13,7 @@ import ResultTabs from "./ResultTabs";
 
 /*
  * The real-mode results area (Story 2.4, D5; Story 2.5, D9; Story 2.6, D5, D7, D12; Story 2.8,
- * D4, D6), inside the `Resultater` section; real mode only.
+ * D4, D6; Story 2.9, D1), inside the `Resultater` section; real mode only.
  *
  * - S1: the guidance, with the upload limit from `/api/status`; its id is `Generer`'s
  *   description. S2: nothing.
@@ -22,9 +22,10 @@ import ResultTabs from "./ResultTabs";
  *   PDF (`pdfUrl`, Story 2.7); without a URL there are none, and never the demo PDF. English results get
  *   `lang` on the generated text only.
  * - S5: the headline, the action text and the backend's message as plain text
- *   (`realErrorView`): the approved texts for the six file codes, and the interim fallback for
- *   every other failure until Story 2.9. Focus moves to the headline once per error (`errorId`),
- *   not again on a re-render or when the page is shown again; a failure is never announced.
+ *   (`realErrorView`): the approved texts for every code, a network failure, an unrecognised
+ *   reply and an interruption (Stories 2.8, 2.9). Focus moves to the headline once per error
+ *   (`errorId`), not again on a re-render or when the page is shown again; a failure is never
+ *   announced.
  */
 const RESULTS_HEADING_ID = "results-heading";
 
