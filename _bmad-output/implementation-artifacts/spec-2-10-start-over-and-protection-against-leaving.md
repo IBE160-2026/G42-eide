@@ -162,3 +162,41 @@ The questions as presented at Checkpoint 362, each **Decided: as recommended**; 
 | R362-05: UX-DR-12 "icon + text" versus DESIGN's plain note | MINOR | Q1 |
 | R362-06: `beforeunload` depends on the browser and on prior interaction | NOTE | D7, fact 6; cross-browser in 2.11 |
 | R362-07: React's `autoFocus` does not focus inside a dialog opened later | NOTE | D3: explicit focus |
+
+**Checkpoint 363, normal code review** (by the author, Q5; no independent review):
+
+| Finding | Severity | Disposition |
+|---|---|---|
+| R363-01: one over-long comment line in `RealOutcome` | NOTE | reflowed; comment only, the built static files are byte-identical to those the browser check used |
+| R363-02: a double click on `Fortsett`: the dialog is gone after the first click, so a second click lands on whatever page content is under the pointer (at most opening the file picker) | NOTE | accepted; no second reset is possible (the equivalent mutation "double confirm") |
+| R363-03: the same file chosen again after a reset | check, no defect | the file input's value is cleared at every choice; tested (row NF8) |
+| R363-04: the CSS section could not be appended at the end (Story 1.21's section must stay last) nor placed inside the comment-delimited sections of Stories 2.4 and 2.5 | NOTE | placed before Story 2.5's section, with a comment; every CSS test passes unchanged |
+| R363-05: **GR17** (`generate.test.tsx:578`, Story 2.6) asserts the exact list of the results area's children; D1's row is a new child, so GR17 fails with the approved layout. CC-30 names only GR18, and NF22 allows only CC-30's edits | MAJOR (frozen requirement) | **resolved in Checkpoint 364** by the developer-approved amendment to CC-30 below |
+
+## Verification record (Checkpoint 363, 2026-12-02)
+
+| Check | Result |
+|---|---|
+| Rows NF1–NF18 (Vitest, `new-file.test.tsx`) | 18 tests pass; jsdom has no `showModal`, so a stub opens and closes the dialog |
+| Rows NF19–NF21 (headless Chrome 158, built page, synthetic API, real mouse and keys) | 30 checks pass, 0 fail, including negative and paired controls (a live object URL loads, the revoked one does not; the browser's `beforeunload` dialog appears before `Fortsett` and not after, nor in demo); demo identical to the approved Story 2.6 snapshot in 21 states |
+| Row NF22 (full frontend suite on the final code) | Checkpoint 363: 1,421 of 1,424 (3 GR17 failures, R363-05). **Checkpoint 364, after the amendment: 1,424 of 1,424 passed in 41 files** |
+| Mutations (order of `Fortsett`, the listener, revocation, the reset, the settings, focus, `Avbryt`/`Esc`, guards, markup, S5) | 22 on scratch copies: 20 killed by test failures (one first timed out under load and was killed by a failure when run alone); 1 equivalent survivor and 1 survivor that exposes a gap in the test evidence, see below |
+| Lint, type check, production build | pass |
+| Dependencies, backend | unchanged; CI runs the backend suite |
+| Manual smoke check | developer-reported pass (Checkpoint 365), see below |
+
+**Surviving mutations:** "double confirm" is equivalent: the first `Fortsett` renders the reset at once (`flushSync`), which unmounts the dialog before a second click can reach it, and `reset()` does nothing outside S4 anyway. "warning not requested" (removing `preventDefault()`) survives only because of the test environment: jsdom fires a plain `Event`, whose legacy `returnValue` is a boolean, so assigning `""` cancels it. In a browser, `returnValue` on a `BeforeUnloadEvent` is a string, and the HTML standard asks for the dialog only when the event is cancelled or `returnValue` is not empty. **Correction (Checkpoint 364):** this mutation is therefore not proven equivalent in browsers. It is a gap in the tests, not a defect in the code, which calls `preventDefault()` (the standard request; Chrome showed its dialog with the real code). Recorded as a test limitation.
+
+**Browser evidence (Q3):** with the dialog open, a point over `Generer` hits the dialog's backdrop, a click on a tab behind it changes nothing, a background control cannot take focus, and `Tab` never reaches a page control. **Leave warning:** observed after a press of `Generer` (user activation); the browser decides whether and how it appears, and other browsers are not checked (Story 2.11).
+
+**Limits:** synthetic replies and dummy files; headless Chrome 158 on Windows; no screen reader, other browser, real backend or real service.
+
+**Checkpoint 364, approved amendment to CC-30 (GR17).** The developer approved a narrow amendment so that GR17 matches D1's approved layout. Reason: GR17 (Story 2.6) asserts the exact list of the results area's children; D1 adds one new child, the row holding the not-saved note and `Ny fil`, between the notices and the tab list. CC-30 had named only GR18. The edit is one expectation in `generate.test.tsx`: `"DIV"` (the row, which has no role) is inserted between the notes and `"tablist"`. Every other assertion in GR17 is unchanged, and so is the order of the heading, notices, tab list and four tab panels. The row's content is covered by NF1–NF3 and by GR18 as amended by CC-30. The frozen block is unchanged (SHA-256 `994010d3ec67d858d256b14c8edf15034904901d1024b2ddb9db148431d2f8ca`, 22 rows).
+
+**Checkpoint 364 verification on the final code:** `generate.test.tsx` and `new-file.test.tsx` 99 of 99; full frontend suite 1,424 of 1,424; lint, type check and production build pass. Only `generate.test.tsx` changed since Checkpoint 363, so the other six implementation files are byte-identical and the earlier browser and mutation evidence still applies (30 of 30 browser checks; 20 of 22 mutations killed, 1 equivalent, 1 test-evidence gap).
+
+**Checkpoint 365, manual smoke check (developer-reported).** The developer reports that all six steps passed with the synthetic API stub and dummy files, supported by their screenshots and the PowerShell transcript they supplied. Claude Code did not observe the run. Reported: `min-forelesning.pdf` generated with `Detaljert`; the not-saved note and `Ny fil` in the expected place; the browser's own reload warning while results were shown; the dialog with the expected Norwegian text; `Avbryt` and `Esc` both kept the session; `Fortsett` returned to S1 with no file, no results and the default settings; a reload after the reset gave no warning; `min-tekst.txt` generated with `Sammendrag` selected and no page references. The transcript shows exactly two `POST /api/generate` lines (`min-forelesning.pdf`, 2,858 bytes; `min-tekst.txt`, 501 bytes). It also shows two `WinError 10053` exceptions on the stub while it answered status `GET` requests; neither stopped a generation, and the trigger was not established (as in the Stories 2.7–2.9 smoke checks). Keyboard focus after `Avbryt`, `Esc` and `Fortsett` was not separately reported; that evidence is the automated tests (NF5, NF6, NF9) and the headless browser check (NF20). No real AI call was made; the developer closed the tab and stopped both servers.
+
+**Carried to Story 2.11:** (a) the leave warning depends on the browser (whether it appears, its text, the need for prior user interaction); only Chrome 158 was checked; (b) the test-evidence gap from the surviving mutation "warning not requested": the jsdom tests do not prove that `preventDefault()` is called in a way a standards-following browser needs. Assess both in the cross-browser acceptance.
+
+**Review:** normal author review only (Q5); no independent review was done for this story.
