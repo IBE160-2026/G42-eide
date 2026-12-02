@@ -2,7 +2,7 @@
 title: 'Story 2.7: Page links to my own PDF'
 type: 'feature'
 created: '2026-12-01'
-status: 'ready-for-dev'
+status: 'done'
 route: 'dispatch'
 review_loop_iteration: 1
 context:
@@ -15,7 +15,7 @@ context:
 Freeze edits: status, the frozen markers, the approval tags, the "Decided questions" heading and answers, and two clarifications the developer asked for (D6: not an immutable copy; fact 6: the demonstrated path only). No row or value changed. Whole file as presented at Handover A: f1b9eea9244a7b7f9c73c10a321034cfb7efcfcb2abee0249ac43333f6218988 (frozen block then 0a18f85940c70c481c8b82cc40d3edcd0b8923833897727f11f08644694f8e0a).
 Frozen-block SHA-256 (R235-01: CRLF to LF, the lines from "## Intent" through the last line matching ^\| OP\d+ , joined with LF, no trailing LF, UTF-8): 3dcd6c8b840e57637ee8bd2e96364eadf9790e77126379be82c16986e4b8d881; 22 rows (OP1-OP22). The marker lines are excluded. -->
 
-> **Status:** approved and frozen at Checkpoint 354 (2026-12-01). Implemented in Handover B; `status` becomes `done` only after the merge.
+> **Status:** approved and frozen at Checkpoint 354 (2026-12-01). Implemented as `1611c7a`; merged into `main` as `fcd9067` via PR #60 (2026-12-02); `status` is `done` since the closeout carried on Story 2.8's branch.
 
 <frozen-after-approval reason="human-owned intent — do not modify unless human renegotiates">
 
@@ -200,3 +200,11 @@ Both servers were stopped with Ctrl+C by the developer.
 - **Not covered:** the behaviour of the real backend (uvicorn) on the same interruption was not tested here.
 
 **Evidence limits unchanged:** synthetic server and dummy files only; no real AI service or real backend acceptance; no manual screen-reader or cross-browser check; the object URL refers to the chosen file and is not an immutable copy; revocation does not remove the contents of an already open PDF viewer; the security verification covers the demonstrated hostile-type path (R353-01), not every malicious PDF. The Story 2.10 lifecycle duties and all other open items in `issues.md` stay open.
+
+## Closeout (Checkpoint 356, 2026-12-02)
+
+- **Pull request:** [#60](https://github.com/IBE160-2026/G42-eide/pull/60), head `f089d12323a9cbe1367eaaabaf0de18636c66faf`; 4 commits (`b7e61fa`, `bbc6ef9`, `1611c7a`, `f089d12`), 12 files, 911 insertions, 19 deletions. Created and merged by the developer.
+- **Merge:** `fcd906755fa5cba80802a627b67c5b4088293c75` (2026-12-02 02:55:55Z), parents `daf6153` and `f089d12`; the merged tree equals the approved head's tree. CI run 46798474496: Backend (pytest) and Frontend (Vitest) success.
+- **Evidence limits** are those recorded at Checkpoints 354–355: synthetic server and dummy files only; no real AI service or real backend acceptance; no manual screen-reader or cross-browser check; the object URL refers to the chosen file and is not an immutable copy; revocation does not remove the contents of an already open PDF viewer; the security verification covers the demonstrated hostile-type path, not every malicious PDF. The smoke check is developer-reported; the stub's `WinError 10053` was assessed as a synthetic-server interruption.
+- **Carried forward:** Story 2.10's object-URL duties, the own-PDF link limits (2.11), browser replay, the waiting state, the failure states (2.8, 2.9), the UX documents and the double click, all in `issues.md`.
+- The frozen block (22 rows) is unchanged.

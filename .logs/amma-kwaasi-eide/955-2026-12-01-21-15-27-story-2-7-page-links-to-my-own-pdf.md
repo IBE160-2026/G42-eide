@@ -27,3 +27,18 @@ Deliver Story 2.7: page references in real-mode results open the student's own P
 ### Open items
 - **New, in `issues.md`:** Story 2.10's duties for the object URL; the accepted limits of own-PDF links (2.11).
 - **Unchanged:** browser replay, the waiting state, the failure states (2.8, 2.9), the double click, the UX documents, Console reconciliation, the local API key, the Story 2.11 items, the Story 3.1 duty and Epic 3 acceptance, Norwegian quality (3.5), the limits review, C2, U-1 and U-2.
+
+## 2026-12-02 kl. 04:00 — Amma Kwaasi-Eide
+
+### Task
+Post-merge closeout of Story 2.7, carried on Story 2.8's branch.
+
+### Plan
+- Verify PR #60 through the GitHub API and git, fast-forward `main`, and prepare the closeout lines.
+
+### Result
+- **PR [#60](https://github.com/IBE160-2026/G42-eide/pull/60)** merged 2026-12-02 02:55:55Z as `fcd906755fa5cba80802a627b67c5b4088293c75` (parents `daf6153`, `f089d12`; same tree as the approved head). CI run 46798474496: both checks success. `main` fast-forwarded; the story branch is kept.
+- Story 2.7: `done`. Commits `b7e61fa`, `bbc6ef9`, `1611c7a` and `f089d12`. Evidence limits unchanged (Checkpoints 354–355). Progress: 28 of 42 stories merged; four remain in Epic 2 (2.8–2.11).
+
+### Open items
+- Unchanged: Story 2.10's object-URL duties, own-PDF link limits (2.11), browser replay, the waiting state, the failure states (2.8, 2.9), the UX documents, the double click, Console reconciliation, the local API key, the Story 2.11 items, the Story 3.1 duty, the limits review, Norwegian quality, C2, U-1 and U-2 (`issues.md`).

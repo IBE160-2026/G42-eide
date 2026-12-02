@@ -16,23 +16,30 @@ export const FILE_PROBLEM_ID = "real-file-problem";
  * `<bdi>` keeps bidirectional characters in it from reordering the text around it. The type
  * comes from the real extension; an unsupported type is not named. In the locked bar a
  * decorative padlock follows (Story 2.6, D3).
+ *
+ * After a file rejection in S5 (Story 2.8, D4) the chip is the problem variant and states the
+ * problem as visually hidden text, the error headline, without an `id`: the headline itself is
+ * visible in the results area.
  */
 export default function FileChip({
   name,
   size,
   problem,
+  hiddenProblem = null,
   locked = false,
 }: {
   name: string;
   size: number;
   problem: string | null;
+  hiddenProblem?: string | null;
   locked?: boolean;
 }) {
   const kind = fileKind(name);
   const shownSize = `${formatFileSizeMb(size)} MB`;
+  const marked = problem !== null || hiddenProblem !== null;
   return (
-    <div className={problem === null ? "file-chip" : "file-chip file-chip-problem"}>
-      {problem === null ? <FileIcon className="file-chip__icon" /> : <ErrorIcon className="file-chip__icon" />}
+    <div className={marked ? "file-chip file-chip-problem" : "file-chip"}>
+      {marked ? <ErrorIcon className="file-chip__icon" /> : <FileIcon className="file-chip__icon" />}
       <div className="file-chip__text">
         <p className="file-chip__name">
           <bdi>{name}</bdi>
@@ -43,6 +50,7 @@ export default function FileChip({
             {problem}
           </p>
         )}
+        {problem === null && hiddenProblem !== null && <p className="sr-only">{hiddenProblem}</p>}
       </div>
       {locked && <LockIcon className="file-chip__icon" />}
     </div>

@@ -7,18 +7,24 @@ import { fileProblemText } from "../lib/file-check";
 import { GENERATE_LOADING_TEXT, requestGenerate } from "../lib/generate";
 import type { SubmittedSettings } from "../lib/generate";
 import { createPdfUrl } from "../lib/pdf-source";
+import { isFileFailure } from "../lib/real-errors";
+import type { RealFailure } from "../lib/real-errors";
 import { useAppStatus } from "./AppStatusProvider";
 import { announce } from "./StatusRegion";
 
 /*
- * The real-mode flow state (Story 2.5, D2; Story 2.6, D1, D6, D11; Story 2.7, D1, D3–D5): the
- * chosen file and the generation: S1/S2 `ready` → S3 `loading` → S4 `success` or S5 `error`.
+ * The real-mode flow state (Story 2.5, D2; Story 2.6, D1, D6, D11; Story 2.7, D1, D3–D5;
+ * Story 2.8, D3, D5, D7): the chosen file and the generation: S1/S2 `ready` → S3 `loading` →
+ * S4 `success` or S5 `error`.
  *
  * - `start()` is the only place a request begins, and only `Generer`'s click handler calls it.
  *   It decides on refs, so several activations before a re-render send one request. There is
- *   no retry, no timer and no way out of `success` or `error` yet (Stories 2.8–2.10).
+ *   no retry, no timer and no way out of `success` yet (Story 2.10).
  * - `chooseFile()` also decides on refs and refuses while the bar is locked; the caller
- *   announces only an accepted file.
+ *   announces only an accepted file. After a file failure (`isFileFailure`) every accepted
+ *   file, also the same one, leaves the error for `ready` (S2); it starts nothing. After any
+ *   other failure the error stays until Story 2.9 (spec 2.6 D12).
+ * - Every failure gets a new `errorId`, so the results area can move focus once per error.
  * - The file is the browser's reference, in memory. It is never read here and goes only into
  *   the one request. The settings are a snapshot taken at the press.
  * - An outcome is applied only while mounted and only for the current request. The effect
@@ -45,7 +51,7 @@ export type RealState =
       /** The live object URL of a PDF; `null` without links. */
       pdfUrl: string | null;
     }
-  | { phase: "error"; message: string | null };
+  | { phase: "error"; failure: RealFailure; errorId: number };
 
 export interface RealFlow {
   file: File | null;
@@ -67,6 +73,7 @@ export function RealProvider({ children }: { children: ReactNode }) {
   const mounted = useRef(false);
   const requestId = useRef(0);
   const controller = useRef<AbortController | null>(null);
+  const errors = useRef(0);
   // The upload limit, only while startup is ready in real mode; `start()` reads the latest one.
   const limit = useRef<number | null>(null);
   const maxBytes = startup === "ready" && status?.mode === "real" ? status.limits.max_upload_bytes : null;
@@ -99,7 +106,8 @@ export function RealProvider({ children }: { children: ReactNode }) {
       controller.current?.abort();
       controller.current = null;
       if (stateRef.current.phase === "loading") {
-        update({ phase: "error", message: null });
+        errors.current += 1;
+        update({ phase: "error", failure: { kind: "interrupted" }, errorId: errors.current });
         announce("");
       } else if (stateRef.current.phase === "success") {
         update({ ...stateRef.current, pdfUrl: null });
@@ -108,12 +116,13 @@ export function RealProvider({ children }: { children: ReactNode }) {
   }, [update]);
 
   const chooseFile = useCallback((next: File) => {
-    const { phase } = stateRef.current;
-    if (phase === "loading" || phase === "success") return false;
+    const before = stateRef.current;
+    if (before.phase === "loading" || before.phase === "success") return false;
     fileRef.current = next;
     setFile(next);
+    if (before.phase === "error" && isFileFailure(before.failure)) update({ phase: "ready" });
     return true;
-  }, []);
+  }, [update]);
 
   const start = useCallback(
     (settings: SubmittedSettings) => {
@@ -141,7 +150,8 @@ export function RealProvider({ children }: { children: ReactNode }) {
           });
           announce(SUCCESS_TEXT);
         } else {
-          update({ phase: "error", message: outcome.message });
+          errors.current += 1;
+          update({ phase: "error", failure: outcome, errorId: errors.current });
           announce("");
         }
       });
