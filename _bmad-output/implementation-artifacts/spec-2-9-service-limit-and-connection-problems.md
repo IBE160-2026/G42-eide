@@ -2,7 +2,7 @@
 title: 'Story 2.9: Service, limit and connection problems (S5: other groups)'
 type: 'feature'
 created: '2026-12-02'
-status: 'ready-for-dev'
+status: 'done'
 route: 'dispatch'
 review_loop_iteration: 1
 context:
@@ -17,7 +17,7 @@ context:
 Freeze edits: status, this comment, the status line, the approval tags in CC-29 and SV-29, and the "Decided questions" section. No row or value changed.
 Frozen-block SHA-256 (R235-01: CRLF to LF, the lines from "## Intent" through the last line matching ^\| SE\d+ , joined with LF, no trailing LF, UTF-8): a2c9e9eec9634f2c791e4d8bd22bd57e2380f37db37868123c12c6026ace05c1; 22 rows (SE1-SE22). The marker lines are excluded. -->
 
-> **Status:** approved and frozen at Checkpoint 360 (2026-12-02). Implemented in Handover B; `status` becomes `done` only after the merge. Built from the planning draft of Checkpoint 356 (SHA-256 `236a9f5f35e647e52d21d9762be2a186fd6ac7f6fa8ecb657cfcf3db277d39bd`), with P1–P8 checked again against the code merged with Story 2.8 (`64718a5`).
+> **Status:** approved and frozen at Checkpoint 360 (2026-12-02). Implemented as `13b83e0`; merged into `main` as `8c5c42d` via PR #62 (2026-12-02); `status` is `done` since the closeout carried on Story 2.10's branch. Built from the planning draft of Checkpoint 356 (SHA-256 `236a9f5f35e647e52d21d9762be2a186fd6ac7f6fa8ecb657cfcf3db277d39bd`), with P1–P8 checked again against the code merged with Story 2.8 (`64718a5`).
 
 <frozen-after-approval reason="human-owned intent — do not modify unless human renegotiates">
 
@@ -212,3 +212,11 @@ The stub's terminal showed exactly six POSTs: `travel.pdf` attempt 1 (`nb`, `sta
 **Review record:** the findings above (R360-01 to R360-04) are from the normal code review by the author (Q6); no independent review was made.
 
 **Evidence limits unchanged:** synthetic replies and dummy files only; no real AI service or real backend acceptance; no screen reader or other browser; request counts are application-initiated requests and do not prove exactly-once execution in the backend; a retry after a lost reply may duplicate a paid pass (R359-01, open for Story 2.11); browser replay stays open (spec 2.6 D9).
+
+## Closeout (Checkpoint 362, 2026-12-02)
+
+- **Pull request:** [#62](https://github.com/IBE160-2026/G42-eide/pull/62), head `93ecd3a4e83e285eaca1c4c427a249fe8e561812`; 4 commits (`cbd8ccf`, `be1b985`, `13b83e0`, `93ecd3a`), 16 files, 1,171 insertions, 147 deletions. Created and merged by the developer (title as GitHub proposed it from the branch name).
+- **Merge:** `8c5c42d19c8dfbe682f864305fa1a25cdc362b25` (2026-12-02 04:51:57Z), parents `64718a5` and `93ecd3a`; the merged tree equals the approved head's tree. CI run 46812717053: Backend (pytest) and Frontend (Vitest) success.
+- **Evidence** as recorded at Checkpoints 360–361: automated (127 new tests and cases, 1,406 in the full suite, 22 of 22 mutations, 20 headless Chrome checks) on synthetic replies and dummy files; the smoke check is developer-reported; the review was the author's normal review, not an independent one. No real AI service or real backend acceptance; no screen reader or other browser; request counts do not prove exactly-once execution in the backend.
+- **`issues.md`:** closed: "Story 2.9 **must** replace the interim failure state" and the planning-draft item (P1–P8 decided at Q1–Q6 and frozen). Still open: R359-01 (user-triggered retry and duplicate spending), browser replay, G-5, CF-2 (documentation), the waiting state, the double click, Story 2.10's duties, own-PDF link limits and the rest.
+- The frozen block (22 rows) is unchanged.
