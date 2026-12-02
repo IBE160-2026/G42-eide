@@ -16,8 +16,8 @@ import UploadIcon from "./UploadIcon";
 
 /*
  * The real-mode upload bar (Story 2.4, D3, D4, D7; Story 2.5, D1, D2, D6–D8;
- * Story 2.6, D1, D3; Story 2.8, D4; Story 2.9, D4), inside the `Opplasting og innstillinger`
- * section; real mode only.
+ * Story 2.6, D1, D3; Story 2.8, D4; Story 2.9, D4; Story 2.10, D6), inside the `Opplasting og
+ * innstillinger` section; real mode only.
  *
  * - `Last opp` opens the browser's file picker through a hidden native input for one file. It
  *   is the focus target after a successful startup retry (G-2); choosing a file moves no focus.
@@ -38,6 +38,9 @@ import UploadIcon from "./UploadIcon";
  *   current file and settings). After a Hard-stop or Reload-required error it stays aria-disabled.
  * - Locked bar (S3, S4): `Låst`, the chip with a padlock, and the submitted settings as a
  *   `<dl>`; the file name stays in the chip (Q4). `Last opp` and the file input are disabled.
+ * - After `Ny fil` → `Fortsett` (the provider's `session` grows) the settings return to the
+ *   `/api/status` defaults in the same render, so no old value can reach the next request; the
+ *   controls keep their DOM nodes (Story 2.10, D6).
  * - There is no form, so Enter in a field starts nothing (WCAG 3.2.2).
  */
 const LANGUAGE_LABELS: Record<OutputLanguage, string> = {
@@ -62,13 +65,20 @@ export default function RealControls() {
 function RealUploadBar({ status }: { status: StatusResponse }) {
   const { output_language: languages, detail_level: levels } = status.options;
   const { max_upload_bytes: maxBytes } = status.limits;
-  const { file, state, chooseFile, start } = useRealFlow();
+  const { file, state, chooseFile, start, session } = useRealFlow();
   const submitted = state.phase === "loading" || state.phase === "success" ? state.settings : null;
   const locked = submitted !== null;
   const fileInput = useRef<HTMLInputElement>(null);
   const [language, setLanguage] = useState(languages.default);
   const [level, setLevel] = useState(levels.default);
   const [courseCode, setCourseCode] = useState("");
+  const [settingsSession, setSettingsSession] = useState(session);
+  if (settingsSession !== session) {
+    setSettingsSession(session);
+    setLanguage(languages.default);
+    setLevel(levels.default);
+    setCourseCode("");
+  }
   const registerFocusTarget = useCallback(
     (element: HTMLButtonElement | null) =>
       element === null ? undefined : registerStartupFocusTarget(element),

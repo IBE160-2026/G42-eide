@@ -481,6 +481,57 @@ textarea {
   overflow-wrap: anywhere;
 }
 
+/* --- Story 2.10: Ny fil and the not-saved note (D1, D3, D11; DESIGN.md not-saved-note, dialog).
+ * Placed here, before Story 2.5, because the Story 1.21 section must stay last and the sections
+ * of Stories 2.5 and 2.4 run from comment to comment. --- */
+
+/* The not-saved note and Ny fil share one row that wraps at narrow widths. */
+.real-results-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-4);
+  margin-top: var(--space-3);
+}
+
+/* Plain muted text, no box and no icon (Q1). */
+.not-saved-note {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-small-size);
+  font-weight: var(--font-small-weight);
+  line-height: var(--font-small-line-height);
+}
+
+/* The Ny fil dialog: a card on the dimmed backdrop, no shadow; the button row wraps. */
+.dialog {
+  max-width: min(32rem, calc(100vw - 2 * var(--space-4)));
+  padding: var(--space-6);
+  background: var(--color-surface);
+  color: var(--color-text);
+  border: var(--border-hairline) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  font-size: var(--font-body-size);
+  font-weight: var(--font-body-weight);
+  line-height: var(--font-body-line-height);
+}
+
+.dialog::backdrop {
+  background: var(--color-backdrop);
+}
+
+.dialog__question {
+  margin: 0 0 var(--space-5);
+}
+
+.dialog__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-3);
+}
+
 /* --- Story 2.5: the file chip (DESIGN.md file-chip, file-chip-problem; D10). Placed here so
  * that the sections after it stay as they are. --- */
 
