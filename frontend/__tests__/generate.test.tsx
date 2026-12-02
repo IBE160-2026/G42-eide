@@ -642,10 +642,13 @@ describe("the results (GR17–GR21)", () => {
     expect(document.querySelectorAll("[lang]").length).toBeGreaterThan(0);
   });
 
-  test.each(["a.pdf", "a.txt"])("no page link and no demo source for %s (GR21)", async (name) => {
+  test.each(["a.pdf", "a.txt"])("no demo source for %s (GR21)", async (name) => {
     await run(real(), file(name));
     expect(RECORDED.results.summary.pages.length).toBeGreaterThan(0);
-    expect(area().querySelectorAll("a, .page-links")).toHaveLength(0);
+    // A PDF's links are its own object URL's; TXT has none (Story 2.7, CC-27).
+    const own = [...area().querySelectorAll("a")].map((a) => a.getAttribute("href")!.split(":")[0]);
+    expect(own.length > 0).toBe(name === "a.pdf");
+    expect([...new Set(own)]).toEqual(name === "a.pdf" ? ["blob"] : []);
     expect(document.body.innerHTML).not.toContain("/api/demo");
     expect(sent.some(({ url }) => url.includes("/api/demo"))).toBe(false);
   });
@@ -690,7 +693,7 @@ describe("failures and text safety (GR24, GR26, GR27, GR31)", () => {
         },
       }),
     );
-    expect(area().querySelectorAll("img, b, a, script, ul ul")).toHaveLength(0);
+    expect(area().querySelectorAll("img, b, a:not(.page-link), script, ul ul")).toHaveLength(0);
     expect(area().textContent!.split(MARKUP)).toHaveLength(8);
   });
 
@@ -759,7 +762,8 @@ describe("privacy (GR28)", () => {
     localStorage.clear();
     sessionStorage.clear();
     Object.defineProperty(navigator, "sendBeacon", { value: forbidden, configurable: true });
-    const objectUrl = vi.fn(forbidden);
+    // The one object URL of a PDF's results (Story 2.7, CC-27).
+    const objectUrl = vi.fn((object: Blob) => `blob:test/${object.type}`);
     vi.stubGlobal("URL", Object.assign(URL, { createObjectURL: objectUrl }));
     const spies = [
       forbidden,
@@ -768,7 +772,6 @@ describe("privacy (GR28)", () => {
       vi.spyOn(history, "pushState"),
       vi.spyOn(history, "replaceState"),
       ...(["log", "info", "warn", "error", "debug"] as const).map((level) => vi.spyOn(console, level)),
-      objectUrl,
     ];
     const before = [document.title, location.href];
     const chosen = file();
@@ -781,6 +784,9 @@ describe("privacy (GR28)", () => {
     else expectFailed(value.message);
     expect([localStorage.length, sessionStorage.length]).toEqual([0, 0]);
     for (const spy of spies) expect(spy).not.toHaveBeenCalled();
+    expect(objectUrl.mock.calls.map(([object]) => [object.constructor.name, object.type])).toEqual(
+      value.error_code === undefined ? [["Blob", "application/pdf"]] : [],
+    );
     expect([document.title, location.href]).toEqual(before);
     expect(document.cookie).toBe("");
     expect(sent).toHaveLength(2);

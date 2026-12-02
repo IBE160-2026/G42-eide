@@ -27,3 +27,18 @@ Deliver Story 2.6: one press sends the file and settings, and the validated resu
 ### Open items
 - **New, in `issues.md`:** browser replay (2.11), the waiting state (2.11), the failure states (2.8, 2.9), hand-over to 2.7 and 2.10, UX documents, double click.
 - **Unchanged:** Console reconciliation, the local API key, loopback binding and the privacy link (2.11), Norwegian quality (3.5), the Story 3.1 duty, the limits review, C2, U-1 and U-2.
+
+## 2026-12-01 kl. 20:54 — Amma Kwaasi-Eide
+
+### Task
+Post-merge closeout of Story 2.6, carried on Story 2.7's branch.
+
+### Plan
+- Verify PR #59 through the GitHub API and git, fast-forward `main`, and prepare the closeout lines.
+
+### Result
+- **PR [#59](https://github.com/IBE160-2026/G42-eide/pull/59)** merged 2026-12-01 19:38:47Z as `daf6153d2b0bad2a8adda3babad91b5acc4db483` (parents `efed24d`, `66a9e3b`; same tree as the approved head). CI run 46728091749: both checks success. `main` fast-forwarded.
+- Story 2.6: `done`. Commits `8ece038`, `8f3a8fe`, `217ed6b` and `66a9e3b`. Evidence limits unchanged (Checkpoints 350–352).
+
+### Open items
+- Unchanged: browser replay, the waiting state, the failure states (2.8, 2.9), 2.10's duties, the UX documents, the double click, Console reconciliation, the local API key, the Story 2.11 items, the Story 3.1 duty, the limits review, Norwegian quality, C2, U-1 and U-2 (`issues.md`).

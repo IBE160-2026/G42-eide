@@ -2,7 +2,7 @@
 title: 'Story 2.6: Generate and see my results'
 type: 'feature'
 created: '2026-12-01'
-status: 'ready-for-dev'
+status: 'done'
 route: 'dispatch'
 review_loop_iteration: 2
 context:
@@ -15,7 +15,7 @@ context:
 Freeze edits since Handover A: the decisions' approved forms and limits, backend messages only for the 18 known codes (Q7), and RR-01 to RR-09. Whole file as presented at Handover A: 40326e9edd2b2a89ba4d679086f1ea2599006c79c824a67587638a8a9d34f884 (frozen block then 4e053ae08f709e9757148296e322c5d6382d5eb2443909e85e58d634db3e3697).
 Frozen-block SHA-256 (R235-01: CRLF to LF, the lines from "## Intent" through the last line matching ^\| GR\d+ , joined with LF, no trailing LF, UTF-8): bb90e6451848bf8a4ee66d23f7ccd1062ec5723ab64cf1e805c1864357b929ed; 34 rows (GR1-GR34). The marker lines are excluded. -->
 
-> **Status:** approved and frozen at Checkpoint 350 (2026-12-01). Implemented in Handover B; `status` becomes `done` only after the merge.
+> **Status:** approved and frozen at Checkpoint 350 (2026-12-01). Implemented as `217ed6b`; merged into `main` as `daf6153` via PR #59 (2026-12-01); `status` is `done` since the closeout carried on Story 2.7's branch.
 
 <frozen-after-approval reason="human-owned intent — do not modify unless human renegotiates">
 
@@ -245,3 +245,11 @@ Tests: `frontend/__tests__/generate.test.tsx` (the real `<Home />`, faked `fetch
 **Not confirmed manually:** the loading screen and its controls, keyboard activation, the individual tabs, `Neste`, `Vis svar`, the absence of page links in real mode, and every accessibility check (announcements, focus, `lang`). These have automated evidence only.
 
 **The PDF link (S351-01):** the stub sent the sample PDF, byte for byte, as `Content-Type: application/json`. The product route sends `application/pdf` with `Content-Disposition: inline` (seen in-process on the unchanged backend, and asserted by `test_demo_sample_pdf.py`: 53 tests pass). In headless Chrome the same bytes at the same kind of address become an `application/pdf` document with the product's two headers (from the corrected stub), and a text document starting with `%PDF-1.3` with the faulty stub's; the visible viewer itself was not checked. The stub is corrected; no product code is changed. **Retest with the corrected stub (developer-reported, Checkpoint 352, 2026-12-01): worked. S351-01 is closed.** The manual check used the synthetic stub throughout; it is no verification of the real backend or the real AI service.
+
+## Closeout (Checkpoint 353, 2026-12-01)
+
+- **Pull request:** [#59](https://github.com/IBE160-2026/G42-eide/pull/59), head `66a9e3b731dd81fb29b623df3be3d15698e047a2`; 4 commits (`8ece038`, `8f3a8fe`, `217ed6b`, `66a9e3b`), 22 files, 1,922 insertions, 170 deletions. Created and merged by the developer.
+- **Merge:** `daf6153d2b0bad2a8adda3babad91b5acc4db483`, parents `efed24d` and `66a9e3b`; the merged tree equals the approved head's tree. CI run 46728091749: Backend (pytest) and Frontend (Vitest) success.
+- **Evidence limits** are those recorded at Checkpoints 350–352: synthetic server only; the loading screen, keyboard, individual tabs and accessibility have automated evidence only; no real backend or AI verification.
+- **Carried forward:** browser replay, the waiting state, the interim failure state (2.8, 2.9), hand-over to 2.10, the UX documents and the double click, all in `issues.md`.
+- The frozen block (34 rows) is unchanged.

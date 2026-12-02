@@ -17,8 +17,9 @@ import ResultTabs from "./ResultTabs";
  * - S1: the guidance, with the upload limit from `/api/status`; its id is `Generer`'s
  *   description. S2: nothing.
  * - S3: the loading indicator and text. The provider announces; focus stays on `Generer`.
- * - S4: the heading, the notices and the tabs. `pdfSource` is `null`: no page links until
- *   Story 2.7, and never the demo PDF. English results get `lang` on the generated text only.
+ * - S4: the heading, the notices and the tabs. The page links open the student's own
+ *   PDF (`pdfUrl`, Story 2.7); without a URL there are none, and never the demo PDF. English results get
+ *   `lang` on the generated text only.
  * - S5: INTERIM until Stories 2.8 and 2.9: one fallback text for every failure, and the
  *   backend's message when there is one (plain text). Focus moves to the headline; a failure is
  *   never announced.
@@ -64,7 +65,7 @@ export default function RealOutcome() {
           <ResultTabs
             results={state.response.results}
             labelledBy={RESULTS_HEADING_ID}
-            pdfSource={null}
+            pdfSource={state.pdfUrl}
             textLang={state.settings.language === "en" ? "en" : undefined}
           />
         </>
