@@ -6,12 +6,13 @@ import type { GenerationResponse } from "../lib/contracts";
 import { fileProblemText } from "../lib/file-check";
 import { GENERATE_LOADING_TEXT, requestGenerate } from "../lib/generate";
 import type { SubmittedSettings } from "../lib/generate";
+import { createPdfUrl } from "../lib/pdf-source";
 import { useAppStatus } from "./AppStatusProvider";
 import { announce } from "./StatusRegion";
 
 /*
- * The real-mode flow state (Story 2.5, D2; Story 2.6, D1, D6, D11): the chosen file and the
- * generation: S1/S2 `ready` → S3 `loading` → S4 `success` or S5 `error`.
+ * The real-mode flow state (Story 2.5, D2; Story 2.6, D1, D6, D11; Story 2.7, D1, D3–D5): the
+ * chosen file and the generation: S1/S2 `ready` → S3 `loading` → S4 `success` or S5 `error`.
  *
  * - `start()` is the only place a request begins, and only `Generer`'s click handler calls it.
  *   It decides on refs, so several activations before a re-render send one request. There is
@@ -23,13 +24,27 @@ import { announce } from "./StatusRegion";
  * - An outcome is applied only while mounted and only for the current request. The effect
  *   cleanup aborts and makes the request stale; if it was loading, the state becomes `error`,
  *   so a later setup (React `<Activity>`) never waits for a request that is gone.
+ * - This provider alone owns the PDF's object URL. It is created when a success is applied, for
+ *   the file captured at the press, and is part of the `success` state. `update()` is the only
+ *   place it is revoked: whenever a state is left for one without the same URL, so every way
+ *   out of S4 must go through it (Story 2.10: `Ny fil`; it must also clear the file and the
+ *   settings). The cleanup cannot tell hiding from unmounting, so it revokes; a later setup
+ *   makes a new URL. Nothing is revoked on `pagehide`, which would break back navigation.
  */
 const SUCCESS_TEXT = "Resultatene er klare";
 
 export type RealState =
   | { phase: "ready" }
   | { phase: "loading"; settings: SubmittedSettings }
-  | { phase: "success"; settings: SubmittedSettings; response: GenerationResponse }
+  | {
+      phase: "success";
+      settings: SubmittedSettings;
+      response: GenerationResponse;
+      /** The submitted file. */
+      file: File;
+      /** The live object URL of a PDF; `null` without links. */
+      pdfUrl: string | null;
+    }
   | { phase: "error"; message: string | null };
 
 export interface RealFlow {
@@ -60,13 +75,24 @@ export function RealProvider({ children }: { children: ReactNode }) {
     limit.current = maxBytes;
   }, [maxBytes]);
 
+  // Every state change goes through here; it revokes the URL of the state that is left.
   const update = useCallback((next: RealState) => {
+    const before = stateRef.current;
+    const kept = next.phase === "success" ? next.pdfUrl : null;
+    if (before.phase === "success" && before.pdfUrl !== null && before.pdfUrl !== kept) {
+      URL.revokeObjectURL(before.pdfUrl);
+    }
     stateRef.current = next;
     setState(next);
   }, []);
 
   useEffect(() => {
     mounted.current = true;
+    const restored = stateRef.current;
+    if (restored.phase === "success" && restored.pdfUrl === null) {
+      const pdfUrl = createPdfUrl(restored.file);
+      if (pdfUrl !== null) update({ ...restored, pdfUrl });
+    }
     return () => {
       mounted.current = false;
       requestId.current += 1;
@@ -75,6 +101,8 @@ export function RealProvider({ children }: { children: ReactNode }) {
       if (stateRef.current.phase === "loading") {
         update({ phase: "error", message: null });
         announce("");
+      } else if (stateRef.current.phase === "success") {
+        update({ ...stateRef.current, pdfUrl: null });
       }
     };
   }, [update]);
@@ -104,7 +132,13 @@ export function RealProvider({ children }: { children: ReactNode }) {
         if (!mounted.current || id !== requestId.current) return;
         controller.current = null;
         if (outcome.kind === "success") {
-          update({ phase: "success", settings, response: outcome.response });
+          update({
+            phase: "success",
+            settings,
+            response: outcome.response,
+            file: chosen,
+            pdfUrl: createPdfUrl(chosen),
+          });
           announce(SUCCESS_TEXT);
         } else {
           update({ phase: "error", message: outcome.message });
