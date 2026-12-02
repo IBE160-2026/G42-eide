@@ -2,7 +2,7 @@
 title: 'Story 2.8: Problems with my file (S5: invalid, too big, too little content)'
 type: 'feature'
 created: '2026-12-02'
-status: 'ready-for-dev'
+status: 'done'
 route: 'dispatch'
 review_loop_iteration: 1
 context:
@@ -17,7 +17,7 @@ context:
 Freeze edits: status, this comment, the status line, the approval tags in CC-28 and SV-28, and the "Decided questions" section. No row or value changed. Whole file as presented at Handover A: 0bc8e3a18b8a3b1968e45e9b658bf6ea4d38c258a0f0bb1228fb50074069b6cf (frozen block then bd3eb740cdf3919b733c67a1f846729d5238abab7093d586ed2c5c261aea5ac9).
 Frozen-block SHA-256 (R235-01: CRLF to LF, the lines from "## Intent" through the last line matching ^\| FE\d+ , joined with LF, no trailing LF, UTF-8): 4ef5810ac629ccd12aa753921b337dd37ea01747d86a65a546b82b8d836b024a; 23 rows (FE1-FE23). The marker lines are excluded. -->
 
-> **Status:** approved and frozen at Checkpoint 357 (2026-12-02). Implemented in Handover B; `status` becomes `done` only after the merge. Planned together with Story 2.9 (its own planning draft, not approved); separate branch, freeze, commits and pull request.
+> **Status:** approved and frozen at Checkpoint 357 (2026-12-02). Implemented as `bfef0db`; merged into `main` as `64718a5` via PR #61 (2026-12-02); `status` is `done` since the closeout carried on Story 2.9's branch. Planned together with Story 2.9 (its own planning draft, not approved); separate branch, freeze, commits and pull request.
 
 <frozen-after-approval reason="human-owned intent — do not modify unless human renegotiates">
 
@@ -240,3 +240,11 @@ The stub's terminal showed exactly four POSTs: `skannet.pdf` (`nb`, 2,856 bytes)
 **Reported final states only:** the intermediate S2 state after each new file (the error gone and a normal chip before the press) and the focus position were not reported separately; they rest on FE7, FE11 and FE22. Whether `Generer` was pressed in step 2 was not reported separately; the reported count of four POSTs shows that nothing was sent after the language change.
 
 **Evidence limits unchanged:** synthetic replies and dummy files only; no real AI service or real backend acceptance; no screen reader or other browser; `insufficient_content` and the `characters`/`tokens` limits never came from a real pass. All open items in `issues.md` stay open.
+
+## Closeout (Checkpoint 359, 2026-12-02)
+
+- **Pull request:** [#61](https://github.com/IBE160-2026/G42-eide/pull/61), head `e8838c5d2d4163d18cfd228bfcbf9bbb4405adfa`; 4 commits (`2e04a21`, `934ec50`, `bfef0db`, `e8838c5`), 16 files, 1,229 insertions, 48 deletions. Created and merged by the developer, with the developer's own description.
+- **Merge:** `64718a5ef761a3dc7b519fbfea24e276c53e2833` (2026-12-02 03:56:06Z), parents `fcd9067` and `e8838c5`; the merged tree equals the approved head's tree. CI run 46805902528: Backend (pytest) and Frontend (Vitest) success.
+- **Evidence limits** are those recorded at Checkpoints 357–358: automated evidence (89 new tests, 1,279 in the full suite, 21 of 21 mutations, 25 headless Chrome checks) on synthetic replies and dummy files; the smoke check is developer-reported (final states; the intermediate S2 states and focus rest on the automated evidence); no real AI service or real backend acceptance; no screen reader or other browser; `insufficient_content` and the `characters`/`tokens` limits never came from a real pass.
+- **`issues.md`:** the item "Story 2.8 **must** replace the interim failure state" is closed. Still open: Story 2.9's superseding item and its planning draft (P1–P8), browser replay, the waiting state, the double click, CF-2, Story 2.10's duties, own-PDF link limits and the rest.
+- The frozen block (23 rows) is unchanged.

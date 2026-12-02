@@ -24,3 +24,19 @@ Deliver Story 2.8: the six file-related errors get their approved texts, a marke
 ### Open items
 - **New, in `issues.md`:** Story 2.9's planning draft (P1–P8) to be checked again and decided at its Handover A.
 - **Unchanged:** the Story 2.8 superseding item (closes at this story's closeout), the Story 2.9 superseding item, browser replay, the waiting state, the double click, CF-2, Story 2.10's duties, own-PDF link limits, the UX documents, Console reconciliation, the local API key, the Story 2.11 items, the Story 3.1 duty and Epic 3 acceptance, Norwegian quality (3.5), the limits review, C2, U-1 and U-2.
+
+## 2026-12-02 kl. 05:01 — Amma Kwaasi-Eide
+
+### Task
+Post-merge closeout of Story 2.8, carried on Story 2.9's branch.
+
+### Plan
+- Verify PR #61 through the GitHub API and git, fast-forward `main`, and prepare the closeout lines.
+
+### Result
+- **PR [#61](https://github.com/IBE160-2026/G42-eide/pull/61)** merged 2026-12-02 03:56:06Z as `64718a5ef761a3dc7b519fbfea24e276c53e2833` (parents `fcd9067`, `e8838c5`; same tree as the approved head). CI run 46805902528: both checks success. `main` fast-forwarded; the story branch is kept.
+- Story 2.8: `done`. Commits `2e04a21`, `934ec50`, `bfef0db` and `e8838c5`. Evidence limits unchanged (Checkpoints 357–358). Progress: 29 of 42 stories merged; three remain in Epic 2 (2.9–2.11).
+- `issues.md`: the Story 2.8 superseding item is closed; nothing else.
+
+### Open items
+- Unchanged: Story 2.9's superseding item and planning draft, browser replay, the waiting state, the double click, CF-2, Story 2.10's duties, own-PDF link limits, the UX documents, Console reconciliation, the local API key, the Story 2.11 items, the Story 3.1 duty, the limits review, Norwegian quality, C2, U-1 and U-2 (`issues.md`).
