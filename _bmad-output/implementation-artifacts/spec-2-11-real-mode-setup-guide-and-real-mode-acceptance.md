@@ -208,3 +208,85 @@ Known limitations (added to the existing list): no OCR, so scanned pages without
 | D9: the plan is a maximum, not permission | Q9 |
 | Rows: RA2 adds "reset by a restart"; RA3 adds the cost of a repeat, the safeguards and the responsibility wording; RA10 adds the environment and cap checks; RA22 "exactly three" becomes "at most three … no restart" | the same qualifications; each row is stricter or equal, none weaker |
 | Outside the block: status lines, Appendix A (cost and retry paragraphs), Appendix B (recalculated: expected USD 0.004–0.008, maximum USD 0.045), the decided questions | records |
+
+**Checkpoint 367, normal code review and README claims check** (by the author, Q10; no independent review):
+
+| Finding | Severity | Disposition |
+|---|---|---|
+| R367-01: "60 000 input-tokens per dokument": the ceiling covers the whole request (document and instructions) | MINOR (accuracy) | "per kall (dokument og instruksjoner …)"; test updated |
+| R367-02: the log list read as complete; the lines also hold the status code and the outcome | MINOR | "som trinn, feilkode, statuskode, varighet og antall tokens" |
+| R367-03: "bruksvilkårene" is not Anthropic's "Usage Policy" | MINOR | "bruksreglene (Usage Policy; inntil 2 år)" |
+| R367-04: reloading during a long wait does not stop a call already sent; it may finish and be billed, and the pass lock refuses a new generation until then | MAJOR (spending disclosure) | added to "Ventetid"; the lock is `pass_runner.py:75` |
+| R367-05: a PDF without any text is rejected, not only skipped | MINOR | added to the OCR limitation |
+| R367-06: the copy command must run from the project root | MINOR | "fra rotmappen" |
+| R367-07: Norwegian word order "Start ikke" | NOTE | "Ikke start" |
+| R367-08: "10 MB" is 10 MiB (10,485,760 bytes); the app shows the same rounding (Story 2.5) | NOTE | kept; the test pins the byte value |
+| R367-09: `npm run dev` now listens on `[::1]` only; a browser that resolves `localhost` to 127.0.0.1 first falls back to `::1` (Chrome did in every smoke check) | NOTE | recorded for the T-1 session; Firefox is checked in RA15 |
+| R367-10: the app's own hard-stop text says the limit protects "budsjettet"; the README says the safeguards are not a budget guarantee | NOTE | consistent (protection, not a guarantee); no runtime text change (D1) |
+| R367-11: `test_demo.py`'s comment above the amended assertion still said uploads "come later" | NOTE | comment updated with the CC-31 (a) line; no other change |
+
+## Verification record (Checkpoint 367, 2026-12-02)
+
+| Row | Status | Evidence |
+|---|---|---|
+| Row RA1–RA4, RA6, RA7 | **passed** [A] | `test_readme_real_mode.py` (6 tests) on the final README; the same tests fail on the previous README and `package.json` (negative control); claims checked against facts 1–6, 3a and the code (R367) |
+| Row RA5 | **passed** [A] | `test_demo.py::test_readme` with CC-31 (a) |
+| Row RA8 | **passed** [A] | the added test passes; mutation "warning not requested" killed by exactly this test; control passes; "double confirm" still equivalent |
+| Row RA9 | **passed** [A] | backend 2,013 of 2,013 (scratch copy without `.env`, environment scrubbed of `ANTHROPIC_*`/`AI_*`); frontend 1,425 of 1,425 in 41 files; lint, type check, production build |
+| Row RA10 | **passed** [A] | real Uvicorn from the scratch copy, loaded settings `real 0 True` before any generation; hard stop in S5 with `Generer` unavailable; 10,485,760 bytes → 413 `characters`; +1 → 413 `bytes`; 60 MB → early 413; no `stage=ai` line; no key or content in the log; headless Chrome 158 with all non-loopback hosts unresolvable |
+| Row RA11 | **passed** [A] | `127.0.0.1:8000`, `127.0.0.1:3100`; `npm run dev` on `[::1]:3200` only; nothing left listening |
+| Row RA12–RA16 | **pending** (category B) | not yet performed |
+| Row RA17–RA23 | **pending** (category C, separate go-ahead) | not yet performed; no provider request made |
+| Row RA24, RA25 | **pending** | at the end of categories B and C |
+
+**Limits:** dummy key with cap 0, so no provider behaviour is observed; scratch copies; headless Chrome only; no manual or screen-reader evidence yet.
+
+## Verification record, category B (Checkpoint 372, 2026-12-03)
+
+Gate B approved by the developer at Checkpoint 372 (D1, D2, F1–F5). Evidence and the Lighthouse table: [test notes, Category B](../../docs/testing/test-notes.md). [D] developer-performed, [A] automated or inspected by Claude Code; Claude Code performed no manual check. Real mode used the synthetic stub; no provider request was made.
+
+| Row | Status | Evidence |
+|---|---|---|
+| Row RA12 | **passed** [D], two clauses by approved combined evidence | Key Flow 1 and the demo flow by keyboard in Chrome 158: tabs, one `Tab` from `Generer` to `Ny fil`, one POST for a double click, the dialog's focus, flashcards and quiz, error and recovery, 320 px and WCAG text spacing in both modes. D1: focus on `Vis eksempel` after `Tilbake til start` by the developer's screenshot and BS4 [A]. D2: focus at the deck ends and never on `<body>` by FC8, FC9 [A] and visible focus [D]; `document.activeElement` was not monitored continuously |
+| Row RA13 | **passed** [D], reports inspected [A] | 12 Lighthouse 13.5.0 snapshots (S1, S3, the four S4 tabs, S5, demo S1 and S4; Chrome and Edge 158): 0 failed automated audits; not a WCAG compliance claim |
+| Row RA14 | **not passed: one item unresolved (F1)** | Narrator with Edge: every other T-3 item and the privacy link passed [D]. English results were read with the Norwegian voice although marked `lang="en"` (GR19, GR20 [A]); recheck at Story 3.6 (`issues.md`). Not a waiver |
+| Row RA15 | **passed** [D]; Firefox **not tested** (not installed) | Edge 158: page 4 opens in a new tab; the leave warning after interaction, none after `Fortsett`; the old PDF tab gives `ERR_FILE_NOT_FOUND` after `Fortsett`. Chrome reused (Checkpoints 355, 365 [D]; NF20 [A]) |
+| Row RA16 | **passed** [D] | Real mode on the synthetic stub; demo mode on the real backend (`mode:demo` read [A]); the network-off demo check (results and the example PDF) |
+| Row RA24 (category B part) | **recorded** | F1 unresolved; F2 stub WinError 10053 (test tool); F3 favicon 404 (console noise); F4 Firefox not tested; F5 DevTools and dev-tool noise. Category C findings follow |
+| Row RA17–RA23 | **pending** (category C, separate go-ahead) | not performed; no provider request made |
+| Row RA25 | **pending** | at the Story 2.11 closeout |
+
+## Verification record, category C (Checkpoint 378, 2026-12-05)
+
+Gate C approved at Checkpoint 374 and resumed with approval at Checkpoints 375–377; recording approved at Checkpoint 378. Evidence, cost log and citation tables: [test notes, Category C](../../docs/testing/test-notes.md). [A] Claude Code, [S] log lines reported by the developer, [D] developer-performed. Claude Code made no AI request and never read `backend/.env`.
+
+| Row | Status | Evidence |
+|---|---|---|
+| Row RA17 | **passed**, smallest purchase not rechecked (approved) | Console limits, balance, top-up off, the 30 November call reconciled [D]; permission basis [A]; `real`, one process, no `--reload` [A] |
+| Row RA18 | **passed** [D] | S1: 8 flashcards, 7 questions, 7 concepts; pages 1, 2, 3, 5, 6 only; the page 4 notice; own-PDF links; `Ny fil` → `Fortsett` and a second session (dialog wording and focus not established in this session; RA12) |
+| Row RA19 | **passed** [D] | S2 in English with the Norwegian interface; terminology checked; recovered from the developer's notes and screenshots |
+| Row RA20 | **not concluded** | no page references and four usable panels [D]; "visibly deeper than S1" not concluded (no saved results; counts not used as evidence); limitation, follow-up G-C7 (Story 3.5); not a waiver |
+| Row RA21 | **passed except the Console totals (pending)** | citation tables S1 and S2, 10 of 10 "supports" [D]; cost log [A, S]: USD 0.0017327 + 0.0014149 + 0.0017070 = USD 0.0048546 |
+| Row RA22 | **passed except the Console clause (pending)** | three paid calls and three counts in PID 101832, no retry, no restart [A, S]; two earlier 401 count lines (G-C4) |
+| Row RA23 | **recorded** | no limit reached; no quality issue noticed; RA20 depth not concluded; no change proposed or made |
+| Row RA24 (category C part) | **recorded** | G-C1 two 401s at the free count, cause not established; G-C2 a start in demo mode; G-C3 no workspace header; G-C4 two extra count lines; G-C5 no reference logged; G-C6 key handling without secrets; G-C7 RA20 depth. F1 stays unresolved |
+| Row RA25 | **pending** | the Story 2.11 closeout |
+
+## Acceptance closeout (Checkpoint 379, 2026-12-05)
+
+Approved by the developer at Checkpoint 379. The real-mode backend of the session was stopped by the developer and verified stopped (no listener on port 8000, no backend process) [A]. Story 2.11 is set to `review` in the sprint status; `status` becomes `done`, and Epic 2 `done`, only after the merge (the convention of Stories 2.1–2.10).
+
+| Row | Verdict |
+|---|---|
+| Row RA1–RA11 | passed [A] |
+| Row RA12, RA13, RA16 | passed [D] |
+| Row RA14 | **not passed** (F1, moved to Story 3.6) |
+| Row RA15 | passed [D]; Firefox not tested (not installed) |
+| Row RA17–RA19 | passed |
+| Row RA20 | **not concluded** (G-C7, moved to Story 3.5; not a waiver) |
+| Row RA21, RA22 | passed except the Console totals: reconciliation **pending**, moved to Story 3.5 (computed USD 0.0048546) |
+| Row RA23 | recorded |
+| Row RA24 | **met**: F1–F5 and G-C1 to G-C7 recorded in the test notes; the open ones (F1, G-C3, G-C7, the Console reconciliation) listed in `issues.md` |
+| Row RA25 | **met**: Story 2.11 items in `issues.md` closed with evidence (G-5, the upload route, the 30 November reconciliation, the privacy link, loopback, the waiting state, own-PDF links, retry and spending, the leave warning), accepted by the developer (browser replay, D3), or moved: Story 3.2 (smallest purchase, local key housekeeping), 3.5 (Console reconciliation, G-C7), 3.6 (G-4, double click, F1), 3.7 (empty balance), 3.8 (G-C3) |
+
+**Epic 2 criteria** (epics.md, Story 2.11 acceptance criteria): the README's real-mode section (RA1–RA7); Key Flow 1 on a permitted PDF and a TXT, one Norwegian document in both output languages, the citation-quality table and cost log recorded (RA17–RA21; the Console reconciliation pending); the manual checklist and T-1 to T-3 findings recorded and fixed or listed unresolved (RA12–RA16, RA24); no prompt change (D-11) and limit observations recorded (D-12, RA23); no real-run claim for the demo (C-2, RA5). Stories 2.1–2.10 are merged and `done`. Epic 2 becomes `done` when this story is merged.
