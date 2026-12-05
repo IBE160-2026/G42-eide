@@ -73,8 +73,8 @@ development_status:
   2-11-real-mode-setup-guide-and-real-mode-acceptance: done
   epic-2-retrospective: optional
 
-  epic-3: backlog
-  3-1-build-and-test-the-fixture-recording-script: backlog
+  epic-3: in-progress
+  3-1-build-and-test-the-fixture-recording-script: ready-for-dev
   3-2-record-and-review-the-final-demo-fixture: backlog
   3-3-regenerate-the-demo-envelope-and-prove-the-demo-is-offline-a: backlog
   3-4-final-automated-verification-and-test-traceability: backlog
