@@ -855,9 +855,9 @@ def test_readme() -> None:
     # Replacement before final submission.
     assert "skal erstattes med resultater fra en godkjent, faktisk KI-kjøring før endelig innlevering" in text
     assert "samples/PROVENANCE.md" in text
-    # The demo screen exists (Story 1.21, D6); uploads and own generation come later.
+    # The demo screen exists (Story 1.21, D6); since Story 2.11 the README also describes real mode.
     assert "I demomodus (standard) viser appen et ferdig eksempel basert på den medfølgende eksempelforelesningen" in text
-    assert "Opplasting og generering av egne resultater kommer i senere stories" in text
+    assert "kommer i senere stories" not in text  # Story 2.11 CC-31 (a): real mode is described
     assert "Demoskjermen i frontend" not in text
     assert "appen har ingen funksjoner ennå" not in text  # the outdated sentence is gone
     # No claim of a real AI run: every sentence about a real KI run negates it or states the

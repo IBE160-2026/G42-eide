@@ -192,6 +192,17 @@ describe("S4: the note, Ny fil and the leave warning (NF1, NF2, NF18)", () => {
     expect(leaving.defaultPrevented).toBe(true);
   });
 
+  test("the warning is requested by preventDefault(), not by the legacy returnValue (Story 2.11 RA8)", async () => {
+    // A browser's BeforeUnloadEvent has a string returnValue, so assigning "" cancels nothing;
+    // jsdom's plain Event has the legacy boolean one, where "" would cancel by itself.
+    await boot();
+    await results();
+    const leaving = new Event("beforeunload", { cancelable: true });
+    Object.defineProperty(leaving, "returnValue", { value: "", writable: true, configurable: true });
+    window.dispatchEvent(leaving);
+    expect([leaving.defaultPrevented, typeof leaving.returnValue]).toEqual([true, "string"]);
+  });
+
   test("the dialog's markup (NF18)", async () => {
     await boot();
     await results();

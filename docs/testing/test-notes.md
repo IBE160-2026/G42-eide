@@ -201,3 +201,170 @@ The same reviewer checked these notes against the developer's reported results a
 4. **`DemoProvider` effect cleanup:** known Story 1.15 limitation, unchanged.
 
 Each is listed in [issues.md](../../.logs/amma-kwaasi-eide/issues.md), together with U-1, R224-05, G3-283-01 and G3-283-02.
+
+## Real-mode milestone (Story 2.11), from 2 December 2026
+
+**Status:** acceptance complete at Checkpoint 379 (5 December 2026). Category A done at Checkpoint 367; category B at Checkpoint 372 with one unresolved finding (F1, RA14); category C performed on 5 December 2026, with the Console reconciliation pending and RA20 not concluded (G-C7). Open items are moved to named Epic 3 stories (summary below). Requirements and the RA1–RA25 wording: [Story 2.11 spec](../../_bmad-output/implementation-artifacts/spec-2-11-real-mode-setup-guide-and-real-mode-acceptance.md). Evidence tags as above: **[D]** developer-performed, **[S]** screenshot or transcript supplied by the developer, **[A]** automated by Claude Code. Claude Code performs no manual check.
+
+### Category A: automated and synthetic (Checkpoint 367)
+
+| Row | Check | Result |
+|---|---|---|
+| RA1–RA4, RA6, RA7 | README claims, tested against the settings and the frontend (`backend/tests/test_readme_real_mode.py`) | **PASS** [A]; the same tests fail on the previous README (negative control) |
+| RA5 | the temporary-fixture sentences (`test_demo.py::test_readme`) | **PASS** [A] |
+| RA8 | `preventDefault()` with a string `returnValue` (`new-file.test.tsx`) | **PASS** [A]; the Story 2.10 mutation "warning not requested" now fails exactly this test |
+| RA10 | the real backend (scratch copy without `.env`; inherited `ANTHROPIC_*`/`AI_*` removed; `AI_MODE=real`, dummy key, `AI_CALL_CAP=0`, loaded settings checked first), the built page and headless Chrome 158 | **PASS** [A]: hard stop `Grensen for KI-kall er nådd` with `Generer` unavailable; 10,485,760 bytes → `file_too_large` (characters); one byte more → `file_too_large` (bytes, 413); 60 MB → the early 413; no `stage=ai` log line (no provider request); no key or content in the log |
+| RA11 | listeners | **PASS** [A]: backend `127.0.0.1:8000`, built page `127.0.0.1:3100`; `npm run dev` (now `next dev -H localhost`) only on `[::1]` |
+| RA9 | regression on the final code | **PASS** [A]: backend 2,013, frontend 1,425 in 41 files; lint, type check and production build |
+
+**Limits:** synthetic and scratch environments; a dummy key with a cap of 0, so no provider behaviour is observed; headless Chrome only.
+
+### Category B: manual checks (3 December 2026, Checkpoints 368–372)
+
+**Status: done, with one unresolved finding (F1).** Gate B approved by the developer at Checkpoint 372 (decisions D1, D2, F1–F5 below). Claude Code performed no manual check; it inspected the saved Lighthouse reports (including the page screenshot stored in each) and the servers' state.
+
+**Environment:** Windows 11 build 26300; Google Chrome 158.0.8127.89; Microsoft Edge 158.0.4370.45; Windows Narrator with Edge. Firefox is not installed (standard paths and the registry checked, Checkpoint 368), and nothing was installed. Real mode used a synthetic API stub in Claude Code's scratch folder (not committed) on `127.0.0.1:8000`, so **no request reached an external AI service**. Demo mode and the network-off check used the real backend (`AI_MODE=demo`; Claude Code read `GET /api/status` → `"mode":"demo"`). Frontend: `npm run dev` on `[::1]:3000`. Test files: a six-page dummy PDF with numbered, coloured pages (the `vent-` copy makes the stub wait 90 seconds; the `feil-` copy gives a temporary error), a short TXT and an invalid PNG.
+
+| Row | Check | Result |
+|---|---|---|
+| RA12 (T-1, Chrome) | tabs: one `Tab` stop, arrows with wraparound, `Home`, `End` (real and demo) | **PASS** [D] |
+| RA12 | after keyboard activation of `Generer` and the results, one `Tab` reaches `Ny fil` | **PASS** [D] |
+| RA12 | double click on `Generer` with the waiting file: one new `POST /api/generate` in the stub's terminal | **PASS** [D], with the developer's screenshot (not seen by Claude Code) |
+| RA12 | `Ny fil` dialog: focus kept inside; initial focus `Avbryt` (heard in Narrator); `Esc` and `Avbryt` keep the results and return focus to `Ny fil`; `Fortsett` clears file and results, restores the defaults and moves focus to `Last opp` | **PASS** [D] |
+| RA12 | flashcards: each card starts hidden; `Forrige` and `Neste` aria-disabled at the deck ends; quiz and flashcard toggles with `Enter` and `Space` | **PASS** [D] |
+| RA12 | focus kept on `Forrige`/`Neste` at the deck ends; focus never on `<body>` | **PASS by approved combined evidence (D2):** FC8 and FC9 [A] and visible focus throughout [D]. `document.activeElement` was **not** monitored continuously; this is indirect evidence, not a measurement |
+| RA12 | demo: `Vis eksempel` by keyboard; tabs, flashcards and quiz; `Tilbake til start` returns to demo S1 with focus on `Vis eksempel` | **PASS** [D]; the focus clause by approved combined evidence (D1): the developer's screenshot of the focus ring (not seen by Claude Code) and BS4 [A] |
+| RA12 | 320 CSS px (viewport 320, content 320, no horizontal overflow) on S1, S3 (visual), all four S4 tabs (flashcard collapsed and expanded, quiz answer expanded); WCAG 1.4.12 text spacing; both modes | **PASS** [D] |
+| RA12 | error, retry and recovery: `feil-forelesning.pdf` → S5; `Generer` again; a new file without reloading | **PASS** [D] |
+| RA13 (T-2) | Lighthouse snapshots, accessibility only (table below) | **PASS** [D], reports inspected [A]: 12 reports, 0 failed automated audits |
+| RA14 (T-3, Narrator with Edge) | loading and `Resultatene er klare` each announced automatically exactly once; the error headline `KI-tjenesten svarte ikke` (level 2) read once; the four tabs, with name, count and selected state confirmed on `Flashkort (5)`; `Kort 2 av 5`; the answer reached after `Vis svar` and read as hidden again on the next card; the page link with page number and new-tab warning; the quiz answer's expanded and collapsed states; the dialog role, text and initial focus; the pre-check message for `ugyldig.png` (with `Generer` unavailable); the privacy link announced and opened by keyboard | **PASS** [D] for these items |
+| RA14 | English results read with an English voice | **NOT MET, unresolved (F1)**. The page marks the language (`lang="nb"` on the page, `lang="en"` on the English text) [D], also GR19 and GR20 [A], but Narrator kept the Norwegian voice, also on Anthropic's English page. **RA14 is not passed.** |
+| RA15 (Edge) | a page link opens the right page in a new tab (page 4, yellow, `#page=4`; the app tab stays) | **PASS** [D] |
+| RA15 (Edge) | the leave warning appears in S4 after interaction, and cancelling keeps everything; after `Ny fil` → `Fortsett`, `Ctrl+R` shows the start screen with no warning; reloading the PDF tab opened before `Fortsett` gives `ERR_FILE_NOT_FOUND` | **PASS** [D] |
+| RA15 (Chrome) | page links, the leave warning and revocation | **PASS**, reused: Story 2.7 (Checkpoint 355) and Story 2.10 (Checkpoint 365) [D], NF20 [A]; quiz link to page 2 again on 3 December [D] |
+| RA15 (Firefox) | — | **NOT TESTED**: not installed (F4) |
+| RA16 | manual UI checklist, real mode (synthetic API): file, settings, generation, results, page links, errors, `Ny fil`, a second session | **PASS** [D] (with the Stories 2.5–2.10 smoke checks [D]) |
+| RA16 | demo mode and the network-off check (Wi-Fi off): the example results and `PDF-side 2` opening the example PDF | **PASS** [D] for the observed behaviour; no network-level evidence beyond that |
+
+**Lighthouse reports** (Lighthouse 13.5.0, snapshot mode, accessibility only, run by the developer and kept in their Downloads folder, not committed; each also lists 10 manual audits that Lighthouse does not evaluate):
+
+| State | Browser | Report | Passed |
+|---|---|---|---|
+| S1, real | Chrome | `chrome-start-accessibility.html`; also `checkpoint-367-chrome-desktop-accessibility.json` and `-mobile-` (the mobile setting at 412 px, not 320) | 25 of 25 each |
+| S3 | Chrome | `chrome-real-loading-accessibility.html` | 24 of 24 |
+| S4 Sammendrag | Chrome, Edge | `chrome-results-accessibility.html`, `checkpoint-368-edge-desktop-results-accessibility.json` | 26 of 26 each |
+| S4 Nøkkelbegreper | Chrome | `chrome-keyterms-accessibility.html` | 28 of 28 |
+| S4 Flashkort | Chrome | `chrome-flashcards-accessibility.html` | 26 of 26 |
+| S4 Quiz (one answer shown) | Chrome | `chrome-quiz-accessibility.html` | 28 of 28 |
+| S5 (`KI-tjenesten svarte ikke`) | Chrome | `chrome-real-error-accessibility.html` | 25 of 25 |
+| Demo S1 | Chrome | `chrome-demo-start-accessibility.html` | 21 of 21 |
+| Demo S4 (Flashkort) | Chrome | `chrome-demo-results-accessibility.html` | 24 of 24 |
+
+No automated failure, so none needs explaining. Lighthouse results are not a WCAG compliance claim; the manual audits are covered by T-1 and T-3 above.
+
+**Findings (RA24), approved dispositions:**
+
+| ID | Finding | Disposition |
+|---|---|---|
+| F1 | Narrator with Edge read English results in the Norwegian voice, although the page marks them `lang="en"`; it also read Anthropic's English page in the Norwegian voice. The likely cause is the local voice set-up or Narrator's settings (inferred, not shown); not a confirmed app defect | **Unresolved**; RA14 not passed; recheck at Story 3.6 with an English voice or NVDA (`issues.md`). Not a waiver |
+| F2 | The scratch stub logged `ConnectionAbortedError [WinError 10053]` while answering a status `GET`; later requests succeeded (as in the Stories 2.7–2.10 smoke checks) | Test-tool observation; the real backend was not involved; no app action |
+| F3 | `favicon.ico` 404 in the console (Edge, earlier Chrome): there is no icon file | Known console noise; no criterion requires an icon; optional, outside Story 2.11 |
+| F4 | Firefox not installed | RA15 records Firefox as not tested |
+| F5 | A DevTools `SyntaxError` after typing `allow pasting`; the Next.js development indicator and DevTools' "Cache disabled" badge on screen | Caused by the developer's typing or by development tooling; not app behaviour, not findings |
+
+The earlier observation of an expanded second flashcard is not a defect: each card keeps its own state (EXPERIENCE.md, Flashcard; FC10), and a later check confirmed that a card not yet revealed starts hidden.
+
+**Limits:** real mode was synthetic (no provider behaviour); a development server, not a production build; one Windows machine; Narrator only (no NVDA); Claude Code saw no screenshot except the page images stored in the Lighthouse reports.
+
+### Category C: real-AI session (5 December 2026, Checkpoints 373–378)
+
+**Status: performed; three paid generations; Console reconciliation pending; RA20 not concluded (limitation, G-C7).** Gate C approved by the developer (Checkpoint 374), resumed twice with approval after authentication failures (Checkpoints 375–377); recording approved at Checkpoint 378. Claude Code made no AI request; it checked `/api/status` and the listening process before and during the session and computed the costs. The developer performed every manual step. No AI-generated text is recorded here.
+
+**Set-up:** model `claude-haiku-5-5`, effort `low`; `AI_MODE=real`, `AI_CALL_CAP=3` (set by the developer in `backend/.env`, which Claude Code never read); one backend process without `--reload` (PID 101832, `mode:real` read at 08:45:58 and unchanged at 08:54, 09:22, 09:57 and 10:00) [A]; frontend `npm run dev`; Chrome 158. Prerequisites (RA17) [D]: balance USD 5.00, automatic top-up off, organization limit USD 5, workspace limit USD 2, December usage USD 0.00; the 30 November call reconciled (3,171 input, 1,798 output tokens, USD 0.0012161); the smallest purchase offered **not rechecked** (approved). Permission basis: the developer's own sample lecture (`samples/PROVENANCE.md`) [A]. Price: USD 0.10 / 0.50 per million input / output tokens; token counting free (re-read 5 December 2026) [A].
+
+**Cost log** (log lines reported by the developer [S]; costs computed by Claude Code [A]; no reference is logged for a successful call, decision C-1 (a)):
+
+| Pass | File and settings | Count | Generation | Cost (USD) | Running total |
+|---|---|---|---|---|---|
+| S1 | `samples/innkjop-og-lager.pdf`, Norsk bokmål, Standard, `LOG100` | 200, 5,822 tokens, 0.7 s | 200, 5,822 in, 2,301 out, `complete`, 10.7 s | 0.0017327 | 0.0017327 |
+| S2 | the same PDF, Engelsk, Standard, no course code | 200, 5,789 tokens, 1.6 s | 200, 5,789 in, 1,672 out, `complete`, 7.2 s | 0.0014149 | 0.0031476 |
+| S3 | `innkjop-og-lager.txt` (a byte copy of `samples/innkjop-og-lager.md`), Norsk bokmål, Detaljert | 200, 5,720 tokens, 0.3 s | 200, 5,720 in, 2,270 out, `complete`, 9.2 s | 0.0017070 | **0.0048546** |
+
+Totals: 17,331 input and 6,243 output tokens; **USD 0.0048546**, within the approved limits (USD 0.015 per call, USD 0.045 in total) and the expected USD 0.004–0.008. Counted and billed input were equal in every pass. Exactly three `count` and three `generate` lines in PID 101832, one pair per pass; no retry and no restart within the session.
+
+**Console reconciliation: pending.** At about 09:27 CET (data to 07:54 UTC) and after S3 the Console showed USD 0.00 for December and a balance of USD 5.00 [D]; the session's usage was not yet visible. This is reporting delay or rounding and **not evidence of zero cost**.
+
+| Row | Check | Result |
+|---|---|---|
+| RA17 | prerequisites | **PASS** [D, A], the smallest purchase not rechecked (approved) |
+| RA18 (S1) | four panels; 8 flashcards, 7 quiz questions, 7 key concepts; references only to pages 1, 2, 3, 5, 6 (every link in every tab checked); the skipped-pages notice for page 4; links open the own PDF at the cited pages; usable Norwegian Bokmål | **PASS** [D] |
+| RA18 | `Ny fil` → `Fortsett` and a second session: the start screen without file or results, the defaults (Norsk bokmål, Standard, empty course code), `Generer` unavailable until a file was chosen; S2 then ran | **PASS** [D]. Limit: the dialog wording and keyboard focus are not established by the screenshots; they were checked in Phase B (RA12) on the same code |
+| RA19 (S2) | English results, Norwegian interface; four panels; 7 key concepts, 7 flashcards, 7 quiz questions; terminology: reorder point (bestillingspunkt), safety stock (sikkerhetslager), lead time (ledetid), six rights of purchasing; page references valid; interactions passed | **PASS** [D], recovered from the developer's notes and screenshots (not seen by Claude Code) |
+| RA20 (S3) | four panels (6 flashcards, 5 quiz questions); Norwegian Bokmål; no page references; interactions passed; comprehensive and usable | **PASS** [D] for these items |
+| RA20 | detail visibly deeper than S1 | **NOT CONCLUDED.** The results are not saved and the developer cannot reliably compare from memory; token and item counts are not used as evidence either way. Verification limitation, follow-up **G-C7** (Story 3.5). Not a waiver |
+| RA21 | citation tables (below) and the cost log | **PASS** for the tables and the cost log; **Console totals pending** |
+| RA22 | at most three paid calls and one count per pass, no retry, no restart; Console agrees | **PASS** [A, S] except the Console clause (pending); two earlier count lines with HTTP 401 (G-C4) |
+| RA23 | D-11 and D-12 observations | **Recorded:** inputs 5,720–5,822 tokens (ceiling 60,000), outputs 1,672–2,301 (16,000), no limit reached, generations 7–11 s; no quality issue noticed in S1–S3; RA20's depth not concluded (G-C7). No change proposed or made |
+
+**Citation quality** (items fixed in advance; ratings and notes are the developer's own, no AI text) [D]:
+
+| Pass | Item | Cited page | Rating | Developer's note |
+|---|---|---|---|---|
+| S1 | Nøkkelbegrep 1 | 1 | supports | consistent with the source's explanation |
+| S1 | Nøkkelbegrep 3 | 2 | supports | reflects the source accurately |
+| S1 | Flashkort 2 | 2 | supports | all relevant criteria covered |
+| S1 | Quiz 1 | 2 | supports | reflects the supplier example |
+| S1 | Quiz 4 | 3 | supports | all five points are in the source |
+| S2 | Nøkkelbegrep 1 | 1 | supports | value chain |
+| S2 | Nøkkelbegrep 3 | 2 | supports | total purchasing costs |
+| S2 | Flashkort 2 | 2 | supports | supplier criteria beyond price |
+| S2 | Quiz 1 | 2 | supports | supplier B and delivery reliability |
+| S2 | Quiz 4 | 6 | supports | the page 6 calculation: expected demand and safety stock |
+
+10 of 10 rated "supports"; a small fixed sample, not a measure of overall accuracy.
+
+**Findings (RA24, category C):**
+
+| ID | Finding | Disposition |
+|---|---|---|
+| G-C1 | Two S1 attempts (backend processes 101192 and 100264) failed at the free token count with HTTP 401 and showed `KI-tjenesten svarte ikke`; no paid call was counted or made, no retry. The cause is not established: a stored key that did not match a valid key, or a key no longer valid, are possible; the app and SDK were unchanged since the successful call of 30 November | Recorded; each process was stopped and replaced with approval |
+| G-C2 | A backend was started from a window that still had `AI_MODE=demo` set; `/api/status` showed `demo` before S1 | Recorded; restarted from a checked window; no AI request |
+| G-C3 | The app never sends `anthropic-workspace-id`, so an organization-scoped key would get HTTP 400 (Anthropic's API key documentation) | Known limitation; `issues.md`; no change now (D1) |
+| G-C4 | Across processes the backend log has two count lines more than approved passes (the 401s) | Recorded deviation from RA22's "as many token counts"; no spending effect |
+| G-C5 | No reference is logged for a successful call | Decision C-1 (a); calls are identified by time and token counts |
+| G-C6 | Keys: the first key was exposed in a screenshot and deleted; later keys were replaced until v5; after the session v5 was revoked [D]. The Console lists no earlier key as active; that is not independently verified deletion. No secret is recorded | Recorded |
+| G-C7 | RA20's comparative depth (Detaljert against Standard) not concluded | Follow-up in Story 3.5: compare both levels on the same document side by side with both results kept; own approval and budget; a prompt change (D-11) only after that |
+
+**After the session** [D]: `backend/.env` set back to `AI_MODE=demo` and `AI_CALL_CAP=1`; v5 revoked. At the time of recording (10:08 CET) the session process PID 101832 was still listening with the settings loaded at its start (`mode:real`) [A]; its cap is used up, so it refuses any generation before the token count, and its key is revoked. Stopping it is left to the developer.
+
+**Limits:** one run per setting; a small citation sample; S2 evidence recovered afterwards from the developer's notes and screenshots; Console totals not yet available; no saved results, so no side-by-side comparison.
+
+### Acceptance summary (Checkpoint 379)
+
+| Rows | Verdict |
+|---|---|
+| RA1–RA11 | passed [A] (category A) |
+| RA12, RA13, RA16 | passed [D] (RA13 reports inspected [A]) |
+| RA14 | **not passed**: F1, the English voice in Narrator; moved to Story 3.6 |
+| RA15 | passed [D]; Firefox not tested (not installed) |
+| RA17–RA19 | passed [D, A] |
+| RA20 | **not concluded**: the comparative depth (G-C7); moved to Story 3.5; not a waiver |
+| RA21, RA22 | passed except the Console totals: **reconciliation pending**, moved to Story 3.5; computed cost USD 0.0048546 |
+| RA23 | observations recorded; no change proposed or made |
+| RA24 | met: every finding is fixed or listed as unresolved here and in `issues.md` |
+| RA25 | met: every Story 2.11 item in `issues.md` is closed with evidence, accepted by the developer (browser replay, D3), or moved to Story 3.2, 3.5, 3.6, 3.7 or 3.8 |
+
+### UX documentation reconciliation (D8)
+
+The planning documents are not edited (Q8). These decisions and approved deviations stand beside them and override them where they differ:
+
+| Item | Source | Decision or deviation | Documents affected |
+|---|---|---|---|
+| CF-2 | Story 1.15 D10, D12; Story 2.9 D10, Q4 | Demo errors share the real table's texts, but demo codes outside Story 1.15's matrix (`insufficient_content`, the file codes, the AI and cost codes; none can normally occur in the demo) show `Noe gikk galt` (Reload-required). Accepted deviation from UX-DR-34 ("demo errors use the same table"). | EXPERIENCE.md error table, UX-DR-34 |
+| Breakpoints | Story 1.19 D3a; amendment narrow-page-padding (`78a7f33`) | Two `@media (max-width: 480px)` rules: the flashcard's horizontal padding 16px; `.page` side padding 16px and `.app-header` 12px / 16px. "No breakpoints were decided" no longer holds. | DESIGN.md:356, EXPERIENCE.md:280 |
+| D-3 | Story 2.5 | A valid file choice is announced as `Fil valgt: <filnavn>`. | EXPERIENCE.md OQ 10 |
+| File chip | Story 2.5 | The file name always wraps, with no ellipsis; sizes are rounded up and the upload limit down. | UX-DR-15, DESIGN.md → File chip |
+| D-1 | Story 2.6 | The real `h2` `Resultater` is visible; the panel `h3`s are visually hidden. | EXPERIENCE.md OQ 8 |
+| D-2 | Story 2.6 | `Låst` also in real mode. | EXPERIENCE.md |
+| Upload bar summary | Story 2.6 | The file name stays in the chip, outside the `<dl>`; an empty course code has no row (approved deviation from epic AC 1). | epics Story 2.6 AC 1 |
+| Loading announcement | Story 2.6 | The whole loading text is announced (AF-6 names only its start). | EXPERIENCE.md AF-6 |
