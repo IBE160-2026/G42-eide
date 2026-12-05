@@ -2,7 +2,7 @@
 title: 'Story 2.10: Start over and protection against leaving (`Ny fil`)'
 type: 'feature'
 created: '2026-12-02'
-status: 'ready-for-dev'
+status: 'done'
 route: 'dispatch'
 review_loop_iteration: 1
 context:
@@ -19,7 +19,7 @@ The Checkpoint 362 report listed this file's whole-file hash wrongly as 3e458f4d
 Freeze edits: status, this comment, the status line, the approval tags in CC-30 and SV-30, and the "Decided questions" section. No row or value changed.
 Frozen-block SHA-256 (R235-01: CRLF to LF, the lines from "## Intent" through the last line matching ^\| NF\d+ , joined with LF, no trailing LF, UTF-8): 994010d3ec67d858d256b14c8edf15034904901d1024b2ddb9db148431d2f8ca; 22 rows (NF1-NF22). The marker lines are excluded. -->
 
-> **Status:** approved and frozen at Checkpoint 363 (2026-12-02). Implemented in Handover B; `status` becomes `done` only after the merge.
+> **Status:** approved and frozen at Checkpoint 363 (2026-12-02). Implemented as `a8ffcfc`; merged into `main` as `618bdc7` via PR #63 (2026-12-02); `status` is `done` since the closeout carried on Story 2.11's branch.
 
 <frozen-after-approval reason="human-owned intent — do not modify unless human renegotiates">
 
@@ -200,3 +200,11 @@ The questions as presented at Checkpoint 362, each **Decided: as recommended**; 
 **Carried to Story 2.11:** (a) the leave warning depends on the browser (whether it appears, its text, the need for prior user interaction); only Chrome 158 was checked; (b) the test-evidence gap from the surviving mutation "warning not requested": the jsdom tests do not prove that `preventDefault()` is called in a way a standards-following browser needs. Assess both in the cross-browser acceptance.
 
 **Review:** normal author review only (Q5); no independent review was done for this story.
+
+## Closeout (Checkpoint 366, 2026-12-02)
+
+- **Pull request:** [#63](https://github.com/IBE160-2026/G42-eide/pull/63), head `9aabfc244efcbb3ce46115444c51bc368011ef96`; 4 commits (`7227ab8`, `bd8b2e0`, `a8ffcfc`, `9aabfc2`), 13 files, 897 insertions, 20 deletions. Created and merged by the developer.
+- **Merge:** `618bdc7867c077c84dff5bdf67eb3b6d36ed2419` (2026-12-02 20:06:29Z), parents `8c5c42d` and `9aabfc2`; the merged tree equals the approved head's tree. CI run 46959179580 on the pull request: Backend (pytest) and Frontend (Vitest) success. No CI run on the merge commit (CI runs on pull requests only; C2).
+- **Evidence** as recorded at Checkpoints 363–365: automated (18 new tests, 1,424 in the full suite, 30 headless Chrome checks, 22 mutations: 20 killed, 1 equivalent, 1 test-evidence gap) on synthetic replies and dummy files; the smoke check is developer-reported; the review was the author's normal review, not an independent one. No real AI service or real backend acceptance; no screen reader or other browser.
+- **`issues.md`:** closed: the Story 2.6 hand-over and the Story 2.7 D9 duty for Story 2.10. Still open and carried to Story 2.11: the browser-dependent leave warning and the `preventDefault()` test-evidence gap, with the other Story 2.11 items.
+- The frozen block (22 rows) is unchanged.

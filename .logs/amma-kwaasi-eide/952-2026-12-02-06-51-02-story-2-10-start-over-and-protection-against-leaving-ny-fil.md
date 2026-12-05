@@ -25,3 +25,19 @@ Deliver Story 2.10: the not-saved note, `Ny fil` with a native confirmation dial
 ### Open items
 - **New (Story 2.11):** the browser-dependent leave warning and the `preventDefault()` test-evidence gap, see `issues.md`.
 - **Unchanged:** the Story 2.10 duties in `issues.md` (close at this story's closeout), R359-01, browser replay, G-5, CF-2 (documentation), the waiting state, the double click, own-PDF link limits, the UX documents, Console reconciliation, the local API key, the Story 2.11 items, the Story 3.1 duty and Epic 3 acceptance, Norwegian quality (3.5), the limits review, C2, U-1 and U-2.
+
+## 2026-12-02 kl. 21:17 — Amma Kwaasi-Eide
+
+### Task
+Post-merge closeout of Story 2.10, carried on Story 2.11's branch (Checkpoint 366).
+
+### Plan
+- Verify PR #63 through the GitHub API and git, fast-forward `main`, and prepare the closeout lines.
+
+### Result
+- **PR [#63](https://github.com/IBE160-2026/G42-eide/pull/63)** merged 2026-12-02 20:06:29Z as `618bdc7867c077c84dff5bdf67eb3b6d36ed2419` (parents `8c5c42d`, `9aabfc2`; same tree as the approved head). CI run 46959179580: both checks success. `main` fast-forwarded; the story branch is kept.
+- Story 2.10: `done`. Commits `7227ab8`, `bd8b2e0`, `a8ffcfc` and `9aabfc2`. Evidence unchanged (Checkpoints 363–365): automated and developer-reported; normal author review. Progress: 31 of 42 stories merged; one remains in Epic 2 (2.11).
+- `issues.md`: the Story 2.6 hand-over and the Story 2.7 D9 duty are closed; nothing else.
+
+### Open items
+- Unchanged and carried to Story 2.11: the leave warning across browsers and the `preventDefault()` test-evidence gap, R359-01, browser replay, G-5, CF-2 (documentation), the waiting state, the double click, own-PDF link limits, Console reconciliation, the local API key and the rest (`issues.md`).
