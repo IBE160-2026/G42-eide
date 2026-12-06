@@ -3,6 +3,8 @@
 Tests import from here; only ``app.main`` builds the app from the real environment.
 """
 
+from collections.abc import Callable
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -12,22 +14,37 @@ from app.api.generate import router as generate_router
 from app.api.status import router as status_router
 from app.config import Settings, SettingsRefused, load_settings, refuse_unsafe_sdk_environment
 from app.connectors.demo import DemoConnector
+from app.contracts.connector import Connector
 from app.pipeline.pass_guard import PassGuard
 from app.pipeline.pass_runner import PassRunner
 from app.samples import DEMO_FIXTURE, SAMPLE_PDF, SAMPLES_DIR
 
 
-def build_real_runner(settings: Settings, guard: PassGuard) -> PassRunner:
+def build_real_runner(
+    settings: Settings,
+    guard: PassGuard,
+    *,
+    wrap_connector: Callable[[Connector], Connector] | None = None,
+) -> PassRunner:
     """The only way to build a runner on the real connector (Story 2.3, D10).
 
     The spending safeguards follow the runner's settings, so the connector and the runner get
     the same object. The SDK is imported here, in real mode only, after its environment has
     been checked.
+
+    ``wrap_connector`` (Story 3.1, D2) lets the developer-run recording script wrap the real
+    connector; it is called once with it, after the environment check, and must return a
+    ``Connector``, otherwise ``TypeError`` and no runner. ``create_app`` never passes it.
     """
     refuse_unsafe_sdk_environment()
     from app.connectors.real import RealConnector
 
-    return PassRunner(connector=RealConnector(settings), settings=settings, guard=guard)
+    connector: Connector = RealConnector(settings)
+    if wrap_connector is not None:
+        connector = wrap_connector(connector)
+        if not isinstance(connector, Connector):
+            raise TypeError("wrap_connector must return a Connector")
+    return PassRunner(connector=connector, settings=settings, guard=guard)
 
 
 def create_app(settings: Settings) -> FastAPI:

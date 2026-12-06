@@ -101,3 +101,21 @@ Checkpoint 379: RA24, RA25 and the Story 2.11 acceptance closeout records.
 
 ### Open items
 - **Pending:** approval of the four commits and the push; the developer's pull request and merge; then the merge closeout on the next branch.
+
+## 2026-12-05 kl. 11:20 — Amma Kwaasi-Eide
+
+### Task
+Post-merge closeout of Story 2.11 and Epic 2, carried on Story 3.1's branch (Checkpoint 383).
+
+### Plan
+- Verify PR #64 through the GitHub API and git, fast-forward `main`, create Story 3.1's branch, and prepare the closeout lines.
+
+### Result
+- **PR [#64](https://github.com/IBE160-2026/G42-eide/pull/64)** merged 2026-12-05 10:01:12Z as `4c2f47592dae5b59aaa578a5d333f17d5a7e41db` (parents `618bdc7`, `9c1b345`; same tree as the approved head). CI run 47505786954: both checks success. `main` fast-forwarded; branch `story/3-1-build-and-test-the-fixture-recording-script` created from it; the 2.11 branch kept.
+- **Story 2.11 `done`; Epic 2 `done`.** Progress: 32 of 42 stories merged (76.2 %).
+- **Unchanged:** RA14 not passed (F1), RA20 not concluded (G-C7), the Console reconciliation pending, Firefox not tested; the nine open `issues.md` items and their Epic 3 stories.
+- **Process defect (Checkpoint 382):** one pre-push frozen-block check failed to run (a shell construction Windows Python could not open) and the script continued; the check passed on the same head before and on the pushed branch after. Rule from now on: verification scripts fail closed.
+
+### Open items
+- **Pending:** commit and push of this closeout with Story 3.1 (approval needed); Story 3.1 not started.
+- **Before paid work in Epic 3:** a new API key (v5 is revoked) and U-1 before Story 3.2.

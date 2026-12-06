@@ -59,7 +59,7 @@ development_status:
   1-21-back-to-start-and-demo-acceptance: done
   epic-1-retrospective: optional
 
-  epic-2: in-progress
+  epic-2: done
   2-1-upload-route-with-the-byte-cap-post-api-generate: done
   2-2-cost-gate-call-cap-token-ceiling-paid-call-counter: done
   2-3-real-anthropic-connector: done
@@ -70,11 +70,11 @@ development_status:
   2-8-problems-with-my-file-s5-invalid-too-big-too-little-content: done
   2-9-service-limit-and-connection-problems-s5-other-groups: done
   2-10-start-over-and-protection-against-leaving-ny-fil: done
-  2-11-real-mode-setup-guide-and-real-mode-acceptance: review
+  2-11-real-mode-setup-guide-and-real-mode-acceptance: done
   epic-2-retrospective: optional
 
-  epic-3: backlog
-  3-1-build-and-test-the-fixture-recording-script: backlog
+  epic-3: in-progress
+  3-1-build-and-test-the-fixture-recording-script: review
   3-2-record-and-review-the-final-demo-fixture: backlog
   3-3-regenerate-the-demo-envelope-and-prove-the-demo-is-offline-a: backlog
   3-4-final-automated-verification-and-test-traceability: backlog

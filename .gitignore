@@ -59,3 +59,7 @@ Thumbs.db
 *.swp
 *.swo
 *~
+
+# Story 3.1: fixture-recording candidates and promotion temporary files (never committed)
+/backend/recordings/
+/samples/.*.promote-tmp

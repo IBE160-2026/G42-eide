@@ -2,7 +2,7 @@
 title: 'Story 2.11: Real-mode setup guide and real-mode acceptance'
 type: 'feature'
 created: '2026-12-02'
-status: 'ready-for-dev'
+status: 'done'
 route: 'dispatch'
 review_loop_iteration: 1
 context:
@@ -21,7 +21,7 @@ context:
 
 <!-- Frozen at Checkpoint 367. The acceptance block runs from "## Intent" through the last RA row. -->
 
-> **Status:** approved and frozen at Checkpoint 367 (2026-12-02), with the approved qualifications of Q2, Q3, Q7 and Q9 worked in (see Review log). Base: `main` at `618bdc7` (Story 2.10 merged). `status` becomes `done` only after the merge.
+> **Status:** approved and frozen at Checkpoint 367 (2026-12-02), with the approved qualifications of Q2, Q3, Q7 and Q9 worked in (see Review log). Base: `main` at `618bdc7` (Story 2.10 merged). Merged into `main` as `4c2f475` via PR #64 (2026-12-05); `status` is `done` since the closeout carried on Story 3.1's branch.
 
 ## Intent
 
@@ -290,3 +290,12 @@ Approved by the developer at Checkpoint 379. The real-mode backend of the sessio
 | Row RA25 | **met**: Story 2.11 items in `issues.md` closed with evidence (G-5, the upload route, the 30 November reconciliation, the privacy link, loopback, the waiting state, own-PDF links, retry and spending, the leave warning), accepted by the developer (browser replay, D3), or moved: Story 3.2 (smallest purchase, local key housekeeping), 3.5 (Console reconciliation, G-C7), 3.6 (G-4, double click, F1), 3.7 (empty balance), 3.8 (G-C3) |
 
 **Epic 2 criteria** (epics.md, Story 2.11 acceptance criteria): the README's real-mode section (RA1–RA7); Key Flow 1 on a permitted PDF and a TXT, one Norwegian document in both output languages, the citation-quality table and cost log recorded (RA17–RA21; the Console reconciliation pending); the manual checklist and T-1 to T-3 findings recorded and fixed or listed unresolved (RA12–RA16, RA24); no prompt change (D-11) and limit observations recorded (D-12, RA23); no real-run claim for the demo (C-2, RA5). Stories 2.1–2.10 are merged and `done`. Epic 2 becomes `done` when this story is merged.
+
+## Closeout (Checkpoint 383, 2026-12-05)
+
+- **Pull request:** [#64](https://github.com/IBE160-2026/G42-eide/pull/64), head `9c1b345a46bbbc395658ec9fe3adc388609bbde0`; 4 commits (`d86b4d5`, `cae9ddf`, `d106abd`, `9c1b345`), 12 files, 748 insertions, 27 deletions. Created and merged by the developer.
+- **Merge:** `4c2f47592dae5b59aaa578a5d333f17d5a7e41db` (2026-12-05 10:01:12Z), parents `618bdc7` and `9c1b345`; the merged tree equals the approved head's tree. CI run 47505786954 on the pull request: Backend (pytest) and Frontend (Vitest) success. No CI run on the merge commit (the workflow runs on pull requests only).
+- **Status:** Story 2.11 `done`; Epic 2 `done` (Stories 2.1–2.11 merged). Progress: 32 of 42 stories (76.2 %).
+- **Carried, not passed** (unchanged from the acceptance closeout): RA14 not passed (F1, Story 3.6); RA20 not concluded (G-C7, Story 3.5; not a waiver); the Console reconciliation of the session pending (Story 3.5); Firefox not tested (not installed). The nine open `issues.md` items keep their stories (3.2, 3.5, 3.6, 3.7, 3.8).
+- **Process note:** the Checkpoint 382 pre-push script ran one frozen-block check through a shell construction that Windows Python could not open; the command failed, the script went on, and the push ran without that check. The same check had passed on the same head at Checkpoint 381 and passed again on the pushed branch afterwards. Verification scripts now fail closed: every check is a command whose failure stops the script.
+- The frozen block (25 rows) and Appendix B are unchanged.
