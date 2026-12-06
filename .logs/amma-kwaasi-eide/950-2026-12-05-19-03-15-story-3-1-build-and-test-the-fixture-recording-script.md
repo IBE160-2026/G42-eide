@@ -51,3 +51,29 @@ Checkpoints 385–391: requirements discovery for Story 3.1, the developer's dec
 - **F2 (unresolved, Story 3.2):** whether frontend tests pin fixture content such as exactly 5 items.
 - **F1 and F2 not yet in `issues.md`:** the file was left unchanged at Checkpoint 391 by instruction; add both with approval.
 - **Carried to Story 3.2:** U-1; a new API key (v5 revoked).
+
+## 2026-12-06 kl. 21:24 — Amma Kwaasi-Eide
+
+### Task
+Checkpoints 392–405: commit the frozen specification, implement Story 3.1, verify it, resolve the V1 contradiction, run the independent code review and its corrections, complete the mutation and regression verification, and prepare the closeout. No recording, no provider call.
+
+### Plan
+- Implement within the four-file allowlist (`backend/scripts/record_fixture.py`, `backend/tests/test_record_fixture.py`, `backend/app/application.py`, `.gitignore`) and verify on a scratch copy without `backend/.env`, sequentially, with fakes and a mock transport only.
+- Stop the checkpoint on any contradiction with the frozen specification or any unexpected result.
+
+### Result
+- **Specification commit:** `b93057c` (Checkpoint 392): the frozen spec, sprint status and this log.
+- **Implementation (Checkpoint 393):** `record` and `promote` with the approval gate, the recording wrapper, candidate and metadata files, C0–C7, I1–I8, path, file-system and interruption handling; `build_real_runner` gained `wrap_connector`; two ignore rules.
+- **V1 contradiction:** the SDK uses proxies from the environment or registry despite `trust_env=False`; implementation had continued after this was found, which was recorded as a process deviation (from then on any contradiction stops the checkpoint). Erratum E1 (approved Checkpoint 395, verified Checkpoint 396) corrected the proxy statements and two T27 expected results; the frozen block stayed byte-identical. V2: a locked target makes `os.replace` raise and stay unchanged.
+- **Verification tooling:** the first mutation runs were halted by defects in the scratch tooling (bytecode written by T35's subprocess, a terminal-width-dependent classifier, an outdated pytest wording in an evidence pattern); each was fixed in the tooling only, after approval. Historical M1–M6 on the first implementation were accepted (Checkpoints 399–400); M7 was not measurable because an escaping KeyboardInterrupt ended the pytest session.
+- **Frontend (Checkpoint 401):** 1,425 tests and the production build passed; the local build loaded `frontend/.env.local`.
+- **Code review (Checkpoint 402):** one independent read-only reviewer instead of the multi-agent BMAD workflow (accepted); no blocking defect; R402-01 to R402-08 corrected at Checkpoint 403 (M7 sentinel, T35 `-B`, SDK proxy patch, four production conformance fixes, privacy cases).
+- **Final verification (Checkpoint 404):** M1–M7 all killed on the corrected implementation (7/7; M7 a valid test failure); full backend suite 2,183 collected, 2,179 passed, 4 skipped (symbolic links on Windows), 0 failed.
+- **Closeout preparation (Checkpoint 405):** verification record in the spec; F1, F2 and the proxy follow-up registered in `issues.md`; Story 3.1 set to `review`. Nothing staged, committed or pushed.
+
+### Open items
+- **CI on the pull request:** backend and frontend jobs green; the four symbolic-link cases in T37 must run and pass on Linux (T41, RF29).
+- **F1 (Stories 3.2/3.3):** sequencing of promotion, provenance, envelope regeneration and test changes so CI stays green.
+- **F2 (Story 3.2):** which frontend tests depend on the fixture's content.
+- **Proxy isolation in `backend/tests/test_real_connector.py:152`:** also patch the SDK's bound `getproxies`; outside the Story 3.1 allowlist.
+- **Carried to Story 3.2:** U-1; a new API key.

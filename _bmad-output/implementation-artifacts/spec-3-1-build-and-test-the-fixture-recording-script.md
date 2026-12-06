@@ -18,7 +18,7 @@ context:
 
 <!-- Frozen at Checkpoint 391 (G0). The frozen block runs from "## Intent" up to, not including, the line "<!-- End of the proposed frozen block. -->"; SHA-256 01eb6c9788f0ba67ee0167998f247ffa32d06293150bcbb6e6725dee82d6f2c0 (LF-normalised lines joined with LF). -->
 
-> **Status:** revision 3 approved and frozen at G0, Checkpoint 391 (2026-12-05); `ready-for-dev`. Base: `main` at `4c2f475` (Story 2.11 merged); branch `story/3-1-build-and-test-the-fixture-recording-script` at `6249f8f` (Story 2.11 and Epic 2 closeout, not pushed). Decisions Q1–Q10 approved at Checkpoint 386; QA1–QA5 approved at Checkpoint 387; review findings R387-01 to R387-15 resolved in revision 2 (Checkpoint 388) and R389-01 to R389-08 in revision 3 (see "Review log").
+> **Status:** revision 3 approved and frozen at G0, Checkpoint 391 (2026-12-05); `ready-for-dev`. Base: `main` at `4c2f475` (Story 2.11 merged); branch `story/3-1-build-and-test-the-fixture-recording-script` at `6249f8f` (Story 2.11 and Epic 2 closeout, not pushed). Decisions Q1–Q10 approved at Checkpoint 386; QA1–QA5 approved at Checkpoint 387; review findings R387-01 to R387-15 resolved in revision 2 (Checkpoint 388) and R389-01 to R389-08 in revision 3 (see "Review log"). Erratum E1, approved at Checkpoint 395 (2026-12-06), supersedes three proxy descriptions and two T27 expected-result parentheses; see "Erratum E1" at the end of this file.
 
 ## Intent
 
@@ -425,3 +425,60 @@ Carried out by Claude Code during implementation, with no key and no network, on
 - **History:** requirements discovery (Checkpoint 385); decisions Q1–Q10 and draft (386); independent review R387 (15 findings, READY AFTER CORRECTIONS) and QA1–QA5 (387); revision 2 (388); focused independent re-review R389 (8 findings, READY AFTER CORRECTIONS) (389); revision 3 (390); G0 (391).
 - **Allowlist for implementation:** `backend/scripts/record_fixture.py`, `backend/tests/test_record_fixture.py`, `.gitignore`, `backend/app/application.py`; none changed at G0.
 - **Open:** F1 and F2 (unresolved follow-ups); the implementation-time obligations M1–M7 and V1–V2 (RF31).
+
+## Erratum E1 (approved at Checkpoint 395, 2026-12-06)
+
+<!-- Erratum E1 begins -->
+**Scope.** E1 corrects three descriptive statements about proxies and two expected-result parentheses in T27. It supersedes only the text quoted below. The frozen block (`01eb6c9788f0ba67ee0167998f247ffa32d06293150bcbb6e6725dee82d6f2c0`) stays byte-identical; every requirement, decision, contract, test row and obligation not quoted here is unchanged, including RF1–RF31, D1–D19 and D4a, C0–C7, I1–I8, T1–T42, M1–M7 and V1–V2. No implementation file and no allowlist entry changes.
+
+**Basis.** Spec 2.3 D3 (frozen) already states: "Proxy settings of the computer are still honoured by the SDK's client (an encrypted tunnel; certificates are verified)." The epics, the architecture spine, the PRD and the UX documents state no proxy requirement. The installed source (`anthropic` 2.3.0, `httpx2` and `httpcore2` 2.16.0) confirms D3; V1 (Checkpoint 393) found Story 3.1's statements inaccurate.
+
+**E1-1 — fact 5b.** The clause "`trust_env=False`, so no proxy from the environment" is superseded by: "`trust_env=False` makes the HTTP client ignore `SSL_CERT_FILE` and `SSL_CERT_DIR`, but it does not disable proxies: the SDK's `DefaultHttpxClient` mounts proxy transports from `urllib.request.getproxies()` (`HTTP_PROXY`, `HTTPS_PROXY`, `ALL_PROXY` and `NO_PROXY`, or on Windows the registry's proxy settings when no proxy variable is set) (`anthropic/_base_client.py`, `_DefaultHttpxClient`). This is the behaviour accepted in spec 2.3 D3. For the `https://api.anthropic.com` endpoint an HTTP or HTTPS proxy receives a `CONNECT api.anthropic.com:443` request and then relays a TLS connection that the client opens to `api.anthropic.com` and verifies (server name `api.anthropic.com`; on Windows and macOS against the operating system's certificate store through `truststore`, otherwise against OpenSSL's compiled-in paths) (`httpcore2/_sync/http_proxy.py`, `TunnelHTTPConnection`; `httpcore2/_ssl.py`). A SOCKS proxy (`socksio` is not installed) or an unusable proxy setting makes the client unbuildable, so the connector refuses to start (spec 2.3 RC5). Behind a proxy the request is still sent by an `HTTP11Connection` in a `ConnectionPool` (`HTTPProxy` is a `ConnectionPool`), so fact 5c applies unchanged." The rest of fact 5b is unchanged.
+
+**E1-2 — safeguards.** In "Security, privacy and spending safeguards", the words "one SDK attempt, no redirect, no proxy (facts 5a, 5b)" are superseded by "one SDK attempt and no redirect (facts 5a, 5b); a proxy from the environment or the Windows registry may route the encrypted connection (fact 5b as corrected by E1-1)". Nothing else in that section changes.
+
+**E1-3 — V1.** In the V1 row, "no proxy" is superseded by "proxy behaviour as described in fact 5b (E1-1)". V1 was carried out at Checkpoint 393; its result is recorded in the verification record together with this erratum.
+
+**E1-4 — T27.** In the T27 row, "unsorted pages (C3)" is superseded by "unsorted pages (C3, C7)", and "page 4 with page 2 (C4, C7)" by "page 4 with page 2 (C4, C5, C7)". Reason: the gates sort and filter pages, so validated pages differ from raw ones (C7), and a cited page 4 makes the union of cited pages differ from {1, 2, 3, 5, 6} (C5), exactly as `test_fixture_pages`, `test_fixture_coverage` and `test_no_silent_removal_*` would fail. The expected results become stricter, not weaker.
+
+**Residual risk added to "Residual risks".** A TLS-intercepting proxy whose root certificate is installed in the operating system's certificate store could read the document and the API key. This does not depend on a proxy setting (interception without one is trusted in the same way), was not introduced by Story 2.3 or 3.1, and was not observed in this project; the developer runs the recording on their own machine and network.
+
+**Process note.** At Checkpoint 393 the implementation continued after V1 found this contradiction, although the instruction was to stop and report before implementing the affected behaviour. Claude Code judged that no implemented behaviour depended on the statement; that judgement was not Claude Code's to make. From now on any contradiction between evidence and a frozen specification stops the checkpoint at once and is reported before any further implementation step, whatever its assessed impact.
+<!-- Erratum E1 ends -->
+
+## Verification record (Checkpoint 405, 2026-12-06)
+
+Evidence tags: [A] automated or inspected by Claude Code. Every verification ran on a scratch copy of the repository at `b93057c` (no `backend/.env`), with no key, no network and no provider call; scratch evidence is named by file, not by path.
+
+- **Implementation (Checkpoint 393; corrected at Checkpoint 403):** the four allowlisted files only. Final LF-normalised SHA-256 [A]:
+
+  | File | SHA-256 |
+  |---|---|
+  | `backend/scripts/record_fixture.py` | `dce168efd71dbca4b8696c2dfa29887e579c44290bbf24f35bf82ebf13e544f3` |
+  | `backend/tests/test_record_fixture.py` | `d5bb8a447f463ad21a78aea9559781e466861b439cf09bdbea16ac49fa43c1f0` |
+  | `backend/app/application.py` | `c8ba2146478578b34af74b7ce0be04fc89c81b5f16615a8ffbd4785679bc0722` |
+  | `.gitignore` | `1aba022165002258fbba5e59c0c161e030416384ded179afa315de886669ecbf` |
+
+- **V1 (Checkpoint 393) [A]:** the installed `anthropic` 2.3.0 makes one attempt with `max_retries=0`; `follow_redirects=False` returns a 3xx; HTTP/2 is off and `h2` absent; `httpcore2` re-dispatches only before a request is sent, also through a proxy tunnel. One contradiction: the SDK honours proxies from the environment or the Windows registry despite `trust_env=False`, which fact 5b denied; resolved by Erratum E1 (approved at Checkpoint 395; E1 block `10a4314f…`, verified at Checkpoint 396) in line with spec 2.3 D3. Still valid: no connector, settings or SDK change since.
+- **V2 (Checkpoint 393) [A]:** on Windows, `os.replace` onto a target held open raises `PermissionError` (WinError 5), leaves the target byte-identical and the temporary file in place, as D19 assumes. Still valid: the replace and temporary-file code is unchanged.
+- **Independent code review (Checkpoint 402):** one fresh read-only reviewer with the BMAD review lenses, instead of the multi-agent `bmad-code-review` workflow (which renders from `_bmad/`, runs reviewers in parallel and may apply fixes; accepted at Checkpoint 403). No blocking defect; R402-01 (medium) to R402-08 (low) corrected at Checkpoint 403:
+  - production: R402-04 the strict-parse check inside the `RecursionError` boundary (C0, D12); R402-05 step 10 re-validates the sample's path and hash (D17, RF18); R402-06 the samples folder checked (D17); R402-07 an unreadable fixture during a re-read is "state unknown" (D19);
+  - tests: R402-01 an `_InjectedInterrupt` sentinel and `_no_escape()` turn an escaping injected Ctrl+C into a test failure (M7); R402-02 T35 runs `-I -B` and asserts `sys.flags.dont_write_bytecode`, with a synthetic positive control for the `.env` watcher; R402-03 the SDK's bound `getproxies` is patched too; R402-08 connector-error privacy cases.
+  Each new test failed against the uncorrected code and passed after the correction [A]. R402-09 to R402-13 not implemented (informational).
+- **Mutation checks, final (Checkpoint 404, corrected hashes `dce168ef…` / `d5bb8a44…`) [A]:** structured JUnit-XML classification; for each mutation the pristine control passed, exactly one mutation was applied in scratch, the mutated run ended with exit code 1 and only relevant, matching failures, the original bytes were restored (hash verified) and the control passed again.
+
+  | | Mutation | Detecting tests (failing / run) | Evidence | Controls before / after |
+  |---|---|---|---|---|
+  | M1 | approval check removed | `test_t13_declined` ×7, `…_real_connector_sends_nothing` (8/8) | `assert 0 == 2` | 8 / 8 passed |
+  | M2 | wrapper second-call refusal removed | `test_t19_wrapper` (1/1) | `DID NOT RAISE RuntimeError` | 1 / 1 |
+  | M3 | `O_EXCL` replaced by `O_TRUNC` | `test_t24_exclusive_create_never_overwrites`, `…name_taken_after_the_check` (2/4) | `DID NOT RAISE FileExistsError`; `assert 0 == 4` | 4 / 4 |
+  | M4 | promotion trusts metadata compatibility | `test_t30_content_refusals[recomputed-c1-false]`, `test_t31_…` (2/4) | `assert 0 == 2`; `assert 2 == 0` | 4 / 4 |
+  | M5 | step 10 re-check removed | `test_t32_changed_before_writing` ×4, `…sample_replaced_by_prohibited_entry` (5/5) | `assert 0 == 2` | 5 / 5 |
+  | M6 | restore removed | `test_t34_restored` ×4 (4/4) | `assert 5 == 4` | 4 / 4 |
+  | M7 | top-level interruption fallback removed | the three T42 tests (4/4) | "the injected KeyboardInterrupt escaped the command", exit code 1 (a test failure, not an interrupted session) | 4 / 4 |
+
+  **Score 7/7; the mutation obligations of RF31 are complete.** Historical evidence on the earlier hash `97ea9c0c…` (M1 at Checkpoint 399, M2–M6 at Checkpoint 400; M7 then not measurable) is kept but superseded by the table above.
+- **Backend regression, final (Checkpoint 404) [A]:** full suite in scratch with `python -B -m pytest -p no:cacheprovider`: 2,183 collected, 2,179 passed, 4 skipped, 0 failed, 0 errors, 0 warnings. Skipped on Windows (symbolic links cannot be created): `test_t37_recordings_folder_symlink`, `test_t37_samples_folder_linked[symlink]`, `test_t37_candidate_symlink`, `test_t37_fixture_symlink`; their Linux execution is pending. T35's subprocess wrote no bytecode.
+- **Frontend regression (Checkpoint 401) [A]:** `npm test` 41 files and 1,425 tests passed; `npm run build` compiled, TypeScript passed, 0 warnings. The local build loaded `frontend/.env.local` (contents not read); it regenerated the Git-ignored `frontend/.next/` and `frontend/next-env.d.ts`. Still valid: no frontend file or dependency changed since.
+- **Traceability:** RF1–RF28 implemented and tested; RF30 recorded (F1, F2 in `issues.md`); RF31 complete (M1–M7, V1, V2). T41 and RF29 are satisfied locally (backend and frontend); the green pull-request CI, including the four symbolic-link cases on Linux, is outstanding. Follow-up outside the allowlist: the proxy patch in `backend/tests/test_real_connector.py:152` (registered in `issues.md`).
+- **Evidence (scratchpad):** `cp404_results.json` and `cp404_reports/` (21 reports), `cp404_full_backend.xml`/`.log`, `cp403_targeted.log`, `cp403_detects.xml`, `cp401_npm_test.log`, `cp401_npm_build.log`; historical `cp399_results.json`, `cp400_results.json` and their reports.
