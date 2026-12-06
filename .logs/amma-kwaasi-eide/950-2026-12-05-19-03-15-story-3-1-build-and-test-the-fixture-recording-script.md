@@ -77,3 +77,26 @@ Checkpoints 392–405: commit the frozen specification, implement Story 3.1, ver
 - **F2 (Story 3.2):** which frontend tests depend on the fixture's content.
 - **Proxy isolation in `backend/tests/test_real_connector.py:152`:** also patch the SDK's bound `getproxies`; outside the Story 3.1 allowlist.
 - **Carried to Story 3.2:** U-1; a new API key.
+
+## 2026-12-06 kl. 22:39 — Amma Kwaasi-Eide
+
+### Task
+Checkpoints 407–409: commit and push Story 3.1, open the pull request, verify CI and the merge, synchronise `main`, and close the story.
+
+### Plan
+- Stage the eight approved files explicitly, commit, push without force, and verify CI through the GitHub CLI.
+- After the developer's merge, fast-forward `main` and record the closeout on the next story's branch.
+
+### Result
+- **Commit and push (Checkpoint 407):** `f946d00` (eight files) on `story/3-1-build-and-test-the-fixture-recording-script`, pushed; the remote branch matched. The GitHub CLI was not installed, so the pull request could not be created then; the developer installed and authenticated it, and created and merged [PR #65](https://github.com/IBE160-2026/G42-eide/pull/65).
+- **CI run 47700704299** on `f946d00` (`ubuntu-latest`): frontend 41 files and 1,425 tests passed, build and TypeScript passed; backend Python 3.13.7, 2,183 collected, 2,181 passed, 2 skipped, no failures or errors.
+- **Symbolic-link cases:** the only possible skips are the four symbolic-link cases and two Windows-only junction tests; with exactly two skips on Linux, the four symbolic-link cases ran and passed. Inferred from the test inventory and the CI summary, not from individual test names.
+- **Merge:** `f03a4b6` (2026-12-06T21:08:21Z), parents `4c2f475` and `f946d00`. Local `main` fast-forwarded to it; the fast-forward was done before switching to `main`, so no working file was rewritten (an approved change of order). A label in one verification script printed the wrong name; every check itself ran correctly.
+- **Closeout (Checkpoint 409):** spec `done` with a merge and CI record; Story 3.1 `done` in sprint status; the cost-gate duty closed (its condition was the merge); branch `story/3-2-record-and-review-the-final-demo-fixture` created from `f03a4b6` for this closeout. T41, RF29 and RF31 complete.
+- **Not done:** no paid fixture recording and no promotion; Story 3.2 not started (`backlog`).
+
+### Open items
+- **F1 (Stories 3.2/3.3):** sequencing of promotion, provenance, envelope regeneration and test changes so CI stays green.
+- **F2 (Story 3.2):** which frontend tests depend on the fixture's content.
+- **Proxy isolation in `backend/tests/test_real_connector.py:152`:** also patch the SDK's bound `getproxies`.
+- **Carried to Story 3.2:** U-1; a new API key.
