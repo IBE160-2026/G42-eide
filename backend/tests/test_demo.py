@@ -1,4 +1,4 @@
-"""Story 1.13: the TEMPORARY demo fixture, ``DemoConnector`` and ``POST /api/demo``.
+"""Stories 1.13 and 3.2: the recorded demo fixture, ``DemoConnector`` and ``POST /api/demo``.
 
 One test (or one parametrised test) per backend row of the spec's I/O matrix. The rows for
 the recorded envelopes (``demo-response.json``, ``status-response.json``), the regeneration
@@ -9,6 +9,7 @@ because ``TestClient`` reads a whole body into one message.
 
 import ast
 import asyncio
+import datetime
 import hashlib
 import json
 import logging
@@ -44,6 +45,7 @@ from app.pipeline.stage3_prompt import read_generation_inputs
 from app.pipeline.stage5_gates import validate_output
 from app.samples import DEMO_FIXTURE, DEMO_RESPONSE, SAMPLE_PDF, SAMPLES_DIR
 from scripts import write_fixtures
+from scripts.record_fixture import SAMPLE_SHA256
 from tests._fakes import FAKE_KEY
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -62,7 +64,11 @@ STAGE_NAMES = ("validate_bytes", "extract_document", "build_request", "validate_
 REAL_STAGES: dict[str, Callable[..., Any]] = {name: getattr(pass_runner, name) for name in STAGE_NAMES}
 STORY_112_SECTION_SHA256 = "3bae2f22daa5faa0346636bca014d209341717283c103536e661f3ced6a6a66d"
 STORY_112_HEADING = "## Sample lecture: `innkjop-og-lager.pdf`"
-FIXTURE_HEADING = "## Demo fixture: `demo-ai-output.json` (TEMPORARY)"
+FIXTURE_HEADING = "## Demo fixture: `demo-ai-output.json`"
+HISTORICAL_HEADING = "### Previous temporary fixture (replaced)"
+TEMPORARY_FIXTURE_SHA256 = "cc18e9f290a3f2ef6d6df74cda0ca921c551e81b397af524f28c8779a4a5ce60"
+TEMPORARY_FIXTURE_BLOB = "d96a20dab3e98e5095917358f90e426aa723fc01"
+APPROVED_MODEL = "claude-haiku-5-5"
 
 
 # --- helpers ------------------------------------------------------------------------------
@@ -933,73 +939,584 @@ def _section(lines: list[str], heading: str) -> str:
     return "\n".join(lines[start:end]).rstrip()
 
 
+def _fixture_parts() -> tuple[str, str]:
+    """The fixture section split into its current part and its last, historical subsection."""
+    section = _section(_provenance_lines(), FIXTURE_HEADING)
+    current, separator, historical = section.partition("\n" + HISTORICAL_HEADING + "\n")
+    assert separator, "the historical subsection is missing"
+    assert "\n### " not in historical, "the historical subsection must be the last subsection"
+    return current, HISTORICAL_HEADING + "\n" + historical
+
+
+def _subsection(part: str, heading: str) -> str:
+    lines = part.split("\n")
+    assert lines.count(heading) == 1, heading
+    start = lines.index(heading)
+    end = next((i for i in range(start + 1, len(lines)) if lines[i].startswith(("### ", "## "))), len(lines))
+    return "\n".join(lines[start:end])
+
+
+def _normalised(text: str) -> str:
+    return " ".join(text.replace("*", "").split())
+
+
+# PA12: the temporary fixture's status statements, verbatim (`samples/PROVENANCE.md` at `32b14f5`, :73, :77,
+# :79, :81, the :87 role text, :101, :134, :139). Only the historical subsection may hold them.
+OBSOLETE_TEMPORARY_STATEMENTS = (
+    "**TEMPORARY:** The demo fixture was drafted with assistance from Claude Code (Anthropic), using the approved sample document as its source.",
+    "Although an AI assistant helped prepare this fixture, it was **not recorded from a real AI run through AI Study Buddy's AI-provider connector**.",
+    "This fixture is intended solely for development, testing and temporary demonstration.",
+    "Before final submission, it must be replaced with output recorded from an approved real AI run, accompanied by its own provenance documentation and manual citation review.",
+    "the TEMPORARY AI-output fixture",
+    "This TEMPORARY fixture must be replaced by a fixture recorded from one approved real AI run, manually reviewed and committed with its own provenance note (date, model ID, inputs, reviewed), before final demo acceptance and submission (C-2, AD-13; Stories 3.1–3.3, recorded in Story 3.2). Until then, nothing may claim that the demo results come from a real AI run.",
+    '- **2026-11-15, G1:** the developer (project developer) reviewed and approved the content of all 16 entries and all 22 entry/page citations, after one wording correction (quiz[5] now refers to "innkjøpsavdelingen", as the source does). The approval covers this temporary fixture only; it does not approve a real AI-generated result and does not remove the replacement duty above.',
+    "The course's rules on AI-assisted content have not been checked yet (open item U-1). This fixture is AI-drafted, so it is for development and testing only and is not yet approved for submission.",
+)
+
+# PM17: the labelled lines RF-L1 to RF-L13 of "### Recording", each a full-line pattern.
+RECORDING_LINES = {
+    "RF-L1": r"- \*\*Recorded \(UTC\):\*\* (\d{4}-\d{2}-\d{2})T\d{2}:\d{2}:\d{2}Z",
+    "RF-L2": r"- \*\*Sample:\*\* `innkjop-og-lager\.pdf`, SHA-256 `([0-9a-f]{64})`",
+    "RF-L3": r"- \*\*Candidate SHA-256 \(raw\):\*\* `([0-9a-f]{64})`",
+    "RF-L4": r"- \*\*Fixture SHA-256 \(LF\):\*\* `([0-9a-f]{64})`",
+    "RF-L5": r"- \*\*Model:\*\* `([^`]+)`",
+    "RF-L6": r"- \*\*Effort:\*\* `([^`]+)`",
+    "RF-L7": r"- \*\*Detail level:\*\* `([^`]+)`",
+    "RF-L8": r"- \*\*Output language:\*\* `([^`]+)`",
+    "RF-L9": r"- \*\*Items:\*\* flashcards (\d+), quiz (\d+), key concepts (\d+)",
+    "RF-L10": r"- \*\*Entries:\*\* (\d+)",
+    "RF-L11": r"- \*\*Citations:\*\* (\d+)",
+    "RF-L12": r"- \*\*Provider-reported tokens:\*\* counted input (\d+), input (\d+), output (\d+)",
+    "RF-L13": r"- \*\*Usage source:\*\* (provider-reported, not reconciled with Console billing)",
+}
+
+
+def _recording_values(current: str) -> dict[str, tuple[str, ...]]:
+    """PA11: every RF line occurs exactly once in "### Recording", with its label and format."""
+    lines = _subsection(current, "### Recording").split("\n")
+    values = {}
+    for name, pattern in RECORDING_LINES.items():
+        label = pattern.split(r":\*\*")[0]
+        labelled = [line for line in lines if re.match(label + r":\*\*", line)]
+        assert len(labelled) == 1, (name, labelled)
+        match = re.fullmatch(pattern, labelled[0])
+        assert match, (name, labelled[0])
+        values[name] = match.groups()
+    return values
+
+
+def _recorded_date() -> datetime.date:
+    current, _ = _fixture_parts()
+    return datetime.date.fromisoformat(_recording_values(current)["RF-L1"][0])
+
+
 def test_provenance() -> None:
     lines = _provenance_lines()
+    # PA1: the sample section is pinned (SR2) and unchanged by the migration.
     story_112 = _section(lines, STORY_112_HEADING)
     assert hashlib.sha256(story_112.encode("utf-8")).hexdigest() == STORY_112_SECTION_SHA256
-    section = _section(lines, FIXTURE_HEADING)
-    normalised = " ".join(section.replace("*", "").split())
-    # The first paragraph of the section, skipping sub-headings such as "### Origin ...".
-    paragraphs = [p for p in section.split("\n\n")[1:] if not p.startswith("#")]
-    first_sentence = paragraphs[0]
-    assert "TEMPORARY" in FIXTURE_HEADING and first_sentence.startswith("**TEMPORARY:**")
-    assert "Claude Code" in first_sentence
+    # PA2: the section is found by its heading, which appears once.
+    assert lines.count(FIXTURE_HEADING) == 1
+    current, historical = _fixture_parts()
+    current_text, historical_text = _normalised(current), _normalised(historical)
+    data = fixture_data()
+    fixture_sha256 = hashlib.sha256(fixture_lf_bytes()).hexdigest()
+    # PA3: no TEMPORARY in the heading or the current part; present in the historical subsection.
+    assert "TEMPORARY" not in FIXTURE_HEADING and "TEMPORARY" not in current
+    assert "TEMPORARY" in historical
+    # PA4: the first paragraph states the recorded run and does not name Claude Code.
+    paragraphs = [p for p in current.split("\n\n")[1:] if not p.startswith("#")]
+    first = _normalised(paragraphs[0])
+    for statement in ("recorded once from an approved real AI run", "never hand-edited", "reviewed by the project developer"):
+        assert statement in first, statement
+    assert "Claude Code" not in first and "Claude Code" in historical_text
+    # PA5-PA7: the temporary-status statements are only in the historical subsection.
     for statement in (
         "not recorded from a real AI run",
         "must be replaced by a fixture recorded from one approved real AI run",
         "before final demo acceptance and submission",
-        "U-1",
-        hashlib.sha256(fixture_lf_bytes()).hexdigest(),
     ):
-        assert statement in normalised, statement
+        assert statement not in current_text and statement in historical_text, statement
+    # PA8: U-1 in the current part's U-1 subsection.
+    assert "U-1" in _subsection(current, "### Course AI-use rules (U-1)")
+    # PA9: the live fixture's hash and counts in the current part; the old identity only in history.
+    values = _recording_values(current)
+    assert values["RF-L4"] == (fixture_sha256,)
+    assert fixture_sha256 in _subsection(current, "### Files")
+    for old in (TEMPORARY_FIXTURE_SHA256, TEMPORARY_FIXTURE_BLOB):
+        assert old not in current and old in historical, old
+    assert tuple(int(n) for n in values["RF-L9"]) == tuple(len(data[kind]) for kind in ("flashcards", "quiz", "key_concepts"))
+    # PA10: the totals equal the fixture's entries and (entry, page) pairs.
+    pairs = [(name, page) for name, entry in entries(data) for page in entry["pages"]]
+    assert int(values["RF-L10"][0]) == len(entries(data))
+    assert int(values["RF-L11"][0]) == len(pairs)
+    # PA11: the recording's values (RF-L1 is compared with the README in test_readme, B-V3).
+    datetime.date.fromisoformat(values["RF-L1"][0])
+    assert values["RF-L2"] == (SAMPLE_SHA256,)
+    assert values["RF-L5"] == (APPROVED_MODEL,) and Settings.model_fields["ai_model"].default == APPROVED_MODEL
+    assert values["RF-L7"] == ("standard",) and values["RF-L8"] == ("nb",)
+    # PA12: no TEMPORARY marker and no obsolete temporary-status sentence in the current part.
+    for marker in ("TEMPORARY", "**TEMPORARY:**", "(TEMPORARY)"):
+        assert marker not in current, marker
+    for statement in OBSOLETE_TEMPORARY_STATEMENTS:
+        assert statement not in current and statement in historical, statement
+    # PA13: the historical subsection keeps the temporary fixture's identity and history.
+    for statement in (TEMPORARY_FIXTURE_SHA256, "not recorded from a real AI run", "Claude Code", "2026-11-15", "65f5e34", "9118e2e", "PR #34"):
+        assert statement in historical_text, statement
 
 
-def test_provenance_citation_table() -> None:
-    section = _section(_provenance_lines(), FIXTURE_HEADING).split("\n")
-    header = "| Entry | Page | Page supports entry | Content matches sample | Reviewer | Date |"
-    start = section.index(header)
+# --- A4 citation-review evidence contract (DS5, SR20) ----------------------------------------
+
+A4_REVIEW_HEADER = "| Entry | Page | Support | Content | Exception | Reviewer | Date |"
+A4_EXCEPTION_HEADER = "| ID | Entry | Page | Kind | Justification | Approved by | Date |"
+A4_REVIEWER = "project developer"
+A4_SUPPORT_NEEDS = {"supports": set(), "partly": {"partly"}}
+A4_CONTENT_NEEDS = {"accurate": set(), "minor issue": {"minor issue"}}
+A4_PLACEHOLDERS = ("tbd", "n/a", "none", "—", "-")
+A4_RESULT_LINES = (
+    ("Norwegian language quality", ("good", "acceptable")),
+    ("Serious factual inaccuracies", ("none",)),
+    ("Unsupported citations", ("none",)),
+    ("Decision", ("approved",)),
+    ("Reviewer", (A4_REVIEWER,)),
+    ("Date", None),
+)
+A4_ENTRY = re.compile(r"summary|(flashcards|quiz|key_concepts)\[([1-9]\d*)\]")
+A4_IDS = re.compile(r"E[1-9]\d*(, E[1-9]\d*)?")
+
+
+def _iso_date(value: str) -> datetime.date | None:
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
+        return None
+    try:
+        return datetime.date.fromisoformat(value)
+    except ValueError:
+        return None
+
+
+def _is_placeholder(text: str) -> bool:
+    """A justification made only of placeholders (`—`, `-`, `TBD`, `n/a`, `none`), case ignored."""
+    rest = text.lower()
+    for placeholder in A4_PLACEHOLDERS:
+        rest = rest.replace(placeholder, " ")
+    return not rest.strip(" \t.,;:/")
+
+
+def _a4_table(lines: list[str], header: str, errors: list[str], what: str) -> list[list[str]]:
+    table = [line for line in lines if line.startswith("|")]
+    if not table or table[0] != header:
+        errors.append(f"{what}: wrong header")
+        return []
+    if len(table) < 2 or set(table[1].replace("|", "").replace("-", "")) != set():
+        errors.append(f"{what}: missing separator row")
     rows = []
-    for line in section[start + 2 :]:
-        if not line.startswith("|"):
-            break
-        rows.append([cell.strip() for cell in line.strip("|").split("|")])
-    expected = [(name, page) for name, entry in entries(fixture_data()) for page in entry["pages"]]
-    assert [(row[0], int(row[1])) for row in rows] == expected
-    assert len(rows) == len(set((row[0], row[1]) for row in rows))
+    for line in table[2:]:
+        cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+        if len(cells) != 7:
+            errors.append(f"{what}: wrong column count in {line!r}")
+            continue
+        rows.append(cells)
+    return rows
+
+
+def _a4_parts(section: str, errors: list[str]) -> tuple[list[str], list[str], list[str]]:
+    lines = section.replace("\r\n", "\n").split("\n")
+    headings = ("### Citation review", "### Approved exceptions", "### Review result")
+    if [lines.count(h) for h in headings] != [1, 1, 1]:
+        errors.append("the three A4 sections must each occur once")
+        return [], [], []
+    starts = [lines.index(h) for h in headings]
+    if starts != sorted(starts):
+        errors.append("the A4 sections are out of order")
+        return [], [], []
+
+    def body(index: int) -> list[str]:
+        end = next((i for i in range(index + 1, len(lines)) if lines[i].startswith(("### ", "## "))), len(lines))
+        return lines[index + 1 : end]
+
+    return body(starts[0]), body(starts[1]), body(starts[2])
+
+
+def _row_set_errors(found: list[tuple[str, str]], expected: list[tuple[str, str]]) -> list[str]:
+    """The rows equal the fixture's (entry, page) pairs, in order, without duplicates."""
+    if found == expected:
+        return []
+    errors = ["citation review: rows differ from the fixture's (entry, page) list"]
+    if len(found) != len(set(found)):
+        errors.append("citation review: duplicated row")
+    missing = [pair for pair in expected if pair not in found]
+    extra = [pair for pair in found if pair not in expected]
+    if missing:
+        errors.append(f"citation review: missing rows {missing}")
+    if extra:
+        errors.append(f"citation review: unexpected rows {extra}")
+    if not missing and not extra:
+        errors.append("citation review: rows out of order")
+    return errors
+
+
+def _row_rating_errors(row: list[str], kinds: dict[str, str]) -> list[str]:
+    """Support, Content and the exception IDs a row needs (A4)."""
+    entry, page, support, content, exception = row[:5]
+    errors = []
+    if support not in A4_SUPPORT_NEEDS:
+        errors.append(f"{entry} page {page}: invalid support {support!r}")
+    if content not in A4_CONTENT_NEEDS:
+        errors.append(f"{entry} page {page}: invalid content {content!r}")
+    ids = [] if exception == "—" else exception.split(", ")
+    if exception != "—" and not A4_IDS.fullmatch(exception):
+        errors.append(f"{entry} page {page}: malformed exception {exception!r}")
+        return errors
+    for identifier in ids:
+        if identifier not in kinds:
+            errors.append(f"{entry} page {page}: unknown exception {identifier}")
+    if support in A4_SUPPORT_NEEDS and content in A4_CONTENT_NEEDS:
+        needed = A4_SUPPORT_NEEDS[support] | A4_CONTENT_NEEDS[content]
+        listed = [kinds[i] for i in ids if i in kinds]
+        if sorted(listed) != sorted(needed):
+            errors.append(f"{entry} page {page}: exceptions {ids} do not match the needed kinds {sorted(needed)}")
+    return errors
+
+
+def _citation_review_errors(section: str, fixture: dict[str, Any]) -> list[str]:
+    """DS5: the A4 evidence contract for ``section`` against ``fixture``. An empty list is a pass.
+
+    Limitation (A4): this proves the evidence's structure and consistency with the fixture only. It
+    does not prove semantic accuracy, that a minor issue is not serious, the identity of the actual
+    reviewer, or that a human reviewed or approved anything.
+    """
+    errors: list[str] = []
+    review_lines, exception_lines, result_lines = _a4_parts(section, errors)
+    if errors:
+        return errors
+    rows = _a4_table(review_lines, A4_REVIEW_HEADER, errors, "citation review")
+    exceptions = _a4_table(exception_lines, A4_EXCEPTION_HEADER, errors, "approved exceptions")
+    names = {name: entry for name, entry in entries(fixture)}
+    expected = [(name, str(page)) for name, entry in entries(fixture) for page in entry["pages"]]
+
+    for row in rows + exceptions:
+        if any(cell == "" for cell in row):
+            errors.append(f"empty field in {row}")
     for row in rows:
-        assert row[2] == "yes" and row[3] == "yes"
-        assert row[4]
-        assert re.fullmatch(r"\d{4}-\d{2}-\d{2}", row[5])
+        if not A4_ENTRY.fullmatch(row[0]) or row[0] not in names:
+            errors.append(f"malformed or unknown entry {row[0]!r}")
+    errors += _row_set_errors([(row[0], row[1]) for row in rows], expected)
+
+    # Approved exceptions: IDs, kinds, justification, approver, dates.
+    kinds: dict[str, str] = {}
+    for exc in exceptions:
+        identifier, entry, page, kind, justification, approver, date = exc
+        if not re.fullmatch(r"E[1-9]\d*", identifier):
+            errors.append(f"malformed exception ID {identifier!r}")
+        if identifier in kinds:
+            errors.append(f"duplicated exception ID {identifier}")
+        if kind not in ("partly", "minor issue"):
+            errors.append(f"{identifier}: invalid kind {kind!r}")
+        kinds.setdefault(identifier, kind)
+        if not justification:
+            errors.append(f"{identifier}: empty justification")
+        elif _is_placeholder(justification):
+            errors.append(f"{identifier}: placeholder justification")
+        elif len(justification) < 20:
+            errors.append(f"{identifier}: justification shorter than 20 characters")
+        if approver != A4_REVIEWER:
+            errors.append(f"{identifier}: invalid approver {approver!r}")
+        if _iso_date(date) is None:
+            errors.append(f"{identifier}: invalid date {date!r}")
+
+    # Rows: ratings, needed exceptions, reviewer, date; one content value per entry.
+    content_by_entry: dict[str, set[str]] = {}
+    for row in rows:
+        errors += _row_rating_errors(row, kinds)
+        content_by_entry.setdefault(row[0], set()).add(row[3])
+        if row[5] != A4_REVIEWER:
+            errors.append(f"{row[0]} page {row[1]}: invalid reviewer {row[5]!r}")
+        if _iso_date(row[6]) is None:
+            errors.append(f"{row[0]} page {row[1]}: invalid date {row[6]!r}")
+    for entry, contents in content_by_entry.items():
+        if len(contents) != 1:
+            errors.append(f"{entry}: content differs between its rows")
+
+    # References: every exception is used by exactly the rows its kind allows.
+    refs: dict[str, list[list[str]]] = {}
+    for row in rows:
+        if A4_IDS.fullmatch(row[4]):
+            for identifier in row[4].split(", "):
+                refs.setdefault(identifier, []).append(row)
+    for exc in exceptions:
+        identifier, entry, page, kind = exc[:4]
+        used = refs.get(identifier, [])
+        if not used:
+            errors.append(f"{identifier}: orphan exception")
+            continue
+        if kind == "partly":
+            if len(used) != 1:
+                errors.append(f"{identifier}: a partly exception must belong to exactly one row")
+            if (entry, page) != (used[0][0], used[0][1]):
+                errors.append(f"{identifier}: Entry or Page differs from its row")
+        if kind == "minor issue":
+            entry_rows = [row for row in rows if row[0] == entry]
+            if page != "—" or {row[0] for row in used} != {entry} or len(used) != len(entry_rows):
+                errors.append(f"{identifier}: a minor issue exception must be on every row of its one entry, with Page —")
+
+    # Review result: exactly the six lines, in order.
+    result = [line for line in result_lines if line.strip()]
+    result_date = None
+    if len(result) != len(A4_RESULT_LINES):
+        errors.append("review result: wrong number of lines")
+    for line, (label, allowed) in zip(result, A4_RESULT_LINES):
+        prefix = f"- **{label}:** "
+        value = line[len(prefix) :] if line.startswith(prefix) else None
+        if value is None:
+            errors.append(f"review result: expected {label!r}, got {line!r}")
+        elif allowed is None:
+            result_date = _iso_date(value)
+            if result_date is None:
+                errors.append(f"review result: invalid date {value!r}")
+        elif value not in allowed:
+            errors.append(f"review result: invalid {label} {value!r}")
+
+    errors += _date_order_errors(rows, exceptions, refs, result_date)
+    return errors
+
+
+def _date_order_errors(rows: list[list[str]], exceptions: list[list[str]], refs: dict[str, list[list[str]]],
+                       result_date: datetime.date | None) -> list[str]:
+    """An exception is not dated before its rows; the review result not before any row or exception."""
+    errors = []
+    for exc in exceptions:
+        exc_date = _iso_date(exc[6])
+        row_dates = [d for d in (_iso_date(row[6]) for row in refs.get(exc[0], [])) if d]
+        if exc_date and row_dates and exc_date < max(row_dates):
+            errors.append(f"{exc[0]}: dated before its rows")
+    all_dates = [d for d in (_iso_date(r[6]) for r in rows + exceptions) if d]
+    if result_date and all_dates and result_date < max(all_dates):
+        errors.append("review result: dated before a row or exception")
+    return errors
+
+
+def test_citation_review_contract() -> None:
+    # ST16 (replaces test_provenance_citation_table, PA14): the real provenance passes A4.
+    current, _ = _fixture_parts()
+    assert _citation_review_errors(current, fixture_data()) == []
+
+
+# Synthetic A4 evidence (ST14, ST15): a small fixture of its own, independent of the real one.
+A4_FIXTURE: dict[str, Any] = {
+    "summary": {"text": "s", "pages": [1, 2]},
+    "flashcards": [{"front": "f", "back": "b", "pages": [2]}, {"front": "f", "back": "b", "pages": [3, 6]}],
+    "quiz": [{"question": "q", "answer": "a", "pages": [5]}],
+    "key_concepts": [{"term": "t", "explanation": "e", "pages": [1]}],
+}
+A4_DATE = "2026-12-08"
+A4_JUSTIFICATION = "the page states the rule but not the example"
+
+
+def _a4_rows() -> list[list[str]]:
+    return [[name, str(page), "supports", "accurate", "—", A4_REVIEWER, A4_DATE]
+            for name, entry in entries(A4_FIXTURE) for page in entry["pages"]]
+
+
+def _a4_result() -> list[str]:
+    return ["good", "none", "none", "approved", A4_REVIEWER, A4_DATE]
+
+
+def _a4_section(rows: list[list[str]], exceptions: list[list[str]], result: list[str],
+                review_header: str = A4_REVIEW_HEADER) -> str:
+    def table(header: str, body: list[list[str]]) -> list[str]:
+        return [header, "|" + "---|" * header.count(" | ") + "---|"] + ["| " + " | ".join(r) + " |" for r in body]
+
+    labels = [label for label, _ in A4_RESULT_LINES]
+    return "\n".join(
+        ["### Citation review", ""] + table(review_header, rows)
+        + ["", "### Approved exceptions", ""] + table(A4_EXCEPTION_HEADER, exceptions)
+        + ["", "### Review result", ""] + [f"- **{label}:** {value}" for label, value in zip(labels, result)]
+    )
+
+
+def _row(rows: list[list[str]], name: str, page: str) -> list[str]:
+    return next(row for row in rows if row[0] == name and row[1] == page)
+
+
+def _a4_partly() -> tuple[list[list[str]], list[list[str]]]:
+    rows = _a4_rows()
+    row = _row(rows, "quiz[1]", "5")
+    row[2], row[4] = "partly", "E1"
+    return rows, [["E1", "quiz[1]", "5", "partly", A4_JUSTIFICATION, A4_REVIEWER, A4_DATE]]
+
+
+def _a4_minor() -> tuple[list[list[str]], list[list[str]]]:
+    rows = _a4_rows()
+    for page in ("3", "6"):
+        row = _row(rows, "flashcards[2]", page)
+        row[3], row[4] = "minor issue", "E1"
+    return rows, [["E1", "flashcards[2]", "—", "minor issue", A4_JUSTIFICATION, A4_REVIEWER, A4_DATE]]
+
+
+def _a4_both() -> tuple[list[list[str]], list[list[str]]]:
+    rows, exceptions = _a4_minor()
+    row = _row(rows, "flashcards[2]", "6")
+    row[2], row[4] = "partly", "E1, E2"
+    return rows, exceptions + [["E2", "flashcards[2]", "6", "partly", A4_JUSTIFICATION, A4_REVIEWER, A4_DATE]]
+
+
+@pytest.mark.parametrize("case", ["all-supports", "partly", "minor-issue", "both-kinds"])
+def test_st14_a4_positive(case: str) -> None:
+    rows, exceptions = {
+        "all-supports": lambda: (_a4_rows(), []),
+        "partly": _a4_partly,
+        "minor-issue": _a4_minor,
+        "both-kinds": _a4_both,
+    }[case]()
+    assert _citation_review_errors(_a4_section(rows, exceptions, _a4_result()), A4_FIXTURE) == []
+
+
+def _variant(change: Callable[[list[list[str]], list[list[str]], list[str]], Any],
+             base: Callable[[], tuple[list[list[str]], list[list[str]]]] = lambda: (_a4_rows(), [])) -> str:
+    rows, exceptions = base()
+    result = _a4_result()
+    replaced = change(rows, exceptions, result)
+    if isinstance(replaced, str):
+        return replaced
+    return _a4_section(rows, exceptions, result)
+
+
+def _set(target: list[str], index: int, value: str) -> None:
+    target[index] = value
+
+
+def _st15_cases() -> dict[str, list[str]]:
+    """Each case: one or more sections, each with exactly one A4 defect (ST15-N01 to ST15-N34)."""
+    first = lambda rows: rows[0]  # noqa: E731
+    cases: dict[str, list[str]] = {
+        "N01": [_a4_section(_a4_rows(), [], _a4_result(), review_header="| Entry | Page | Support | Content | Reviewer | Date |")],
+        "N02": [_variant(lambda r, e, x: first(r).append("extra"))],
+        "N03": [_variant(lambda r, e, x: r.pop(1))],
+        "N04": [_variant(lambda r, e, x: r.append(["quiz[1]", "6", "supports", "accurate", "—", A4_REVIEWER, A4_DATE]))],
+        "N05": [_variant(lambda r, e, x: r.insert(1, list(r[0])))],
+        "N06": [_variant(lambda r, e, x: r.insert(0, r.pop(1)))],
+        "N07": [_variant(lambda r, e, x: _set(_row(r, "quiz[1]", "5"), 1, "3"))],
+        "N08": [_variant(lambda r, e, x, v=v: _set(_row(r, "flashcards[1]", "2"), 0, v))
+                for v in ("flashcard[1]", "flashcards[0]", "flashcards 1", "flashcards[3]")],
+        "N09": [_variant(lambda r, e, x, v=v: _set(first(r), 2, v)) for v in ("doesn't", "unsupported", "yes")],
+        "N10": [_variant(lambda r, e, x, v=v: _set(first(r), 3, v)) for v in ("inaccurate", "serious", "yes")],
+        "N11": [_variant(lambda r, e, x: _set(_row(r, "summary", "2"), 3, "minor issue") or _set(_row(r, "summary", "2"), 4, "E1")
+                         or e.append(["E1", "summary", "—", "minor issue", A4_JUSTIFICATION, A4_REVIEWER, A4_DATE]))],
+        "N12": [_variant(lambda r, e, x: _set(_row(r, "quiz[1]", "5"), 2, "partly"))],
+        "N13": [_variant(lambda r, e, x: _set(_row(r, "quiz[1]", "5"), 3, "minor issue"))],
+        "N14": [_variant(lambda r, e, x: _set(_row(r, "quiz[1]", "5"), 4, "E1")
+                         or e.append(["E1", "quiz[1]", "5", "partly", A4_JUSTIFICATION, A4_REVIEWER, A4_DATE]))],
+        "N15": [_variant(lambda r, e, x: _set(_row(r, "summary", "1"), 4, "E1"), base=_a4_partly)],
+        "N16": [_variant(lambda r, e, x: _set(_row(r, "quiz[1]", "5"), 4, "E9"), base=_a4_partly)],
+        "N17": [_variant(lambda r, e, x: e.append(["E2", "summary", "1", "partly", A4_JUSTIFICATION, A4_REVIEWER, A4_DATE]),
+                         base=_a4_partly)],
+        "N18": [_variant(lambda r, e, x: e.append(list(e[0])), base=_a4_partly)],
+        "N19": [_variant(lambda r, e, x: _set(e[0], 3, "doesn't"), base=_a4_partly)],
+        "N20": [_variant(lambda r, e, x, i=i, v=v: _set(e[0], i, v), base=_a4_partly) for i, v in ((1, "key_concepts[1]"), (2, "6"))],
+        "N21": [_variant(lambda r, e, x: _set(_row(r, "summary", "1"), 2, "partly") or _set(_row(r, "summary", "1"), 4, "E1"),
+                         base=_a4_partly)],
+        "N22": [_variant(lambda r, e, x: _set(_row(r, "flashcards[2]", "6"), 4, "—"), base=_a4_minor),
+                _variant(lambda r, e, x: _set(e[0], 2, "3"), base=_a4_minor)],
+        "N23": [_variant(lambda r, e, x: _set(_row(r, "quiz[1]", "5"), 3, "minor issue") or _set(_row(r, "quiz[1]", "5"), 4, "E1"),
+                         base=_a4_minor)],
+        "N24": [_variant(lambda r, e, x: _set(e[0], 4, ""), base=_a4_partly)],
+        "N25": [_variant(lambda r, e, x: _set(e[0], 4, "too short to count"), base=_a4_partly)],
+        "N26": [_variant(lambda r, e, x, v=v: _set(e[0], 4, v), base=_a4_partly)
+                for v in ("—", "-", "TBD", "n/a", "None", "TBD — TBD — TBD — TBD — n/a")],
+        "N27": [_variant(lambda r, e, x: _set(first(r), 5, "")), _variant(lambda r, e, x: _set(e[0], 5, ""), base=_a4_partly)],
+        "N28": [_variant(lambda r, e, x, v=v, t=t: _set(first(r) if t == "row" else e[0], 5, v), base=_a4_partly)
+                for v in ("Claude Code", "Claude", "ChatGPT", "AI", "KI", "Project Developer", "project developer (AI)")
+                for t in ("row", "exception")],
+        "N29": [_variant(lambda r, e, x, v=v: _set(first(r), 6, v)) for v in ("2026-13-01", "2026-02-30", "08.12.2026", "7. desember 2026")],
+        "N30": [_variant(lambda r, e, x: _set(e[0], 6, "2026-12-07"), base=_a4_partly)],
+        "N31": [_variant(lambda r, e, x: _set(x, 5, "2026-12-07"))],
+        "N32": [_variant(lambda r, e, x, i=i, v=v: _set(x, i, v))
+                for i, v in ((0, "poor"), (1, "minor"), (2, "one"), (3, "rejected"), (4, "Claude Code"), (5, "today"))]
+        + [_variant(lambda r, e, x: _a4_section(r, e, x).rsplit("\n", 1)[0])],
+        "N33": [_variant(lambda r, e, x, i=i: _set(first(r), i, "")) for i in (2, 3, 6)],
+        "N34": [_variant(lambda r, e, x: _set(_row(r, "quiz[1]", "5"), 2, "doesn't"), base=_a4_partly)],
+    }
+    return cases
+
+
+@pytest.mark.parametrize("case", [f"N{n:02d}" for n in range(1, 35)], ids=lambda c: f"ST15-{c}")
+def test_st15_a4_negative(case: str) -> None:
+    sections = _st15_cases()[case]
+    assert sections
+    for section in sections:
+        assert _citation_review_errors(section, A4_FIXTURE), section
+
+
+# --- README (SR22, Appendix B: B-V1 to B-V7) -------------------------------------------------
+
+README_PATH = REPO_ROOT / "README.md"
+README_HEADING = "### Demoresultater"
+# The frozen Appendix B template; its only slot is the UTC recording date.
+README_TEMPLATE = (
+    "Demoresultatene (`samples/demo-ai-output.json`) er ekte KI-utdata, tatt opp én gang <YYYY-MM-DD> (UTC) fra en godkjent kjøring gjennom AI Study Buddys egen pipeline med modellen `claude-haiku-5-5` (detaljnivå Standard, utdataspråk norsk bokmål), og deretter gjennomgått manuelt av prosjektutvikleren. Innholdet er ikke redigert for hånd.",
+    "Eksempeldokumentet er utviklet av studenten med KI-assistanse fra ChatGPT og Claude Code, og inneholder en KI-generert illustrasjon. Se [`samples/PROVENANCE.md`](samples/PROVENANCE.md) for nærmere dokumentasjon.",
+    "I demomodus viser appen disse lagrede resultatene; demomodusen er laget for å kjøre uten API-nøkkel og uten KI-kall.",
+    "Se `samples/PROVENANCE.md` for opprinnelse, gjennomgang og kildehenvisninger.",
+)
+
+
+def _readme_raw() -> str:
+    return README_PATH.read_bytes().decode("utf-8").replace("\r\n", "\n")
 
 
 def _readme_text() -> str:
     """README.md with line endings, emphasis and code markers removed, whitespace collapsed."""
-    raw = (REPO_ROOT / "README.md").read_bytes().decode("utf-8")
-    return " ".join(raw.replace("*", "").replace("`", "").split())
+    return " ".join(_readme_raw().replace("*", "").replace("`", "").split())
+
+
+def _readme_section() -> list[str]:
+    lines = _readme_raw().split("\n")
+    assert lines.count(README_HEADING) == 1  # B-V1
+    start = lines.index(README_HEADING)
+    end = next((i for i in range(start + 1, len(lines)) if lines[i].startswith("### ")), len(lines))
+    return lines[start:end]
 
 
 def test_readme() -> None:
-    # The matrix's "README" row (D13, C-2): the temporary-fixture note and no real-run claim.
-    text = _readme_text()
-    # The temporary fixture is disclosed, with its file.
-    assert "MIDLERTIDIG testfixture" in text
+    raw, text = _readme_raw(), _readme_text()
+    section = _readme_section()
+    section_text = "\n".join(section)
+    # B-V1: the heading once; the temporary heading nowhere.
+    assert "Demoresultater (midlertidige)" not in raw
+    # B-V2: exactly the four template paragraphs, the date a valid ISO date.
+    body = [line for line in section[1:] if line.strip()]
+    assert len(body) == len(README_TEMPLATE)
+    dates = []
+    for line, template in zip(body, README_TEMPLATE):
+        pattern = re.escape(template).replace(re.escape("<YYYY-MM-DD>"), r"(\d{4}-\d{2}-\d{2})")
+        match = re.fullmatch(pattern, line)
+        assert match, line
+        dates += [datetime.date.fromisoformat(value) for value in match.groups()]
+    assert len(dates) == 1
+    # B-V3: the date equals the date of the provenance's RF-L1 line.
+    assert dates[0] == _recorded_date()
+    # B-V4: nothing temporary in the section; the old statements nowhere in the README.
+    assert "midlertidig" not in section_text.lower()
+    for phrase in (
+        "MIDLERTIDIG testfixture",
+        "ikke hentet fra en faktisk KI-kjøring",
+        "skal erstattes med resultater fra en godkjent, faktisk KI-kjøring før endelig innlevering",
+    ):
+        assert phrase not in text, phrase
+    # B-V5: real-run phrases only inside the section.
+    for phrase in ("faktisk KI-kjøring", "ekte KI-kjøring", "ekte KI-utdata", "godkjent kjøring"):
+        assert raw.count(phrase) == section_text.count(phrase), phrase
+    # B-V6: the kept assertions (fact 4: :851, :857, :859, :860-862).
     assert "samples/demo-ai-output.json" in text
-    # Claude Code drafting is distinguished from a real run through the app's AI integration.
-    assert "KI-assistenten Claude Code" in text
-    assert "ikke hentet fra en faktisk KI-kjøring gjennom AI Study Buddys KI-integrasjon" in text
-    # Replacement before final submission.
-    assert "skal erstattes med resultater fra en godkjent, faktisk KI-kjøring før endelig innlevering" in text
     assert "samples/PROVENANCE.md" in text
-    # The demo screen exists (Story 1.21, D6); since Story 2.11 the README also describes real mode.
     assert "I demomodus (standard) viser appen et ferdig eksempel basert på den medfølgende eksempelforelesningen" in text
     assert "kommer i senere stories" not in text  # Story 2.11 CC-31 (a): real mode is described
     assert "Demoskjermen i frontend" not in text
     assert "appen har ingen funksjoner ennå" not in text  # the outdated sentence is gone
-    # No claim of a real AI run: every sentence about a real KI run negates it or states the
-    # replacement duty.
-    for sentence in text.split(". "):
-        if "faktisk KI-kjøring" in sentence or "ekte KI-kjøring" in sentence:
-            assert "ikke" in sentence or "erstattes" in sentence, sentence
+    # B-V7 (CR-1): the sample-document disclosure once, inside the section, with a working link.
+    disclosure = README_TEMPLATE[1]
+    assert raw.count(disclosure) == 1 and disclosure in section_text
+    assert (README_PATH.parent / "samples" / "PROVENANCE.md").is_file()
 
 
 def test_connectors_docstring() -> None:

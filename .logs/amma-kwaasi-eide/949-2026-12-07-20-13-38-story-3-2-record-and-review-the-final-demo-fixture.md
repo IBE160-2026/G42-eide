@@ -57,3 +57,28 @@ Checkpoint 420: Story 3.2 phase 1, the pre-recording implementation and verifica
 - G-RCOMMIT (the local recovery commit of the phase-0 and phase-1 files) awaits separate developer approval.
 - Phases 2–6 (key, cost gate, recording, review, promotion, synchronization) not started.
 - U-1 (`issues.md:19`) stays open until the final check in Story 3.10.
+
+## 2026-12-08 kl. 16:31 — Amma Kwaasi-Eide
+
+### Task
+Checkpoints 421–428: Story 3.2 from the local recovery commit through the recording, the developer's review, the promotion and the synchronization to the phase-4 review and records, stopping before phase 5.
+
+### Plan
+- G-RCOMMIT (local commit `8908490`); CG-1 cost assessment; the developer's recording (G-REC) and key removal (G-KEY-END); evidence files.
+- G-REV: the developer's entry-by-entry review, transcribed into `docs/testing/citation-quality.md`; G-PROM by the developer.
+- Phase 3 (G-SYNC): envelope regeneration (SR18), provenance migration (PM1–PM17), A4 validator and tests, README template; V6 and MP1–MP7.
+- Phase 4 (G-CR): independent review V7 and the phase-4 records.
+
+### Result
+- Recovery commit `8908490` (phase 0 and 1). One paid attempt 3.2-A1 on 2026-12-08 (exit 0; tokens 5,807 / 5,807 / 2,234; USD 0.0016977 calculated; Console reconciliation pending); the temporary key revoked [D].
+- G-REV: 20 of 20 entries `accurate`, 27 of 27 citations `supports`, Norwegian `good`, no exceptions, decision `approved` (project developer, 2026-12-08). G-PROM: exit 0, fixture SHA-256 (LF) `c141b691…`.
+- Phase 3: `PROVENANCE.md`, `README.md`, `test_demo.py`, `demo-response.json` synchronized; backend 2,248 passed (4 symbolic-link skips), frontend 1,441 passed, build passed; MP1–MP7 8 of 8 killed. G-SYNC concluded with the developer's decisions.
+- Phase 4: V7 independent review, 0 blocking findings (R428-01 MAJOR, R428-02/03 MINOR, R428-04–07 INFO; recorded, not fixed); spec 3.1 pointer, `epics.md` S1/T1 notes, `sprint-status.yaml` → `review`, `issues.md` updates (F1, F2 closed; SR33 follow-up added). Details in the specification's records. Nothing staged, committed or pushed in this section.
+- Checkpoint 429: V7 findings R428-01 (gate records G-RCOMMIT, G-KEY, CG-1, G-REC, G-KEY-END added to the specification) and R428-02 (`citation-quality.md` records G-PROM) corrected; R428-03 accepted as a documented limitation and follow-up; R428-04 to R428-06 accepted; R428-07 resolved. Documentation only.
+- Checkpoint 430: the developer confirmed the gate records (the temporary key `AI-Study-Buddy-Story-3.2-recording` was created in the AI Study Buddy workspace, used for 3.2-A1, removed from `backend/.env` and revoked [D]) and approved G-COMMIT of the 13 phase-2 to phase-4 paths; no push.
+
+### Open items
+- R428-03 follow-up (outside Story 3.2): let each ST15 case assert its named error, so that N11's "content differs" check gets an isolated detector.
+- G-COMMIT, G-PUSH, G-PR, CI and G-MERGE (phase 5); phase-6 closeout with re-confirmation of the key revocation.
+- Console reconciliation of attempt 3.2-A1 (Story 3.5); Story 3.3's independent verification (SR27) and the `demo.py` docstring follow-up (SR33, `issues.md`).
+- U-1 stays open until the final check in Story 3.10.

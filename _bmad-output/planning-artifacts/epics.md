@@ -1729,3 +1729,8 @@ So that the submission is ready and honest.
 **And** the app has no accounts, login or saved history (NFR-2).
 
 **And** evidence: the final `main` hash, the CI link, the access-check date and the hygiene result, recorded in `docs/testing/test-notes.md` and the final session log.
+
+## Story 3.2 notes (appended 2026-12-08)
+
+- **S1 (2026-12-08, Story 3.2 amendment S1):** Story 3.3 AC1 is split. Running the mechanical regeneration `uv run python -m scripts.write_fixtures` after the promotion, committing the regenerated `samples/demo-response.json`, and having the existing backend envelope assertions and the frontend contract test with its runtime shape check pass in Story 3.2's pull-request CI move to Story 3.2. Independently verifying on the merged `main` that the in-memory rendering equals the committed envelope and that the frontend contract test passes, Story 3.3 AC2, AC3 and its evidence clause stay in Story 3.3; Story 3.3's AC1 is credited only after its independent verification. Authoritative text: `_bmad-output/implementation-artifacts/spec-3-2-record-and-review-the-final-demo-fixture.md`, amendment S1. No earlier line of this file is changed.
+- **T1 (2026-12-08, Story 3.2 erratum T1):** at lines 174, 1408, 1462, 1561 and 1706 of this file, "AR-19" refers to the privacy and source-permission rules, which are **AR-20** (line 206). AR-19 is plain-text rendering (line 205), correctly cited at lines 896 and 902. Lines 351, 1400, 1554, 1609 and 1693 are ambiguous and left as written. No historical line is rewritten; for Story 3.2, privacy and source permission are traced to AR-20. Authoritative text: the same specification, amendment T1.

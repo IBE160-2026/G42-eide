@@ -12,15 +12,15 @@ Repoet inneholder gruppens applikasjon og dokumentasjon av utvikling, testing og
 
 AI Study Buddy består av en backend (FastAPI, i `backend/`) og en frontend (Next.js, i `frontend/`). I demomodus (standard) viser appen et ferdig eksempel basert på den medfølgende eksempelforelesningen, med Sammendrag, Nøkkelbegreper, Flashkort, Quiz og lenker til sidene i eksempel-PDF-en. I ekte modus kan du laste opp din egen PDF- eller TXT-fil og få resultater laget av KI (se «Ekte modus» under). Ingen API-nøkkel er nødvendig for å kjøre demomodusen eller testene.
 
-### Demoresultater (midlertidige)
+### Demoresultater
 
-Demoresultatene er basert på en **MIDLERTIDIG testfixture** (`samples/demo-ai-output.json`) som er utarbeidet med hjelp fra KI-assistenten Claude Code og deretter gjennomgått, korrigert og godkjent av prosjektutvikleren.
+Demoresultatene (`samples/demo-ai-output.json`) er ekte KI-utdata, tatt opp én gang 2026-12-08 (UTC) fra en godkjent kjøring gjennom AI Study Buddys egen pipeline med modellen `claude-haiku-5-5` (detaljnivå Standard, utdataspråk norsk bokmål), og deretter gjennomgått manuelt av prosjektutvikleren. Innholdet er ikke redigert for hånd.
 
-Resultatene er **ikke hentet fra en faktisk KI-kjøring gjennom AI Study Buddys KI-integrasjon**.
+Eksempeldokumentet er utviklet av studenten med KI-assistanse fra ChatGPT og Claude Code, og inneholder en KI-generert illustrasjon. Se [`samples/PROVENANCE.md`](samples/PROVENANCE.md) for nærmere dokumentasjon.
 
-Testfixturen brukes foreløpig til utvikling, testing og demonstrasjon. Den skal erstattes med resultater fra en godkjent, faktisk KI-kjøring før endelig innlevering.
+I demomodus viser appen disse lagrede resultatene; demomodusen er laget for å kjøre uten API-nøkkel og uten KI-kall.
 
-Se `samples/PROVENANCE.md` for dokumentasjon av opprinnelse, gjennomgang og kildehenvisninger.
+Se `samples/PROVENANCE.md` for opprinnelse, gjennomgang og kildehenvisninger.
 
 ### Krav
 
