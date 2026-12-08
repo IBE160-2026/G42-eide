@@ -82,3 +82,27 @@ Checkpoints 421–428: Story 3.2 from the local recovery commit through the reco
 - G-COMMIT, G-PUSH, G-PR, CI and G-MERGE (phase 5); phase-6 closeout with re-confirmation of the key revocation.
 - Console reconciliation of attempt 3.2-A1 (Story 3.5); Story 3.3's independent verification (SR27) and the `demo.py` docstring follow-up (SR33, `issues.md`).
 - U-1 stays open until the final check in Story 3.10.
+
+## 2026-12-08 kl. 20:15 — Amma Kwaasi-Eide
+
+### Task
+Checkpoints 429–433: finish the phase-4 records, commit, push, open the pull request, verify CI, merge, and close Story 3.2 (phase 6).
+
+### Plan
+- Correct the V7 findings R428-01 and R428-02 in the records; G-COMMIT of the 13 approved paths.
+- G-PR: scan the outgoing range, push without force, open the pull request, watch CI; G-MERGE with a normal merge commit pinned to the approved head.
+- G-CLOSE: the specification's merge and CI record, `done` in the specification and sprint status, the `issues.md` closure, this section.
+
+### Result
+- **G-COMMIT (Checkpoint 430):** `fb310f2` (13 files) on `story/3-2-record-and-review-the-final-demo-fixture`.
+- **G-PR (Checkpoint 431):** branch pushed (no force); [PR #66](https://github.com/IBE160-2026/G42-eide/pull/66) with three commits (`32b14f5`, `8908490`, `fb310f2`), 24 files; no credential, `.env`, recording, scratch or protected path in the range. CI run 48112306158: backend 2,250 passed, 2 skipped (2,252 collected, Linux); frontend 41 files, 1,441 tests passed; production build passed.
+- **G-MERGE (Checkpoint 432):** merge commit `7de9ef4` at 2026-12-08T19:11:40Z, parents `f03a4b6` and `fb310f2`; tree identical to the approved head; local `main` fast-forwarded; no branch deleted.
+- **G-CLOSE (Checkpoint 433):** specification `done` with its merge and CI record (frozen block unchanged, `6725efd1…`); Story 3.2 `done` in sprint status; `issues.md` line 6 (record and review the demo fixture) closed. No test, mutation or content review repeated.
+- **Key re-confirmation (G-CLOSE, SR23), confirmed [D] (Checkpoint 434):** the developer re-confirmed on 2026-12-08, as project developer, that the temporary key `AI-Study-Buddy-Story-3.2-recording` remains revoked, that no active key created for Story 3.2 remains in the Console, that `ANTHROPIC_API_KEY` in `backend/.env` remains empty, and that `AI_MODE` remains `demo`. No credential was read by Claude Code.
+- **Not done:** Console billing reconciliation; Story 3.3's independent verification.
+
+### Open items
+- Console reconciliation of attempt 3.2-A1 (Story 3.5).
+- Story 3.3: independent envelope and offline verification (SR27) and the `demo.py` docstring (SR33).
+- R428-03: named-error assertions in ST15.
+- U-1 final re-check in Story 3.10; the open Story 2.11 findings stay in `issues.md`.
