@@ -23,7 +23,23 @@ afterEach(() => {
 });
 
 const RECORDED = JSON.parse(RECORDED_TEXT) as { results: ValidatedResults };
-const SUMMARY_PAGES = [1, 2, 3, 5, 6];
+const SUMMARY_PAGES = RECORDED.results.summary.pages;
+
+/** Data guards on the recorded envelope (Story 3.2 ST24): derived expectations need these. */
+const TEXT_PAGES = [1, 2, 3, 5, 6];
+
+function expectRecordedGuards(results: ValidatedResults): void {
+  for (const list of [results.flashcards, results.quiz, results.key_concepts]) {
+    expect(list.length).toBeGreaterThanOrEqual(5);
+  }
+  for (const entry of [results.summary, ...results.flashcards, ...results.quiz, ...results.key_concepts]) {
+    expect(entry.pages.length).toBeGreaterThan(0);
+    entry.pages.forEach((page, index) => {
+      expect(TEXT_PAGES).toContain(page);
+      if (index > 0) expect(page).toBeGreaterThan(entry.pages[index - 1]);
+    });
+  }
+}
 
 function makeResults(): ValidatedResults {
   return {
@@ -116,13 +132,17 @@ async function showResults(): Promise<HTMLElement> {
 describe("demo S4 on the page: the summary and its page links", () => {
   setupDemoTest();
 
+  test("the recorded envelope meets the data guards the derived expectations need (ST24)", () => {
+    expectRecordedGuards(RECORDED.results);
+  });
+
   test("the fixture's summary text is in p.summary-text in the Sammendrag panel (X5)", async () => {
     await showResults();
     const paragraph = panel("summary").querySelector("p.summary-text");
     expect(paragraph?.textContent).toBe(RECORDED.results.summary.text);
   });
 
-  test("five page links for pages 1, 2, 3, 5 and 6 (PS1)", async () => {
+  test("one page link per summary page, in page order (PS1)", async () => {
     await showResults();
     expect(panel("summary").textContent).toContain(RECORDED.results.summary.text);
     expect(summaryLinks().map((link) => leadingText(link))).toEqual(SUMMARY_PAGES.map((page) => `PDF-side ${page}`));
@@ -146,15 +166,17 @@ describe("demo S4 on the page: the summary and its page links", () => {
     await showResults();
     const links = Array.from(resultsSection().querySelectorAll("a"));
     expect(panel("summary").querySelectorAll("a")).toHaveLength(SUMMARY_PAGES.length);
-    expect(panel("key-concepts").querySelectorAll("a")).toHaveLength(6);
-    // Card 1's hidden answer holds one link (page 2).
-    expect(panel("flashcards").querySelectorAll("a")).toHaveLength(1);
-    // Story 1.20 (CC-20 item 4): the quiz answers hold six links (pages [3, 6], [6], [2], [6], [1]),
-    // each inside its hidden answer.
+    const conceptPages = RECORDED.results.key_concepts.flatMap((concept) => concept.pages).length;
+    const cardPages = RECORDED.results.flashcards[0].pages.length;
+    const quizPages = RECORDED.results.quiz.flatMap((item) => item.pages).length;
+    expect(panel("key-concepts").querySelectorAll("a")).toHaveLength(conceptPages);
+    // Only card 1 is rendered: its hidden answer holds one link per page of card 1.
+    expect(panel("flashcards").querySelectorAll("a")).toHaveLength(cardPages);
+    // Story 1.20 (CC-20 item 4): every quiz item's links are inside its hidden answer.
     const quizLinks = Array.from(panel("quiz").querySelectorAll("a"));
-    expect(quizLinks).toHaveLength(6);
+    expect(quizLinks).toHaveLength(quizPages);
     for (const link of quizLinks) expect(link.closest(".quiz-item__answer")).not.toBeNull();
-    expect(links).toHaveLength(SUMMARY_PAGES.length + 6 + 1 + 6);
+    expect(links).toHaveLength(SUMMARY_PAGES.length + conceptPages + cardPages + quizPages);
     expect(
       links.every(
         (link) =>
@@ -164,22 +186,26 @@ describe("demo S4 on the page: the summary and its page links", () => {
           link.closest("#result-panel-quiz") !== null,
       ),
     ).toBe(true);
-    const text = document.body.textContent ?? "";
+    // SR30 (Story 3.2): presence and structure with the recorded envelope, for any fixture size;
+    // text absence is checked with sentinel texts (ST27a), where it is meaningful.
+    expect(panel("summary").textContent).toContain(RECORDED.results.summary.text);
     for (const concept of RECORDED.results.key_concepts) {
       expect(panel("key-concepts").textContent).toContain(concept.term);
-      expect(panel("summary").textContent).not.toContain(concept.term);
     }
-    const [first, ...others] = RECORDED.results.flashcards;
-    expect(panel("flashcards").textContent).toContain(first.front);
-    for (const key of ["summary", "key-concepts", "quiz"]) {
-      expect(panel(key).textContent, key).not.toContain(first.front);
-    }
-    for (const card of others) expect(text).not.toContain(card.front);
+    const section = resultsSection();
+    const cardTerms = Array.from(section.querySelectorAll(".flashcard__term"));
+    expect(section.querySelectorAll(".flashcard")).toHaveLength(1);
+    expect(cardTerms).toHaveLength(1);
+    expect(cardTerms[0].textContent).toBe(RECORDED.results.flashcards[0].front);
+    expect(cardTerms[0].closest("#result-panel-flashcards")).not.toBeNull();
     for (const item of RECORDED.results.quiz) {
       expect(panel("quiz").textContent).toContain(item.question);
-      for (const key of ["summary", "key-concepts", "flashcards"]) {
-        expect(panel(key).textContent, key).not.toContain(item.question);
-      }
+    }
+    for (const node of Array.from(section.querySelectorAll(".key-concept"))) {
+      expect(node.closest("#result-panel-key-concepts")).not.toBeNull();
+    }
+    for (const node of Array.from(section.querySelectorAll(".quiz-item"))) {
+      expect(node.closest("#result-panel-quiz")).not.toBeNull();
     }
   });
 
@@ -226,5 +252,71 @@ describe("demo S4 on the page: the summary and its page links", () => {
     expect(summaryLinks().map((link) => link.getAttribute("href"))).toEqual(
       SUMMARY_PAGES.map((page) => `http://localhost:9000/api/demo/sample.pdf#page=${page}`),
     );
+  });
+});
+
+/**
+ * A synthetic demo envelope (Story 3.2 DS7): sentinel texts, never AI output, independent of the
+ * recorded fixture; 8 flashcards, 8 quiz items and 8 key concepts with duplicate citation pages
+ * across items and multi-page items.
+ */
+function syntheticResults(): ValidatedResults {
+  const flashcardPages = [[2, 5], [3], [6], [1], [2], [5], [3, 6], [1, 2]];
+  const quizPages = [[6], [1], [6], [2, 5, 6], [3], [5], [1, 2], [3]];
+  const conceptPages = [[1], [2], [3, 6], [5], [2], [6], [1, 3], [5]];
+  return {
+    summary: { text: "SENTINEL-SUMMARY", pages: [1, 2, 3, 5, 6] },
+    flashcards: flashcardPages.map((pages, index) => ({
+      front: `SENTINEL-FRONT-${index + 1}`,
+      back: `SENTINEL-BACK-${index + 1}`,
+      pages,
+    })),
+    quiz: quizPages.map((pages, index) => ({
+      question: `SENTINEL-QUESTION-${index + 1}`,
+      answer: `SENTINEL-ANSWER-${index + 1}`,
+      pages,
+    })),
+    key_concepts: conceptPages.map((pages, index) => ({
+      term: `SENTINEL-KC-${index + 1}`,
+      explanation: `SENTINEL-EXPLANATION-${index + 1}`,
+      pages,
+    })),
+  };
+}
+
+function syntheticEnvelope(results: ValidatedResults = syntheticResults()): string {
+  return JSON.stringify({ mode: "demo", results, skipped_pages: [4] });
+}
+
+/** Demo S4 on the page with the synthetic envelope applied through the existing reply helper. */
+async function showSynthetic(results: ValidatedResults = syntheticResults()): Promise<void> {
+  await renderHome();
+  fireEvent.click(showExample());
+  await replyDemo(syntheticEnvelope(results));
+}
+
+// ---- synthetic envelopes (Story 3.2 ST27a) ------------------------------------------------------
+
+const PANEL_KEYS = ["summary", "key-concepts", "flashcards", "quiz"];
+
+describe("demo S4 on the page with a synthetic envelope: panel isolation", () => {
+  setupDemoTest();
+
+  test("sentinel terms, fronts and questions are each present in their own panel and absent from every other panel (ST27a)", async () => {
+    const results = syntheticResults();
+    await showSynthetic(results);
+    const others = (own: string) => PANEL_KEYS.filter((key) => key !== own);
+    for (const concept of results.key_concepts) {
+      expect(panel("key-concepts").textContent).toContain(concept.term);
+      for (const key of others("key-concepts")) expect(panel(key).textContent, key).not.toContain(concept.term);
+    }
+    expect(panel("flashcards").textContent).toContain(results.flashcards[0].front);
+    for (const card of results.flashcards) {
+      for (const key of others("flashcards")) expect(panel(key).textContent, key).not.toContain(card.front);
+    }
+    for (const item of results.quiz) {
+      expect(panel("quiz").textContent).toContain(item.question);
+      for (const key of others("quiz")) expect(panel(key).textContent, key).not.toContain(item.question);
+    }
   });
 });

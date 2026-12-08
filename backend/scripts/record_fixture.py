@@ -24,7 +24,7 @@ checks C0-C7 with the existing fixture tests, and asks for the candidate's full 
 (64 lower-case hexadecimal characters) before it replaces ``samples/demo-ai-output.json``
 with a mechanical re-serialisation (UTF-8, ``indent=2``, key order kept, LF, one final
 newline). A failed verification restores the original bytes. ``PROVENANCE.md`` and
-``samples/demo-response.json`` are left for Stories 3.2 and 3.3.
+``samples/demo-response.json`` are updated in Story 3.2 and verified independently in Story 3.3.
 
 The approval, the call cap of 1, the once-per-process rule, the cost gate and the paid-call
 counter are spending safeguards, not a budget guarantee. The Console's spend limits and the
@@ -110,6 +110,7 @@ APPROVED_DEFAULT_SETTINGS = (
 )
 
 ITEM_KINDS = ("flashcards", "quiz", "key_concepts")
+MIN_ITEMS_PER_LIST = 5  # C1 (Story 3.2 A1): at least this many items in each list, no maximum
 TOP_KEYS = frozenset({"status", "summary", "flashcards", "quiz", "key_concepts"})
 SUMMARY_KEYS = frozenset({"text", "pages"})
 ITEM_KEYS = {
@@ -409,7 +410,7 @@ def _c1(value: dict[str, Any]) -> bool:
         return False
     for kind in ITEM_KINDS:
         items = value[kind]
-        if not isinstance(items, list) or len(items) != 5:
+        if not isinstance(items, list) or len(items) < MIN_ITEMS_PER_LIST:
             return False
         if not all(isinstance(item, dict) and set(item) == ITEM_KEYS[kind] for item in items):
             return False
@@ -694,8 +695,9 @@ def _record(
     if failed is not None:
         return failed
 
-    say(f"candidate written: {candidate}")
-    say(f"metadata written: {metadata}")
+    say(f"candidate written: {candidate.name}")
+    say(f"metadata written: {metadata.name}")
+    say("folder: backend/recordings/ (Git-ignored)")
     say(f"candidate SHA-256: {meta['candidate_sha256']} ({len(raw)} bytes)")
     say(f"tokens: counted {wrapper.counted}, input {reply.input_tokens}, output {reply.output_tokens}")
     say("items: " + ", ".join(f"{kind} {count}" for kind, count in counts.items()))
@@ -985,10 +987,10 @@ def _replace_fixture(
     if left:
         run.inspect.remove(fixture_path)
         return run.unverified("fixture replaced and verified, but a temporary file of this run remains")
-    say(f"fixture replaced: {fixture_path}")
+    say(f"fixture replaced: {fixture_path.name}")
     say(f"new fixture SHA-256 (LF): {_sha256(canonical)}")
-    say("PROVENANCE.md and samples/demo-response.json are now out of date; the existing tests fail")
-    say("until Stories 3.2 and 3.3 update them")
+    say("PROVENANCE.md and samples/demo-response.json are now out of date; the existing tests fail until Story 3.2")
+    say("updates the provenance note and regenerates the envelope; Story 3.3 then verifies the envelope independently.")
     return EXIT_OK
 
 

@@ -41,6 +41,34 @@ const INVALID_REQUEST = JSON.stringify({
   message: "Forespørselen hadde feil format.",
 });
 
+type RecordedEntry = { pages: number[] };
+type RecordedResults = {
+  summary: RecordedEntry;
+  flashcards: RecordedEntry[];
+  quiz: RecordedEntry[];
+  key_concepts: RecordedEntry[];
+};
+/** The recorded envelope (Story 3.2 FI1): the counts below are derived from it. */
+const RECORDED = JSON.parse(RECORDED_TEXT) as { results: RecordedResults };
+const CARDS = RECORDED.results.flashcards.length;
+const QUIZ = RECORDED.results.quiz.length;
+
+/** Data guards on the recorded envelope (Story 3.2 ST24): derived expectations need these. */
+const TEXT_PAGES = [1, 2, 3, 5, 6];
+
+function expectRecordedGuards(results: RecordedResults): void {
+  for (const list of [results.flashcards, results.quiz, results.key_concepts]) {
+    expect(list.length).toBeGreaterThanOrEqual(5);
+  }
+  for (const entry of [results.summary, ...results.flashcards, ...results.quiz, ...results.key_concepts]) {
+    expect(entry.pages.length).toBeGreaterThan(0);
+    entry.pages.forEach((page, index) => {
+      expect(TEXT_PAGES).toContain(page);
+      if (index > 0) expect(page).toBeGreaterThan(entry.pages[index - 1]);
+    });
+  }
+}
+
 /** Demo S4 on the page: S1, `Vis eksempel` focused and clicked, the recorded reply applied. */
 async function showResults(strict = false): Promise<HTMLElement> {
   await renderHome("demo", strict);
@@ -225,9 +253,15 @@ describe("returning to the start screen (BS3–BS7)", () => {
 });
 
 describe("the reset of tabs, flashcards and quiz answers (BS8–BS11)", () => {
+  test("the recorded envelope meets the data guards the derived expectations need (ST24)", () => {
+    expectRecordedGuards(RECORDED.results);
+    expect(CARDS).toBeGreaterThanOrEqual(3); // BS9 and BS11 navigate to the third card
+    expect(QUIZ).toBeGreaterThanOrEqual(5); // BS10 reveals items 2 and 5
+  });
+
   test("Sammendrag is selected again (BS8)", async () => {
     await showResults();
-    fireEvent.click(screen.getByRole("tab", { name: "Quiz (5)" }));
+    fireEvent.click(screen.getByRole("tab", { name: `Quiz (${QUIZ})` }));
     expect(panel("quiz").hidden).toBe(false);
     fireEvent.click(backButton());
     await showAgain();
@@ -248,17 +282,17 @@ describe("the reset of tabs, flashcards and quiz answers (BS8–BS11)", () => {
 
   test("the deck is on card 1 with the answer hidden (BS9)", async () => {
     await showResults();
-    fireEvent.click(screen.getByRole("tab", { name: "Flashkort (5)" }));
+    fireEvent.click(screen.getByRole("tab", { name: `Flashkort (${CARDS})` }));
     const deck = panel("flashcards");
     fireEvent.click(within(deck).getByRole("button", { name: "Neste" }));
     fireEvent.click(within(deck).getByRole("button", { name: "Neste" }));
     fireEvent.click(within(deck).getByRole("button", { name: "Vis svar" }));
-    expect(deck.querySelector(".flashcard__counter")?.textContent).toBe("Kort 3 av 5");
+    expect(deck.querySelector(".flashcard__counter")?.textContent).toBe(`Kort 3 av ${CARDS}`);
     fireEvent.click(backButton());
     await showAgain();
-    fireEvent.click(screen.getByRole("tab", { name: "Flashkort (5)" }));
+    fireEvent.click(screen.getByRole("tab", { name: `Flashkort (${CARDS})` }));
     const again = panel("flashcards");
-    expect(again.querySelector(".flashcard__counter")?.textContent).toBe("Kort 1 av 5");
+    expect(again.querySelector(".flashcard__counter")?.textContent).toBe(`Kort 1 av ${CARDS}`);
     const toggle = again.querySelector(".flashcard__toggle") as HTMLElement;
     expect(toggle.textContent).toBe("Vis svar");
     expect(toggle.getAttribute("aria-expanded")).toBe("false");
@@ -268,18 +302,18 @@ describe("the reset of tabs, flashcards and quiz answers (BS8–BS11)", () => {
 
   test("every quiz answer is hidden (BS10)", async () => {
     await showResults();
-    fireEvent.click(screen.getByRole("tab", { name: "Quiz (5)" }));
+    fireEvent.click(screen.getByRole("tab", { name: `Quiz (${QUIZ})` }));
     const toggles = Array.from(panel("quiz").querySelectorAll<HTMLElement>(".quiz-item__toggle"));
-    expect(toggles).toHaveLength(5);
+    expect(toggles).toHaveLength(QUIZ);
     fireEvent.click(toggles[1]);
     fireEvent.click(toggles[4]);
     expect(toggles[1].getAttribute("aria-expanded")).toBe("true");
     expect(toggles[4].getAttribute("aria-expanded")).toBe("true");
     fireEvent.click(backButton());
     await showAgain();
-    fireEvent.click(screen.getByRole("tab", { name: "Quiz (5)" }));
+    fireEvent.click(screen.getByRole("tab", { name: `Quiz (${QUIZ})` }));
     const again = Array.from(panel("quiz").querySelectorAll<HTMLElement>(".quiz-item__toggle"));
-    expect(again).toHaveLength(5);
+    expect(again).toHaveLength(QUIZ);
     for (const toggle of again) {
       expect(toggle.textContent).toBe("Vis svar");
       expect(toggle.getAttribute("aria-expanded")).toBe("false");
@@ -291,7 +325,7 @@ describe("the reset of tabs, flashcards and quiz answers (BS8–BS11)", () => {
 
   test("the results components were unmounted and mounted again (BS11)", async () => {
     await showResults();
-    fireEvent.click(screen.getByRole("tab", { name: "Flashkort (5)" }));
+    fireEvent.click(screen.getByRole("tab", { name: `Flashkort (${CARDS})` }));
     fireEvent.click(within(panel("flashcards")).getByRole("button", { name: "Neste" }));
     fireEvent.click(within(panel("flashcards")).getByRole("button", { name: "Neste" }));
     fireEvent.click(within(panel("flashcards")).getByRole("button", { name: "Vis svar" }));

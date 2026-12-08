@@ -348,12 +348,15 @@ describe("ResultTabs: pointer (K9, K11)", () => {
 
 // ---- Stage C: page rows (demo S4 in <Home />) ---------------------------------------------
 
+/** The recorded envelope (Story 3.2 FI5): the tab labels and counts below are derived from it. */
+const RECORDED = JSON.parse(RECORDED_TEXT) as { results: ValidatedResults };
+
 const RESULTS_HEADING = "Eksempelresultater (ikke generert nå)";
 const PAGE_TABS = [
   { label: "Sammendrag", name: "Sammendrag", key: "summary" },
   { label: "Nøkkelbegreper", name: "Nøkkelbegreper", key: "key-concepts" },
-  { label: "Flashkort (5)", name: "Flashkort", key: "flashcards" },
-  { label: "Quiz (5)", name: "Quiz", key: "quiz" },
+  { label: `Flashkort (${RECORDED.results.flashcards.length})`, name: "Flashkort", key: "flashcards" },
+  { label: `Quiz (${RECORDED.results.quiz.length})`, name: "Quiz", key: "quiz" },
 ];
 
 /**
@@ -387,6 +390,19 @@ async function showResults(): Promise<HTMLElement> {
 
 describe("demo S4 on the page: tabs (T1, T2, T5, T6, T10)", () => {
   setupDemoTest();
+
+  test("the recorded envelope meets the data guards the derived expectations need (ST24)", () => {
+    const textPages = [1, 2, 3, 5, 6];
+    const { summary, flashcards, quiz, key_concepts } = RECORDED.results;
+    for (const list of [flashcards, quiz, key_concepts]) expect(list.length).toBeGreaterThanOrEqual(5);
+    for (const entry of [summary, ...flashcards, ...quiz, ...key_concepts]) {
+      expect(entry.pages.length).toBeGreaterThan(0);
+      entry.pages.forEach((page, index) => {
+        expect(textPages).toContain(page);
+        if (index > 0) expect(page).toBeGreaterThan(entry.pages[index - 1]);
+      });
+    }
+  });
 
   test("one tablist named by the demo results heading (T1)", async () => {
     await showResults();
@@ -484,7 +500,7 @@ describe("demo S4 on the page: panels (P1–P4)", () => {
     }
   });
 
-  test("four h3 in the DOM, one exposed by role; five h4, only in the hidden Quiz panel (P4)", async () => {
+  test("four h3 in the DOM, one exposed by role; one h4 per quiz question, only in the hidden Quiz panel (P4)", async () => {
     await showResults();
     const all = Array.from(document.querySelectorAll("h3"));
     expect(all.map((h) => h.textContent)).toEqual(PAGE_TABS.map(({ name }) => name));
@@ -493,10 +509,9 @@ describe("demo S4 on the page: panels (P1–P4)", () => {
     // Story 1.20 (CC-20 item 2): one h4 per quiz question, all in the Quiz panel, which is
     // hidden while Sammendrag is selected, so none is exposed by role.
     const questions = Array.from(document.querySelectorAll("h4"));
-    expect(questions).toHaveLength(5);
+    expect(questions).toHaveLength(RECORDED.results.quiz.length);
     for (const h of questions) expect(h.closest("#result-panel-quiz")).not.toBeNull();
-    const recorded = JSON.parse(RECORDED_TEXT) as { results: ValidatedResults };
-    expect(questions.map((h) => h.textContent)).toEqual(recorded.results.quiz.map((item) => item.question));
+    expect(questions.map((h) => h.textContent)).toEqual(RECORDED.results.quiz.map((item) => item.question));
     expect(screen.queryAllByRole("heading", { level: 4 })).toHaveLength(0);
   });
 });
@@ -507,7 +522,7 @@ describe("demo S4 on the page: focus order and side effects (K7, K8, K10)", () =
   test("Vis eksempel, then Tilbake til start, then the selected tab, then the visible panel and its page links (K7)", async () => {
     const button = await showResults();
     const summaryLinks = Array.from(pagePanel("summary").querySelectorAll<HTMLElement>("a.page-link"));
-    expect(summaryLinks).toHaveLength(5);
+    expect(summaryLinks).toHaveLength(RECORDED.results.summary.pages.length);
     expect(focusOrder(main())).toEqual([
       button,
       screen.getByRole("button", { name: "Tilbake til start" }),
@@ -523,7 +538,7 @@ describe("demo S4 on the page: focus order and side effects (K7, K8, K10)", () =
     summary.focus();
     fireEvent.keyDown(summary, { key: "ArrowRight" });
     const conceptLinks = Array.from(pagePanel("key-concepts").querySelectorAll<HTMLElement>("a.page-link"));
-    expect(conceptLinks).toHaveLength(6);
+    expect(conceptLinks).toHaveLength(RECORDED.results.key_concepts.flatMap((concept) => concept.pages).length);
     expect(focusOrder(main())).toEqual([
       button,
       screen.getByRole("button", { name: "Tilbake til start" }),
@@ -543,9 +558,9 @@ describe("demo S4 on the page: focus order and side effects (K7, K8, K10)", () =
       summary.focus();
       fireEvent.keyDown(summary, { key: "ArrowRight" });
       fireEvent.keyDown(screen.getByRole("tab", { name: "Nøkkelbegreper" }), { key: "End" });
-      fireEvent.keyDown(screen.getByRole("tab", { name: "Quiz (5)" }), { key: "ArrowLeft" });
-      fireEvent.keyDown(screen.getByRole("tab", { name: "Flashkort (5)" }), { key: "Home" });
-      fireEvent.click(screen.getByRole("tab", { name: "Quiz (5)" }));
+      fireEvent.keyDown(screen.getByRole("tab", { name: PAGE_TABS[3].label }), { key: "ArrowLeft" });
+      fireEvent.keyDown(screen.getByRole("tab", { name: PAGE_TABS[2].label }), { key: "Home" });
+      fireEvent.click(screen.getByRole("tab", { name: PAGE_TABS[3].label }));
       await advance(0);
 
       expect(currentFake().fetchMock.mock.calls.length).toBe(fetchCalls);

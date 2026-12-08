@@ -60,7 +60,7 @@ ITEM_KEYS = {
 STAGE_NAMES = ("validate_bytes", "extract_document", "build_request", "validate_output")
 # Captured once at import, before any test patches the module.
 REAL_STAGES: dict[str, Callable[..., Any]] = {name: getattr(pass_runner, name) for name in STAGE_NAMES}
-STORY_112_SECTION_SHA256 = "75093dc975910833d664ac0433d597b8c88d6f6649949be7b557d1c393eec399"
+STORY_112_SECTION_SHA256 = "3bae2f22daa5faa0346636bca014d209341717283c103536e661f3ced6a6a66d"
 STORY_112_HEADING = "## Sample lecture: `innkjop-og-lager.pdf`"
 FIXTURE_HEADING = "## Demo fixture: `demo-ai-output.json` (TEMPORARY)"
 
@@ -77,7 +77,7 @@ def fixture_data() -> dict[str, Any]:
 
 
 def entries(data: dict[str, Any]) -> list[tuple[str, dict[str, Any]]]:
-    """The summary and the 15 items, in fixture order, with their 1-based names."""
+    """The summary and every item, in fixture order, with their 1-based names."""
     return [("summary", data["summary"])] + [
         (f"{kind}[{index}]", item)
         for kind in ("flashcards", "quiz", "key_concepts")
@@ -247,7 +247,8 @@ def test_fixture_shape() -> None:
     data = fixture_data()
     output = AiOutput.model_validate(data)
     assert output.status == "ok"
-    assert (len(output.flashcards), len(output.quiz), len(output.key_concepts)) == (5, 5, 5)
+    # At least 5 items in each list, no maximum (Story 3.2 A1; Gate 3 MIN_ITEMS).
+    assert all(len(items) >= 5 for items in (output.flashcards, output.quiz, output.key_concepts))
     assert set(data) == {"status", "summary", "flashcards", "quiz", "key_concepts"}
     assert set(data["summary"]) == {"text", "pages"}
     for kind, keys in ITEM_KEYS.items():
@@ -377,7 +378,7 @@ def test_demo_success(client: TestClient) -> None:
     data = fixture_data()
     assert results["summary"]["text"] == data["summary"]["text"]
     for kind, fields in TEXT_FIELDS.items():
-        assert len(results[kind]) == len(data[kind]) == 5
+        assert len(results[kind]) == len(data[kind]) >= 5
         for returned, approved in zip(results[kind], data[kind], strict=True):
             for field in fields:
                 assert returned[field] == approved[field], (kind, field)
@@ -724,6 +725,49 @@ def test_logs_on_success(client: TestClient, logs: pytest.LogCaptureFixture, cap
     assert capsys.readouterr().err == ""
 
 
+# Story 3.2 SR39: fixture-derived leak fragments. Eligibility is a property of the test
+# fragments, not of the fixture: the contract sets no minimum text length, so a short text only
+# skips its category, with a recorded reason, and never fails the test or the fixture.
+FRAGMENT_PREFIX_CHARS = 40
+FRAGMENT_MIN_CHARS = 20
+SKIP_SHORT = "no text of at least 20 characters"
+SKIP_OVERLAP = "every text of at least 20 characters occurs in an expected error text"
+EXPECTED_ERROR_CODES = ("internal_error", "ai_output_invalid", "invalid_request")
+LEAK_SENTINEL = "SENTINEL-LEAK-5f3a9c2e7b1d4086"
+
+
+def expected_error_texts() -> list[str]:
+    """The error texts a failure may legitimately show, from constants only (never from output)."""
+    found: list[str] = []
+    for code in EXPECTED_ERROR_CODES:
+        found.append(MESSAGES[code])  # type: ignore[index]
+        found.append(json.dumps(error_body(code), ensure_ascii=False, separators=(",", ":")))
+        found.append(f"stage=api code={code} duration_ms=")
+    found.append(" reference_id=")
+    return found
+
+
+def fixture_fragments(data: dict[str, Any]) -> tuple[list[str], dict[str, str]]:
+    """Eligible fragments of four categories, each evaluated on its own, and the skip reasons."""
+    categories = {
+        "summary": [data["summary"]["text"]],
+        "flashcard fronts": [item["front"] for item in data["flashcards"]],
+        "quiz questions": [item["question"] for item in data["quiz"]],
+        "key-concept terms": [item["term"] for item in data["key_concepts"]],
+    }
+    errors = expected_error_texts()
+    fragments: list[str] = []
+    skipped: dict[str, str] = {}
+    for category, values in categories.items():
+        long = [value[:FRAGMENT_PREFIX_CHARS] for value in values if len(value) >= FRAGMENT_MIN_CHARS]
+        eligible = [fragment for fragment in long if not any(fragment in error for error in errors)]
+        if eligible:
+            fragments.extend(fragment for fragment in eligible if fragment not in fragments)
+        else:
+            skipped[category] = SKIP_OVERLAP if long else SKIP_SHORT
+    return fragments, skipped
+
+
 def _forbidden_fragments(tmp_path: Path) -> list[str]:
     data = fixture_data()
     return [
@@ -738,10 +782,100 @@ def _forbidden_fragments(tmp_path: Path) -> list[str]:
         "Errno",
         "Traceback",
         "<page",
-        data["summary"]["text"][:40],
-        data["flashcards"][0]["front"],
+        *fixture_fragments(data)[0],
         "Innkjøpsfunksjonen har en sentral rolle",  # sample text (page 1)
     ]
+
+
+def _categories(summary: str, fronts: list[str], questions: list[str], terms: list[str]) -> dict[str, Any]:
+    return {
+        "summary": {"text": summary, "pages": [1]},
+        "flashcards": [{"front": front, "back": "b", "pages": [1]} for front in fronts],
+        "quiz": [{"question": question, "answer": "a", "pages": [1]} for question in questions],
+        "key_concepts": [{"term": term, "explanation": "e", "pages": [1]} for term in terms],
+    }
+
+
+LONG_SUMMARY = "SYNTETISK sammendrag om lagerstyring og bestillingspunkt for testen"
+LONG_QUESTION = "SYNTETISK spørsmål: hva bestemmer sikkerhetslageret i modellen?"
+SHORT_TERMS = ["Lager", "Ordre", "Frakt", "Bølge", "Kø"]
+
+
+def test_st30a_fragment_eligibility_boundaries() -> None:
+    nineteen, twenty, sixty = "a" * 18 + "ø", "b" * 19 + "å", "SYNTETISK " + "c" * 50
+    assert (len(nineteen), len(twenty), len(sixty)) == (19, 20, 60)
+    fragments, skipped = fixture_fragments(_categories(sixty, [twenty], [nineteen], [nineteen]))
+    assert fragments == [sixty[:40], twenty]
+    assert skipped == {"quiz questions": SKIP_SHORT, "key-concept terms": SKIP_SHORT}
+
+
+def _synthetic_fixture(terms: list[str]) -> dict[str, Any]:
+    """A synthetic, gate-valid fixture (never AI output), independent of the repository fixture."""
+    pages = [[1], [2], [3], [5], [6]]
+    return {
+        "status": "ok",
+        "summary": {"text": LONG_SUMMARY, "pages": [1, 2, 3, 5, 6]},
+        "flashcards": [
+            {"front": f"SYNTETISK forside {i} om lagerføring", "back": f"SYNTETISK bakside {i}", "pages": pages[i - 1]}
+            for i in range(1, 6)
+        ],
+        "quiz": [
+            {"question": f"SYNTETISK spørsmål {i} om bestilling?", "answer": f"SYNTETISK svar {i}", "pages": pages[i - 1]}
+            for i in range(1, 6)
+        ],
+        "key_concepts": [
+            {"term": term, "explanation": f"SYNTETISK forklaring {i} på sidene", "pages": pages[i - 1]}
+            for i, term in enumerate(terms, start=1)
+        ],
+    }
+
+
+def test_st30b_short_valid_terms_only_skip_their_category(
+    demo: FastAPI, tmp_path: Path, make_settings: Callable[..., Settings]
+) -> None:
+    data = _synthetic_fixture(SHORT_TERMS)
+    AiOutput.model_validate(data)
+    short = tmp_path / "short-terms.json"
+    short.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    demo.state.demo_runner = _runner_with_fixture(demo, make_settings(), short)
+    with TestClient(demo) as test_client:
+        response = test_client.post("/api/demo")
+    assert response.status_code == 200  # valid: Gates 1-3 pass with the short terms
+    assert [item["term"] for item in response.json()["results"]["key_concepts"]] == SHORT_TERMS
+    fragments, skipped = fixture_fragments(data)
+    assert skipped == {"key-concept terms": SKIP_SHORT}
+    assert fragments and not any(term in fragments for term in SHORT_TERMS)
+
+
+def test_st30c_overlap_with_an_expected_error_text() -> None:
+    message = MESSAGES["internal_error"]  # type: ignore[index]
+    assert len(message) >= FRAGMENT_MIN_CHARS
+    fragments, skipped = fixture_fragments(_categories(LONG_SUMMARY, [message], [LONG_QUESTION], [message, "Lager"]))
+    assert message[:FRAGMENT_PREFIX_CHARS] not in fragments
+    assert skipped == {"flashcard fronts": SKIP_OVERLAP, "key-concept terms": SKIP_OVERLAP}
+    assert fragments == [LONG_SUMMARY[:40], LONG_QUESTION[:40]]
+
+
+def test_st30d_mixed_categories() -> None:
+    overlap = MESSAGES["ai_output_invalid"]  # type: ignore[index]
+    fragments, skipped = fixture_fragments(_categories(LONG_SUMMARY, [overlap, "Kort", "Tre"], [LONG_QUESTION], SHORT_TERMS))
+    assert fragments == [LONG_SUMMARY[:40], LONG_QUESTION[:40]]
+    assert skipped == {"flashcard fronts": SKIP_OVERLAP, "key-concept terms": SKIP_SHORT}
+
+
+def test_st30e_no_eligible_fragment() -> None:
+    internal, invalid, refused = (MESSAGES[code] for code in EXPECTED_ERROR_CODES)  # type: ignore[index]
+    data = _categories(internal, [invalid, internal], [refused], SHORT_TERMS)
+    assert all(len(term) < FRAGMENT_MIN_CHARS for term in SHORT_TERMS)  # ineligible by the threshold only
+    assert all(len(text) >= FRAGMENT_MIN_CHARS for text in (internal, invalid, refused))  # by the overlap only
+    fragments, skipped = fixture_fragments(data)
+    assert fragments == []
+    assert skipped == {
+        "summary": SKIP_OVERLAP,
+        "flashcard fronts": SKIP_OVERLAP,
+        "quiz questions": SKIP_OVERLAP,
+        "key-concept terms": SKIP_SHORT,
+    }
 
 
 @pytest.mark.parametrize("case", ["missing-sample", "missing-fixture", "broken-fixture", "body-refused"])
@@ -765,7 +899,8 @@ def test_logs_on_failure(
         demo.state.demo_runner = _runner_with_fixture(demo, make_settings(), tmp_path / "missing.json")
     elif case == "broken-fixture":
         broken = tmp_path / "broken.json"
-        broken.write_text("{not json", encoding="utf-8")
+        broken.write_text("{not json " + LEAK_SENTINEL, encoding="utf-8")
+        assert LEAK_SENTINEL in broken.read_text(encoding="utf-8")  # positive control (SR39 c)
         demo.state.demo_runner = _runner_with_fixture(demo, make_settings(), broken)
     with TestClient(demo) as test_client:
         response = test_client.post("/api/demo", json={} if case == "body-refused" else None)
@@ -778,7 +913,7 @@ def test_logs_on_failure(
     assert f"code={expected}" in records[0].getMessage()
     assert records[0].exc_info is None
     stderr = capsys.readouterr().err
-    for fragment in _forbidden_fragments(tmp_path):
+    for fragment in [*_forbidden_fragments(tmp_path), LEAK_SENTINEL]:
         assert fragment not in records[0].getMessage(), fragment
         assert fragment not in logs.text, fragment
         assert fragment not in stderr, fragment
@@ -930,7 +1065,7 @@ def test_response_fixture_shape() -> None:
     assert set(results) == {"summary", "flashcards", "quiz", "key_concepts"}
     assert isinstance(results["summary"]["pages"], list)
     for kind in ("flashcards", "quiz", "key_concepts"):
-        assert isinstance(results[kind], list) and len(results[kind]) == 5
+        assert isinstance(results[kind], list) and len(results[kind]) == len(fixture_data()[kind]) >= 5
         assert all(isinstance(item["pages"], list) for item in results[kind])
     # The recorded envelope carries exactly the approved fixture's texts and citations.
     data = fixture_data()

@@ -53,9 +53,21 @@ The topics draw on the course LOG505 Innkjøpsledelse og forhandling at Høgskol
 
 © the developer. Use is permitted for this course project's demonstration, subject to the course's rules. This is not an open licence.
 
-### Course AI-use rules (U-1): OPEN
+### Course AI-use rules (U-1): assessed for Story 3.2 on 2026-12-07; final check in Story 3.10
+
+#### Status until 2026-12-07
 
 The course's rules on AI-assisted content have not been checked yet (open item U-1). The sample is approved for development and testing only and is **not yet approved for submission**. U-1 must be checked before Story 3.2 (the first paid fixture recording) and again before final submission. This note makes no finding on whether the AI assistance meets those rules.
+
+#### Assessment for Story 3.2 (2026-12-07)
+
+- **Course information (reported by the developer):** the developer and the project adviser (ChatGPT — AI project adviser; an AI tool, not a human academic adviser, an institutional authority or the lecturer) reviewed the IBE160 project description and "Sensorveiledning – Del 1, IBE160 Programmering med KI, Applikasjon og prosess (70 %), Høst 2026". As reported, they expect AI-assisted development; make students responsible for directing and quality-assuring AI-generated work; require AI use and development decisions to be documented; expect test data where appropriate; and the project description contemplates LLM-based document processing and local versus cloud processing.
+- **Limitations of the evidence:** the documents reviewed do not explicitly address AI-generated illustrations in sample documents and do not prescribe separate lecturer approval for a test fixture; the developer did not locate a separate overall assessment guide in the course materials located (this does not mean that none exists). Under the approved clarification UG1, this silence is recorded as a limitation and is not treated as a prohibition. No lecturer approval is claimed.
+- **Adviser assessment (reported):** U-1 can be resolved by a documented developer assessment, as no course requirement for separate lecturer approval was identified.
+- **Repository evidence:** authorship, AI assistance, background and rights as recorded in this section above.
+- **Developer confirmations (2026-12-07):** the authorship facts recorded in this section are accurate (UQ1); the developer has the right to use and share the sample, including its AI-assisted text and AI-generated illustration, for testing, demonstration and inclusion in the submitted GitHub repository, which is not an unrestricted public licence (UQ2); the AI-use disclosure accurately represents the AI assistance received, and the developer agrees to maintain transparent disclosure in the final submission, including any further disclosure the course requires (UQ3); the sample contains no personal, sensitive or confidential company information, and its examples are fictional (UQ4); it contains no unauthorized third-party content (UQ5); the approved sample may be sent to Anthropic through its API within the scope below, which by itself authorizes no provider contact, token-count request, paid generation, expenditure or retry (UQ6); the approved sample and the reviewed and approved recorded output may be included in the submitted repository, and unreviewed or rejected candidates may not (UQ7); to the best of the developer's knowledge, no further course instruction conflicts with this use, and the course requirements are checked again in Story 3.10 (UQ8).
+- **Developer's assessment:** allowed with conditions. **Scope:** the approved sample's use within Story 3.2: sending it to Anthropic for the recording attempt authorized under CG-1 and, only if separately authorized under CG-2, a retry with the same sample, purpose, provider and conditions; and including the sample and the reviewed recorded output in the repository. **Conditions:** (1) AI assistance remains transparently documented in `PROVENANCE.md` and `README.md`; (2) only the approved sample PDF is used for the Story 3.2 recording; (3) provider contact, API calls, costs and retries require their separate applicable operational approvals; (4) only reviewed and approved AI-generated results are included in the repository; (5) course requirements are checked again in Story 3.10 before final submission. This assessment authorizes no paid operation, provider contact or retry.
+- **Submission:** U-1 is checked again as the final gate in Story 3.10.
 
 ### Approval history
 
