@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, test } from "vitest";
 import Home from "../app/page";
+import type { ValidatedResults } from "../lib/contracts";
 import {
   RECORDED_TEXT,
   advance,
@@ -44,6 +45,9 @@ const INVALID_REQUEST = JSON.stringify({
   error_code: "invalid_request",
   message: "Forespørselen hadde feil format.",
 });
+
+/** The recorded envelope (Story 3.2 FI6): the tab names and the S3 expectations are derived from it. */
+const RECORDED = JSON.parse(RECORDED_TEXT) as { results: ValidatedResults };
 
 /** Demo S4 on the page: S1, `Vis eksempel` focused and clicked, the recorded reply applied. */
 async function showResults(strict = false): Promise<HTMLElement> {
@@ -138,6 +142,19 @@ describe("notices on the page (N1, N3)", () => {
 });
 
 describe("the results shell (S1–S4)", () => {
+  test("the recorded envelope meets the data guards the derived expectations need (ST24)", () => {
+    const textPages = [1, 2, 3, 5, 6];
+    const { summary, flashcards, quiz, key_concepts } = RECORDED.results;
+    for (const list of [flashcards, quiz, key_concepts]) expect(list.length).toBeGreaterThanOrEqual(5);
+    for (const entry of [summary, ...flashcards, ...quiz, ...key_concepts]) {
+      expect(entry.pages.length).toBeGreaterThan(0);
+      entry.pages.forEach((page, index) => {
+        expect(textPages).toContain(page);
+        if (index > 0) expect(page).toBeGreaterThan(entry.pages[index - 1]);
+      });
+    }
+  });
+
   test("Resultater's element children in D3 order, with the Story 1.21 heading row (S1)", async () => {
     await showResults();
     const children = Array.from(resultsSection().children);
@@ -184,25 +201,28 @@ describe("the results shell (S1–S4)", () => {
 
   test("only the summary, the key concepts, the first flashcard, the quiz and their page links are rendered (S3)", async () => {
     await showResults();
-    const recorded = JSON.parse(RECORDED_TEXT);
-    const text = document.body.textContent ?? "";
-    expect(document.getElementById("result-panel-summary")?.textContent).toContain(recorded.results.summary.text);
-    for (const concept of recorded.results.key_concepts) {
+    // SR30 (Story 3.2): presence and structure with the recorded envelope, for any fixture size;
+    // cards 2 to n are not rendered until navigated to. Text absence is checked with sentinel
+    // texts (ST27b), where it is meaningful.
+    const section = resultsSection();
+    expect(document.getElementById("result-panel-summary")?.textContent).toContain(RECORDED.results.summary.text);
+    for (const concept of RECORDED.results.key_concepts) {
       expect(document.getElementById("result-panel-key-concepts")?.textContent).toContain(concept.term);
-      expect(document.getElementById("result-panel-summary")?.textContent).not.toContain(concept.term);
     }
-    const [first, ...others] = recorded.results.flashcards;
-    expect(document.getElementById("result-panel-flashcards")?.textContent).toContain(first.front);
-    for (const id of ["result-panel-summary", "result-panel-key-concepts", "result-panel-quiz"]) {
-      expect(document.getElementById(id)?.textContent, id).not.toContain(first.front);
-    }
-    for (const card of others) expect(text).not.toContain(card.front);
-    // Story 1.20 (CC-20 item 5): each quiz question is in the Quiz panel and in no other panel.
-    for (const item of recorded.results.quiz) {
+    const cardTerms = Array.from(section.querySelectorAll(".flashcard__term"));
+    expect(section.querySelectorAll(".flashcard")).toHaveLength(1);
+    expect(cardTerms).toHaveLength(1);
+    expect(cardTerms[0].textContent).toBe(RECORDED.results.flashcards[0].front);
+    expect(cardTerms[0].closest("#result-panel-flashcards")).not.toBeNull();
+    // Story 1.20 (CC-20 item 5): each quiz question is in the Quiz panel.
+    for (const item of RECORDED.results.quiz) {
       expect(document.getElementById("result-panel-quiz")?.textContent).toContain(item.question);
-      for (const id of ["result-panel-summary", "result-panel-key-concepts", "result-panel-flashcards"]) {
-        expect(document.getElementById(id)?.textContent, id).not.toContain(item.question);
-      }
+    }
+    for (const node of Array.from(section.querySelectorAll(".key-concept"))) {
+      expect(node.closest("#result-panel-key-concepts")).not.toBeNull();
+    }
+    for (const node of Array.from(section.querySelectorAll(".quiz-item"))) {
+      expect(node.closest("#result-panel-quiz")).not.toBeNull();
     }
     expect(
       Array.from(resultsSection().querySelectorAll("a")).every(
@@ -250,16 +270,18 @@ describe("focus and Strict Mode (F2, F4, F6)", () => {
   test("arrow keys and clicks in the tablist move focus to the expected element, never <body> (F4)", async () => {
     await showResults();
     const tab = (name: string) => screen.getByRole("tab", { name });
+    const FLASHCARDS_TAB = `Flashkort (${RECORDED.results.flashcards.length})`;
+    const QUIZ_TAB = `Quiz (${RECORDED.results.quiz.length})`;
     const quizPanel = () => document.getElementById("result-panel-quiz") as HTMLElement;
     const steps: Array<[() => void, () => HTMLElement]> = [
       [() => tab("Sammendrag").focus(), () => tab("Sammendrag")],
       [() => fireEvent.keyDown(tab("Sammendrag"), { key: "ArrowRight" }), () => tab("Nøkkelbegreper")],
-      [() => fireEvent.keyDown(tab("Nøkkelbegreper"), { key: "End" }), () => tab("Quiz (5)")],
-      [() => fireEvent.keyDown(tab("Quiz (5)"), { key: "ArrowRight" }), () => tab("Sammendrag")],
-      [() => fireEvent.keyDown(tab("Sammendrag"), { key: "ArrowLeft" }), () => tab("Quiz (5)")],
+      [() => fireEvent.keyDown(tab("Nøkkelbegreper"), { key: "End" }), () => tab(QUIZ_TAB)],
+      [() => fireEvent.keyDown(tab(QUIZ_TAB), { key: "ArrowRight" }), () => tab("Sammendrag")],
+      [() => fireEvent.keyDown(tab("Sammendrag"), { key: "ArrowLeft" }), () => tab(QUIZ_TAB)],
       [() => quizPanel().focus(), quizPanel],
-      [() => fireEvent.click(tab("Flashkort (5)")), () => tab("Flashkort (5)")],
-      [() => fireEvent.keyDown(tab("Flashkort (5)"), { key: "Home" }), () => tab("Sammendrag")],
+      [() => fireEvent.click(tab(FLASHCARDS_TAB)), () => tab(FLASHCARDS_TAB)],
+      [() => fireEvent.keyDown(tab(FLASHCARDS_TAB), { key: "Home" }), () => tab("Sammendrag")],
     ];
     for (const [step, expected] of steps) {
       step();
@@ -444,5 +466,63 @@ describe("Vis eksempel keeps its node and focus (F1, F3, F5, F7)", () => {
     expect(showExample()).toBe(button);
     expect(document.activeElement).toBe(button);
     expect(demoRequests()).toHaveLength(2);
+  });
+});
+
+/**
+ * A synthetic demo envelope (Story 3.2 DS7): sentinel texts, never AI output, independent of the
+ * recorded fixture; 8 flashcards, 8 quiz items and 8 key concepts with duplicate citation pages
+ * across items and multi-page items.
+ */
+function syntheticResults(): ValidatedResults {
+  const flashcardPages = [[2, 5], [3], [6], [1], [2], [5], [3, 6], [1, 2]];
+  const quizPages = [[6], [1], [6], [2, 5, 6], [3], [5], [1, 2], [3]];
+  const conceptPages = [[1], [2], [3, 6], [5], [2], [6], [1, 3], [5]];
+  return {
+    summary: { text: "SENTINEL-SUMMARY", pages: [1, 2, 3, 5, 6] },
+    flashcards: flashcardPages.map((pages, index) => ({
+      front: `SENTINEL-FRONT-${index + 1}`,
+      back: `SENTINEL-BACK-${index + 1}`,
+      pages,
+    })),
+    quiz: quizPages.map((pages, index) => ({
+      question: `SENTINEL-QUESTION-${index + 1}`,
+      answer: `SENTINEL-ANSWER-${index + 1}`,
+      pages,
+    })),
+    key_concepts: conceptPages.map((pages, index) => ({
+      term: `SENTINEL-KC-${index + 1}`,
+      explanation: `SENTINEL-EXPLANATION-${index + 1}`,
+      pages,
+    })),
+  };
+}
+
+function syntheticEnvelope(results: ValidatedResults = syntheticResults()): string {
+  return JSON.stringify({ mode: "demo", results, skipped_pages: [4] });
+}
+
+/** Demo S4 on the page with the synthetic envelope applied through the existing reply helper. */
+async function showSynthetic(results: ValidatedResults = syntheticResults()): Promise<void> {
+  await renderHome();
+  fireEvent.click(showExample());
+  await replyDemo(syntheticEnvelope(results));
+}
+
+// ---- synthetic envelopes (Story 3.2 ST27b) ------------------------------------------------------
+
+describe("the results shell with a synthetic envelope (ST27b)", () => {
+  test("only the first card's front is rendered; no other front anywhere on the page (ST27b)", async () => {
+    const results = syntheticResults();
+    await showSynthetic(results);
+    const [first, ...others] = results.flashcards;
+    const cardTerms = Array.from(resultsSection().querySelectorAll(".flashcard__term"));
+    expect(cardTerms.map((node) => node.textContent)).toEqual([first.front]);
+    expect(document.getElementById("result-panel-flashcards")?.textContent).toContain(first.front);
+    for (const id of ["result-panel-summary", "result-panel-key-concepts", "result-panel-quiz"]) {
+      expect(document.getElementById(id)?.textContent, id).not.toContain(first.front);
+    }
+    const text = document.body.textContent ?? "";
+    for (const card of others) expect(text).not.toContain(card.front);
   });
 });

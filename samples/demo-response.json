@@ -2,7 +2,7 @@
   "mode": "demo",
   "results": {
     "summary": {
-      "text": "Forelesningen viser at innkjøp er en strategisk funksjon som påvirker hele virksomhetens drift og konkurranseevne, og at innkjøp er nært knyttet til lagerstyring. Ved leverandørvalg bør virksomheten vurdere de samlede kostnadene og ikke bare innkjøpsprisen; i eksempelet med to leverandører har leverandør B høyere pris per enhet, men stabile og forutsigbare leveranser, og selv om prisen er høyere, kan de totale kostnadene bli lavere. God lagerstyring balanserer varetilgjengelighet, kapitalbinding og lagerkostnader, og et enkelt bestillingspunkt beregnes som gjennomsnittlig daglig etterspørsel × ledetid + sikkerhetslager. Sesonginnkjøp, som i julehandelen, krever grundig planlegging og kan knyttes til de seks riktige: riktig kvalitet, mengde, pris, sted, tid og leverandør. Et praktisk eksempel viser at bestillingspunktet (30 × 5) + 50 = 200 enheter angir når butikken bør bestille, men ikke hvor mange enheter den skal bestille.",
+      "text": "Innkjøp er en strategisk funksjon i verdikjeden som påvirker vareflyt, logistikk, kvalitet, lønnsomhet, likviditet og risiko. Målet er å sikre riktige varer til riktig tid, med riktig kvalitet og til en forsvarlig kostnad. Balansen mellom varetilgjengelighet, kostnader og risiko er sentral, fordi for store bestillinger gir høye lagerkostnader og for små bestillinger kan gi utsolgte varer. Ved leverandørvalg bør total kostnad vurderes, ikke bare innkjøpsprisen, og leveringspålitelighet kan være viktigere enn laveste pris. Lagerstyring handler om å ha tilstrekkelig varebeholdning uten å binde unødvendig kapital, og bestillingspunkt beregnes som gjennomsnittlig daglig etterspørsel multiplisert med ledetid pluss sikkerhetslager. Sesonginnkjøp krever god planlegging av bestillingstidspunkt, prognoser, sortiment, kapasitet og beredskap, og de seks riktige (kvalitet, mengde, pris, sted, tid og leverandør) gir et rammeverk for dette.",
       "pages": [
         1,
         2,
@@ -13,114 +13,143 @@
     },
     "flashcards": [
       {
-        "front": "Hvorfor bør ikke innkjøpsprisen være det eneste kriteriet ved valg av leverandør?",
-        "back": "Andre forhold må også vurderes, som produktkvalitet, leveringspålitelighet, leveringstid, kapasitet og evnen til å håndtere avvik. En leverandør med lav pris kan bli kostbar dersom leveransene ofte er forsinket.",
+        "front": "Hva er hovedpoenget om innkjøp i virksomhetens verdikjede?",
+        "back": "Innkjøp er en strategisk funksjon som påvirker hele virksomhetens drift og konkurranseevne.",
         "pages": [
-          2
+          1
         ]
       },
       {
-        "front": "Hva gir et sikkerhetslager?",
-        "back": "En buffer mot uventet høy etterspørsel eller forsinkelser.",
+        "front": "Hvorfor kan for høy lagerbeholdning være problematisk?",
+        "back": "Den binder kapital, gir lagerholdskostnader, kan redusere marginer, gjøre varer ukurante og redusere fleksibiliteten.",
         "pages": [
           3
         ]
       },
       {
-        "front": "Hvilke utfordringer kan for høy lagerbeholdning skape?",
-        "back": "Bundet kapital, lagerholdskostnader, reduserte marginer, ukurante varer og redusert fleksibilitet.",
-        "pages": [
-          3
-        ]
-      },
-      {
-        "front": "Hva omfatter lagerposisjonen?",
-        "back": "Varer på lager pluss varer som allerede er bestilt, minus eventuelle restordrer.",
-        "pages": [
-          6
-        ]
-      },
-      {
-        "front": "Hvorfor krever julehandelen grundig innkjøpsplanlegging?",
-        "back": "Etterspørselen etter mange sesongprodukter øker kraftig før jul, men kan falle betydelig etter 24. desember. Butikken må sikre god varetilgjengelighet i høysesongen uten å sitte igjen med store mengder usolgte varer etterpå.",
-        "pages": [
-          5
-        ]
-      }
-    ],
-    "quiz": [
-      {
-        "question": "Hvordan beregnes et enkelt bestillingspunkt?",
-        "answer": "Bestillingspunkt = gjennomsnittlig daglig etterspørsel × ledetid + sikkerhetslager.",
+        "front": "Hvordan beregnes bestillingspunkt?",
+        "back": "Gjennomsnittlig daglig etterspørsel × ledetid + sikkerhetslager.",
         "pages": [
           3,
           6
         ]
       },
       {
-        "question": "En butikk selger i gjennomsnitt 30 enheter per dag, leverandørens ledetid er 5 dager og sikkerhetslageret er 50 enheter. Hva er bestillingspunktet?",
-        "answer": "(30 × 5) + 50 = 200 enheter. Butikken bør legge inn en ny bestilling når lagerposisjonen når 200 enheter.",
-        "pages": [
-          6
-        ]
-      },
-      {
-        "question": "Hvorfor velger butikken leverandør B i eksempelet med to leverandører?",
-        "answer": "Fordi pålitelig levering kan redusere risikoen for utsolgte varer og tapt salg. Forutsigbare leveranser kan også redusere behovet for sikkerhetslager.",
+        "front": "Hvorfor kan leverandør B være bedre enn leverandør A selv med høyere pris?",
+        "back": "Stabile og forutsigbare leveranser kan redusere risikoen for utsolgte varer, tapt salg og behovet for sikkerhetslager, og totale kostnader kan bli lavere.",
         "pages": [
           2
         ]
       },
       {
-        "question": "Hva angir beregningen av bestillingspunktet, og hva angir den ikke?",
-        "answer": "Den angir når butikken bør bestille, men ikke hvor mange enheter den skal bestille. Bestillingsmengden må vurderes separat.",
+        "front": "Hva inngår i de totale kostnadene ved et innkjøp?",
+        "back": "Innkjøpspris, transport, lagerhold, håndtering av avvik og konsekvensene av manglende varetilgjengelighet.",
+        "pages": [
+          2
+        ]
+      },
+      {
+        "front": "Hva er de seks riktige i innkjøp?",
+        "back": "Riktig kvalitet, riktig mengde, riktig pris, riktig sted, riktig tid og riktig leverandør.",
+        "pages": [
+          5
+        ]
+      },
+      {
+        "front": "Hvor mange enheter skal dekke forventet etterspørsel i eksempelet med bestillingspunkt?",
+        "back": "150 enheter dekker forventet etterspørsel i leverandørens fem dagers ledetid, og 50 enheter er sikkerhetslager.",
+        "pages": [
+          6
+        ]
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Hva er bestillingspunktet i det fiktive butikkeksemplet med 30 enheter daglig salg, 5 dagers ledetid og 50 enheter sikkerhetslager?",
+        "answer": "200 enheter, beregnet som (30 × 5) + 50.",
         "pages": [
           6
         ]
       },
       {
-        "question": "Hva kan skje dersom innkjøpsavdelingen bestiller for store eller for små mengder?",
-        "answer": "Bestilles det for store mengder, kan lagerkostnadene øke. Bestilles det for lite, kan butikken gå tom for varer.",
+        "question": "Hvorfor bør en butikk ikke velge leverandør kun etter laveste innkjøpspris?",
+        "answer": "En leverandør med lav pris kan bli kostbar dersom leveransene ofte er forsinket, og totale kostnader inkluderer blant annet avvik og manglende varetilgjengelighet.",
         "pages": [
-          1
+          2
+        ]
+      },
+      {
+        "question": "Hvilke konsekvenser kan for lav lagerbeholdning gi?",
+        "answer": "Utsolgte varer, tapt salg og misfornøyde kunder.",
+        "pages": [
+          3
+        ]
+      },
+      {
+        "question": "Hvilke informasjonskilder bør brukes ved planlegging av bestillingsmengder?",
+        "answer": "Historiske salgsdata, sesongvariasjoner og markedstrender, leverandørens ledetid, sikkerhetslager og bestillingspunkt.",
+        "pages": [
+          3
+        ]
+      },
+      {
+        "question": "Hva kan skje med ledetider i høysesongen ifølge sesongplanleggingen?",
+        "answer": "Leverandørenes ledetider kan bli lengre i høysesongen.",
+        "pages": [
+          5
+        ]
+      },
+      {
+        "question": "Hva viser sesonginnkjøp i julehandelen som eksempel?",
+        "answer": "Etterspørselen etter sesongprodukter øker kraftig før jul og kan falle betydelig etter 24. desember, så butikken må sikre varetilgjengelighet uten å sitte igjen med usolgte varer.",
+        "pages": [
+          5
         ]
       }
     ],
     "key_concepts": [
       {
-        "term": "Innkjøpsfunksjonen",
-        "explanation": "En strategisk funksjon i verdikjeden. Innkjøp handler ikke bare om å bestille produkter, men også om å koordinere aktiviteter som påvirker lager, logistikk, økonomi og kundetilfredshet.",
+        "term": "Verdikjede",
+        "explanation": "Innkjøpsfunksjonen har en sentral rolle i virksomhetens verdikjede, der innkjøp koordinerer aktiviteter som påvirker lager, logistikk, økonomi og kundetilfredshet.",
         "pages": [
           1
         ]
       },
       {
+        "term": "Total kostnad",
+        "explanation": "Ved leverandørvalg bør virksomheten vurdere de samlede kostnadene ved innkjøpet, ikke bare innkjøpsprisen per enhet.",
+        "pages": [
+          2
+        ]
+      },
+      {
         "term": "Leveringspålitelighet",
-        "explanation": "Et av forholdene som må vurderes ved valg av leverandør, sammen med blant annet produktkvalitet, leveringstid, kapasitet og evnen til å håndtere avvik. Leveringspålitelighet kan være viktigere enn laveste innkjøpspris når virksomheten skal sikre effektiv drift og god kundeservice.",
+        "explanation": "Pålitelig levering kan redusere risikoen for utsolgte varer og tapt salg, og kan være viktigere enn laveste innkjøpspris.",
         "pages": [
           2
         ]
       },
       {
         "term": "Bestillingspunkt",
-        "explanation": "Viser når det er nødvendig å legge inn en ny bestilling. Et enkelt bestillingspunkt beregnes som gjennomsnittlig daglig etterspørsel × ledetid + sikkerhetslager. I regneeksempelet med 30 enheter i daglig salg, 5 dagers ledetid og 50 enheter i sikkerhetslager blir bestillingspunktet (30 × 5) + 50 = 200 enheter, og butikken bør legge inn en ny bestilling når lagerposisjonen når 200 enheter.",
+        "explanation": "Bestillingspunkt viser når det er nødvendig å legge inn en ny bestilling, og beregnes som gjennomsnittlig daglig etterspørsel × ledetid + sikkerhetslager.",
         "pages": [
           3,
           6
         ]
       },
       {
-        "term": "De seks riktige",
-        "explanation": "Seks sentrale innkjøpshensyn: riktig kvalitet, riktig mengde, riktig pris, riktig sted, riktig tid og riktig leverandør.",
+        "term": "Sikkerhetslager",
+        "explanation": "Sikkerhetslager er en buffer mot uventet høy etterspørsel eller forsinkelser i leveranser.",
         "pages": [
-          5
+          3,
+          6
         ]
       },
       {
-        "term": "Total kostnad",
-        "explanation": "De samlede kostnadene ved innkjøpet. De kan omfatte innkjøpspris, transport, lagerhold, håndtering av avvik og konsekvensene av manglende varetilgjengelighet.",
+        "term": "Lagerposisjon",
+        "explanation": "Lagerposisjonen omfatter varer på lager pluss varer som allerede er bestilt, minus eventuelle restordrer.",
         "pages": [
-          2
+          6
         ]
       }
     ]

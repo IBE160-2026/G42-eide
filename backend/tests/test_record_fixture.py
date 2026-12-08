@@ -47,7 +47,11 @@ BACKEND = Path(__file__).resolve().parents[1]
 REPO = BACKEND.parent
 GENERATE, COUNT = "/v1/messages", "/v1/messages/count_tokens"
 SAMPLE_BYTES = (SAMPLES_DIR / SAMPLE_PDF).read_bytes()
-FIXTURE_TEXT = (SAMPLES_DIR / DEMO_FIXTURE).read_bytes().replace(b"\r\n", b"\n").decode("utf-8")
+# Story 3.2 A5 and DS2: every variant and fake reply derives from the frozen test-data copy of
+# the temporary Story 1.13 fixture (Git blob d96a20da), never from the live fixture.
+TEST_DATA = BACKEND / "tests" / "data" / "story-1-13-temporary-demo-ai-output.json"
+TEST_DATA_SHA256 = "cc18e9f290a3f2ef6d6df74cda0ca921c551e81b397af524f28c8779a4a5ce60"
+FIXTURE_TEXT = TEST_DATA.read_bytes().replace(b"\r\n", b"\n").decode("utf-8")
 NOW = datetime(2026, 12, 5, 12, 0, 0, tzinfo=UTC)
 CANDIDATE = "candidate-20261205T120000Z.json"
 METADATA = "candidate-20261205T120000Z.meta.json"
@@ -234,6 +238,17 @@ def recorded(paths: Paths) -> list[str]:
 _DELETE = object()
 
 
+def _candidate_counts(data: bytes) -> dict[str, int]:
+    """The candidate's own item counts (SR36), or 5/5/5 when it is not an object with the three lists."""
+    try:
+        value = json.loads(data)
+    except ValueError:
+        value = None
+    if isinstance(value, dict) and all(isinstance(value.get(kind), list) for kind in rf.ITEM_KINDS):
+        return {kind: len(value[kind]) for kind in rf.ITEM_KINDS}
+    return {"flashcards": 5, "quiz": 5, "key_concepts": 5}
+
+
 def make_candidate(folder: Path, raw: str | bytes, name: str = CANDIDATE, **overrides: Any) -> Path:
     """A candidate and consistent metadata, written directly (for promotion tests)."""
     data = raw.encode("utf-8") if isinstance(raw, str) else raw
@@ -257,7 +272,7 @@ def make_candidate(folder: Path, raw: str | bytes, name: str = CANDIDATE, **over
         "input_tokens": 1200,
         "output_tokens": 900,
         "gates": "passed",
-        "item_counts": {"flashcards": 5, "quiz": 5, "key_concepts": 5},
+        "item_counts": _candidate_counts(data),
         "compatibility": dict.fromkeys(rf.CHECK_NAMES, True),
     }
     for key, value in overrides.items():
@@ -911,7 +926,8 @@ COMPAT_VARIANTS = [
     ("float-page", variant(lambda d: d["flashcards"][0].__setitem__("pages", [2.0])).encode(), ALL),
     ("bom", b"\xef\xbb\xbf" + FIXTURE_TEXT.encode(), ALL),
     ("lone-surrogate", _lone_surrogate(FIXTURE_TEXT).encode(), ALL),
-    ("six-items", variant(six_items).encode(), {"C1"}),
+    # Story 3.2 A1-4: at least 5 items per list, no maximum, so 6 items fail no check.
+    ("six-items", variant(six_items).encode(), set()),
     # The gates refuse an extra key, so the pass gives no results and C7 cannot pass either.
     ("extra-key", variant(lambda d: d["summary"].__setitem__("extra", "x")).encode(), {"C1", "C7"}),
     ("cc-character", variant(lambda d: d["flashcards"][0].__setitem__("front", d["flashcards"][0]["front"] + "\u0007")).encode(), {"C2"}),
@@ -944,12 +960,13 @@ def test_t27_compatibility_checks(name: str, raw: bytes, failing: set[str]) -> N
 
 
 def test_t27_failing_candidate_is_kept_and_flagged(paths: Paths, real_settings: Settings) -> None:
+    # Story 3.2 ST8: a gate-passing candidate that fails C5 (page 6 not cited).
     console = Console("RECORD")
-    builder = fake_builder(FakeConnector(raw_json=variant(six_items)))
+    builder = fake_builder(FakeConnector(raw_json=variant(_no_page_6)))
     assert do_record(paths, console, settings_loader=lambda: real_settings, runner_builder=builder) == rf.EXIT_OK
     assert recorded(paths) == [CANDIDATE, METADATA]
-    assert "C1 FAIL" in console.text and "promote will refuse" in console.text
-    assert json.loads((paths.recordings / METADATA).read_bytes())["compatibility"]["C1"] is False
+    assert "C5 FAIL" in console.text and "promote will refuse" in console.text
+    assert json.loads((paths.recordings / METADATA).read_bytes())["compatibility"]["C5"] is False
 
 
 # === T28-T36: promotion ===================================================================
@@ -1036,11 +1053,12 @@ def test_t30_integrity_refusals(paths: Paths, name: str, change: Callable[[Path]
 @pytest.mark.parametrize(
     ("raw", "message"),
     [
-        (variant(six_items), "incompatible with the existing fixture tests: C1"),
+        # Story 3.2 ST8 and A1-6: passes the gates but fails C5; the metadata says every check passed.
+        (variant(_no_page_6), "incompatible with the existing fixture tests: C5"),
         (variant(_page4), "fails the gates: ai_output_invalid"),
         ("{", "strict parse (C0)"),
     ],
-    ids=["recomputed-c1-false", "gate-failure", "c0"],
+    ids=["recomputed-c5-false", "gate-failure", "c0"],
 )
 def test_t30_content_refusals(paths: Paths, raw: str, message: str) -> None:
     candidate = make_candidate(paths.recordings, raw)  # metadata says every check passed
@@ -1629,3 +1647,166 @@ def test_t42_system_exit_propagates(paths: Paths, real_settings: Settings, point
             candidate = make_candidate(paths.recordings, CHANGED_RAW)
             fs = ScriptedFS(paths.fixture, replace_script=[SystemExit(1)])
             do_promote(paths, Console(sha(CHANGED_RAW.encode())), candidate, fs=fs)
+
+
+# === Story 3.2: amendments A1, A2, A5, the CL1 message and SR36 ============================
+
+ABSOLUTE_PATH = re.compile(r"[A-Za-z]:[\\/]|(?:^|[\s'\"(=])[\\/][^\s]", re.MULTILINE)
+
+
+def _item_copy(item: dict[str, Any], number: int) -> dict[str, Any]:
+    copy = json.loads(json.dumps(item))
+    first_text = next(key for key in copy if key != "pages")
+    copy[first_text] = f"{copy[first_text]} (ekstra {number})"
+    return copy
+
+
+def _cited_elsewhere(data: dict[str, Any], kind: str, index: int) -> bool:
+    entries = [data["summary"], *data["flashcards"], *data["quiz"], *data["key_concepts"]]
+    removed = data[kind][index]
+    others = {page for entry in entries if entry is not removed for page in entry["pages"]}
+    return set(removed["pages"]) <= others
+
+
+def sized(**counts: int) -> str:
+    """The frozen base with the given list sizes (the others stay at 5); removals keep page coverage."""
+
+    def change(data: dict[str, Any]) -> None:
+        for kind, count in counts.items():
+            items = data[kind]
+            while len(items) > count:
+                index = max(i for i in range(len(items)) if _cited_elsewhere(data, kind, i))
+                items.pop(index)
+            base = list(items)
+            while len(items) < count:
+                items.append(_item_copy(base[len(items) % len(base)], len(items) + 1))
+
+    return variant(change)
+
+
+def test_st1_frozen_test_data() -> None:
+    raw = TEST_DATA.read_bytes()
+    text = raw.replace(b"\r\n", b"\n")
+    assert TEST_DATA.is_file() and TEST_DATA.resolve() != (SAMPLES_DIR / DEMO_FIXTURE).resolve()
+    assert sha(text) == TEST_DATA_SHA256 and len(text) == 5680
+    assert FIXTURE_TEXT == text.decode("utf-8")
+    assert variant(lambda data: None) == FIXTURE_TEXT  # every variant helper starts from this text
+    assert FakeConnector(raw_json=FIXTURE_TEXT).generate(_request()).raw_json == FIXTURE_TEXT
+
+
+@pytest.mark.parametrize("kind", rf.ITEM_KINDS)
+@pytest.mark.parametrize("count", [4, 5, 6])
+def test_st2_c1_boundaries(kind: str, count: int) -> None:
+    raw = sized(**{kind: count})
+    assert len(json.loads(raw)[kind]) == count
+    assert rf._c1(json.loads(raw)) is (count >= 5)
+    checks = rf.compatibility(raw.encode(), _results_or_none(raw.encode()))
+    assert {check for check, ok in checks.items() if not ok} == ({"C1", "C7"} if count == 4 else set())
+
+
+def test_st2_c1_eight_seven_seven() -> None:
+    raw = sized(flashcards=8, quiz=7, key_concepts=7)
+    assert rf._c1(json.loads(raw)) is True
+    checks = rf.compatibility(raw.encode(), _results_or_none(raw.encode()))
+    assert {check for check, ok in checks.items() if not ok} == set()
+
+
+def test_st3_minimum_constant() -> None:
+    from app.pipeline import stage5_gates
+
+    assert rf.MIN_ITEMS_PER_LIST == stage5_gates.MIN_ITEMS == 5
+
+
+@pytest.mark.parametrize("kind", rf.ITEM_KINDS)
+def test_st4_record_four_items_refused_by_gate3(paths: Paths, real_settings: Settings, kind: str) -> None:
+    fake = FakeConnector(raw_json=sized(**{kind: 4}))
+    console = Console("RECORD")
+    assert do_record(paths, console, settings_loader=lambda: real_settings, runner_builder=fake_builder(fake)) == rf.EXIT_PASS_FAILED
+    assert "pass failed: ai_output_invalid" in console.text and recorded(paths) == []
+
+
+def test_st5_record_eight_seven_seven(paths: Paths, real_settings: Settings) -> None:
+    raw = sized(flashcards=8, quiz=7, key_concepts=7)
+    console = Console("RECORD")
+    builder = fake_builder(FakeConnector(raw_json=raw))
+    assert do_record(paths, console, settings_loader=lambda: real_settings, runner_builder=builder) == rf.EXIT_OK
+    assert recorded(paths) == [CANDIDATE, METADATA]
+    meta = json.loads((paths.recordings / METADATA).read_bytes())
+    assert meta["item_counts"] == {"flashcards": 8, "quiz": 7, "key_concepts": 7}
+    assert meta["compatibility"] == dict.fromkeys(rf.CHECK_NAMES, True)
+    assert "FAIL" not in console.text
+
+
+@pytest.mark.parametrize("kind", rf.ITEM_KINDS)
+def test_st6_promote_four_items_refused(paths: Paths, kind: str) -> None:
+    raw = sized(**{kind: 4})
+    candidate = make_candidate(paths.recordings, raw)
+    before = paths.fixture.read_bytes()
+    console = Console(sha(raw.encode()))
+    assert do_promote(paths, console, candidate) == rf.EXIT_REFUSED
+    assert "fails the gates: ai_output_invalid" in console.text and paths.fixture.read_bytes() == before
+
+
+@pytest.mark.parametrize("counts", [(6, 6, 6), (8, 7, 7)], ids=["6-6-6", "8-7-7"])
+def test_st7_promote_larger_candidates(paths: Paths, counts: tuple[int, int, int]) -> None:
+    raw = sized(**dict(zip(rf.ITEM_KINDS, counts, strict=True))).encode()
+    candidate = make_candidate(paths.recordings, raw)
+    console = Console(sha(raw))
+    assert do_promote(paths, console, candidate) == rf.EXIT_OK
+    assert paths.fixture.read_bytes() == rf.canonical_bytes(json.loads(raw))
+    rf._demo_pass(DemoConnector(paths.fixture), SAMPLE_BYTES)
+    flashcards, quiz, concepts = counts
+    assert f"items: flashcards {flashcards}, quiz {quiz}, key_concepts {concepts}" in console.text
+
+
+def test_st9a_record_names_files_only(paths: Paths, real_settings: Settings, tmp_path: Path) -> None:
+    console = Console("RECORD")
+    builder = fake_builder(FakeConnector(raw_json=FIXTURE_TEXT))
+    assert do_record(paths, console, settings_loader=lambda: real_settings, runner_builder=builder) == rf.EXIT_OK
+    assert f"candidate written: {CANDIDATE}" in console.lines
+    assert f"metadata written: {METADATA}" in console.lines
+    assert "folder: backend/recordings/ (Git-ignored)" in console.lines
+    assert str(tmp_path) not in console.text and not ABSOLUTE_PATH.search(console.text), console.text
+
+
+def test_st9b_promote_names_file_only(paths: Paths, tmp_path: Path) -> None:
+    candidate = make_candidate(paths.recordings, CHANGED_RAW)
+    console = Console(sha(CHANGED_RAW.encode()))
+    assert do_promote(paths, console, candidate) == rf.EXIT_OK
+    assert "fixture replaced: demo-ai-output.json" in console.lines
+    assert str(tmp_path) not in console.text and not ABSOLUTE_PATH.search(console.text), console.text
+
+
+def test_st11_new_lines_are_private(paths: Paths, real_settings: Settings) -> None:
+    console = Console("RECORD")
+    builder = fake_builder(FakeConnector(raw_json=MARKER_RAW))
+    assert do_record(paths, console, settings_loader=lambda: real_settings, runner_builder=builder) == rf.EXIT_OK
+    candidate = paths.recordings / CANDIDATE
+    (paths.recordings / METADATA).unlink()
+    candidate.unlink()
+    candidate = make_candidate(paths.recordings, MARKER_RAW)
+    promote_console = Console(sha(MARKER_RAW.encode()))
+    assert do_promote(paths, promote_console, candidate) == rf.EXIT_OK
+    _no_leak([console.text, promote_console.text])
+
+
+def test_st12_promotion_closing_message(paths: Paths) -> None:
+    candidate = make_candidate(paths.recordings, CHANGED_RAW)
+    console = Console(sha(CHANGED_RAW.encode()))
+    assert do_promote(paths, console, candidate) == rf.EXIT_OK
+    assert console.lines[-2:] == [
+        "PROVENANCE.md and samples/demo-response.json are now out of date; the existing tests fail until Story 3.2",
+        "updates the provenance note and regenerates the envelope; Story 3.3 then verifies the envelope independently.",
+    ]
+    assert "until Stories 3.2 and 3.3 update them" not in console.text
+    assert any(line.startswith("new fixture SHA-256 (LF): ") for line in console.lines)
+
+
+def test_st29_metadata_counts_never_decide(paths: Paths) -> None:
+    raw = sized(flashcards=8, quiz=7, key_concepts=7).encode()
+    default = make_candidate(paths.recordings, raw)
+    assert json.loads(_meta_path(default).read_bytes())["item_counts"] == {"flashcards": 8, "quiz": 7, "key_concepts": 7}
+    candidate = make_candidate(paths.recordings, raw, item_counts={"flashcards": 5, "quiz": 5, "key_concepts": 5})
+    console = Console(sha(raw))
+    assert do_promote(paths, console, candidate) == rf.EXIT_OK
+    assert "items: flashcards 8, quiz 7, key_concepts 7" in console.text

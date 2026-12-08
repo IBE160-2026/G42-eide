@@ -611,6 +611,22 @@ const RECORDED = JSON.parse(RECORDED_TEXT) as { results: ValidatedResults };
 const FIXTURE_QUIZ = RECORDED.results.quiz;
 const DEMO_PDF = "http://127.0.0.1:8000/api/demo/sample.pdf";
 
+/** Data guards on the recorded envelope (Story 3.2 ST24): derived expectations need these. */
+const TEXT_PAGES = [1, 2, 3, 5, 6];
+
+function expectRecordedGuards(results: ValidatedResults): void {
+  for (const list of [results.flashcards, results.quiz, results.key_concepts]) {
+    expect(list.length).toBeGreaterThanOrEqual(5);
+  }
+  for (const entry of [results.summary, ...results.flashcards, ...results.quiz, ...results.key_concepts]) {
+    expect(entry.pages.length).toBeGreaterThan(0);
+    entry.pages.forEach((page, index) => {
+      expect(TEXT_PAGES).toContain(page);
+      if (index > 0) expect(page).toBeGreaterThan(entry.pages[index - 1]);
+    });
+  }
+}
+
 /**
  * The sequential focus order, computed (jsdom has no Tab-key navigation): focusable elements
  * in DOM order, excluding natively disabled ones, `tabindex="-1"` and anything inside `[hidden]`.
@@ -643,7 +659,7 @@ function selectTab(name: string): HTMLElement {
 }
 
 function selectQuiz(): HTMLElement {
-  return selectTab("Quiz (5)");
+  return selectTab(`Quiz (${FIXTURE_QUIZ.length})`);
 }
 
 // Flashcard helpers, named apart from the quiz helpers above.
@@ -667,15 +683,18 @@ function deckNav(name: "Forrige" | "Neste"): HTMLButtonElement {
 describe("demo S4 on the page: the quiz list", () => {
   setupDemoTest();
 
-  test("Quiz shows the fixture's five questions in order, five Vis svar toggles, every answer hidden (QP1)", async () => {
+  test("the recorded envelope meets the data guards the derived expectations need (ST24)", () => {
+    expectRecordedGuards(RECORDED.results);
+  });
+
+  test("Quiz shows the fixture's questions in order, one Vis svar toggle each, every answer hidden (QP1)", async () => {
     await showResults();
     selectQuiz();
     expect(panel("quiz").hidden).toBe(false);
     const items = listItems(quizList());
     expect(items.map((item) => question(item).textContent)).toEqual(FIXTURE_QUIZ.map((item) => item.question));
-    expect(items.map((item) => toggle(item).textContent)).toEqual(Array(5).fill("Vis svar"));
+    expect(items.map((item) => toggle(item).textContent)).toEqual(Array(FIXTURE_QUIZ.length).fill("Vis svar"));
     for (const item of items) expect(answer(item).hidden).toBe(true);
-    expect(FIXTURE_QUIZ.map((item) => item.pages)).toEqual([[3, 6], [6], [2], [6], [1]]);
   });
 
   test("each revealed answer is the fixture's answer with its links in the fixture's page order (QP2)", async () => {
@@ -695,7 +714,7 @@ describe("demo S4 on the page: the quiz list", () => {
         expect(link.getAttribute("target")).toBe("_blank");
         expect(link.getAttribute("rel")).toBe("noopener");
       }
-      // Scoped to the item: PDF-side 6 occurs in items 1, 2 and 4. Each name resolves to the
+      // Scoped to the item: a page may be cited by several items. Each name resolves to the
       // very link element at that position (identity, R267-03).
       expect(links).toHaveLength(fixture.pages.length);
       fixture.pages.forEach((page, k) => {
@@ -714,7 +733,7 @@ describe("demo S4 on the page: the quiz list", () => {
     fireEvent.click(toggle(listItems(listNode)[4]));
     expect(revealedNumbers(listNode)).toEqual([2, 5]);
 
-    selectTab("Flashkort (5)");
+    selectTab(`Flashkort (${RECORDED.results.flashcards.length})`);
     expect(panel("quiz").hidden).toBe(true);
     selectQuiz();
     expect(panel("quiz").hidden).toBe(false);
@@ -724,7 +743,7 @@ describe("demo S4 on the page: the quiz list", () => {
     quizTab.focus();
     fireEvent.keyDown(quizTab, { key: "ArrowLeft" });
     expect(panel("quiz").hidden).toBe(true);
-    expect(document.activeElement).toBe(screen.getByRole("tab", { name: "Flashkort (5)" }));
+    expect(document.activeElement).toBe(screen.getByRole("tab", { name: `Flashkort (${RECORDED.results.flashcards.length})` }));
     fireEvent.keyDown(document.activeElement as HTMLElement, { key: "ArrowRight" });
     expect(panel("quiz").hidden).toBe(false);
     expect(document.activeElement).toBe(quizTab);
@@ -737,7 +756,7 @@ describe("demo S4 on the page: the quiz list", () => {
     const tab = selectQuiz();
     const quizPanel = panel("quiz");
     const toggles = listItems(quizList()).map((item) => toggle(item));
-    expect(toggles).toHaveLength(5);
+    expect(toggles).toHaveLength(FIXTURE_QUIZ.length);
     // Element identity, position by position (R267-03).
     const expectOrder = (expected: HTMLElement[]) => {
       const actual = focusOrder(main());
@@ -748,7 +767,7 @@ describe("demo S4 on the page: the quiz list", () => {
     expectOrder([button, back, tab, quizPanel, ...toggles]);
     fireEvent.click(toggles[0]);
     const links = Array.from(answer(listItems(quizList())[0]).querySelectorAll<HTMLElement>("a.page-link"));
-    expect(links.map((link) => link.getAttribute("href"))).toEqual([`${DEMO_PDF}#page=3`, `${DEMO_PDF}#page=6`]);
+    expect(links.map((link) => link.getAttribute("href"))).toEqual(FIXTURE_QUIZ[0].pages.map((page) => `${DEMO_PDF}#page=${page}`));
     expectOrder([button, back, tab, quizPanel, toggles[0], ...links, ...toggles.slice(1)]);
   });
 
@@ -756,7 +775,7 @@ describe("demo S4 on the page: the quiz list", () => {
     await showResults();
     const quizPanel = panel("quiz");
     expect(quizPanel.hidden).toBe(true);
-    expect(listItems(quizList())).toHaveLength(5);
+    expect(listItems(quizList())).toHaveLength(FIXTURE_QUIZ.length);
     const order = focusOrder(main());
     const controls = Array.from(quizPanel.querySelectorAll<HTMLElement>("button, a"));
     expect(controls.length).toBeGreaterThan(0);
@@ -806,11 +825,11 @@ describe("demo S4 on the page: the quiz list", () => {
     );
   });
 
-  test("with Quiz selected: five h4 questions, all in the Quiz panel; the four h3 unchanged (QP9)", async () => {
+  test("with Quiz selected: one h4 per question, all in the Quiz panel; the four h3 unchanged (QP9)", async () => {
     await showResults();
     selectQuiz();
     const all = Array.from(document.querySelectorAll("h4"));
-    expect(all).toHaveLength(5);
+    expect(all).toHaveLength(FIXTURE_QUIZ.length);
     for (const heading of all) expect(heading.closest("#result-panel-quiz")).not.toBeNull();
     expect(screen.getAllByRole("heading", { level: 4 }).map((heading) => heading.textContent)).toEqual(
       FIXTURE_QUIZ.map((item) => item.question),
@@ -825,10 +844,10 @@ describe("demo S4 on the page: the quiz list", () => {
 
   test("the deck and the quiz keep their own state across tab switches (QP10)", async () => {
     await showResults();
-    selectTab("Flashkort (5)");
+    selectTab(`Flashkort (${RECORDED.results.flashcards.length})`);
     fireEvent.click(deckToggle());
     fireEvent.click(deckNav("Neste"));
-    expect(deckCounter().textContent).toBe("Kort 2 av 5");
+    expect(deckCounter().textContent).toBe(`Kort 2 av ${RECORDED.results.flashcards.length}`);
     expect(deckToggle().textContent).toBe("Vis svar");
 
     selectQuiz();
@@ -837,20 +856,118 @@ describe("demo S4 on the page: the quiz list", () => {
     expect(revealedNumbers(quizList())).toEqual([3]);
 
     for (let round = 1; round <= 2; round += 1) {
-      selectTab("Flashkort (5)");
-      expect(deckCounter().textContent, `round ${round}`).toBe("Kort 2 av 5");
+      selectTab(`Flashkort (${RECORDED.results.flashcards.length})`);
+      expect(deckCounter().textContent, `round ${round}`).toBe(`Kort 2 av ${RECORDED.results.flashcards.length}`);
       expect(deckToggle().textContent, `round ${round}`).toBe("Vis svar");
       expect(revealedNumbers(quizList()), `round ${round}`).toEqual([3]);
       selectQuiz();
       expect(revealedNumbers(quizList()), `round ${round}`).toEqual([3]);
-      expect(deckCounter().textContent, `round ${round}`).toBe("Kort 2 av 5");
+      expect(deckCounter().textContent, `round ${round}`).toBe(`Kort 2 av ${RECORDED.results.flashcards.length}`);
     }
 
-    selectTab("Flashkort (5)");
+    selectTab(`Flashkort (${RECORDED.results.flashcards.length})`);
     fireEvent.click(deckNav("Forrige"));
-    expect(deckCounter().textContent).toBe("Kort 1 av 5");
+    expect(deckCounter().textContent).toBe(`Kort 1 av ${RECORDED.results.flashcards.length}`);
     expect(deckToggle().textContent).toBe("Skjul svar");
     expect(deckAnswer().hidden).toBe(false);
     expect(revealedNumbers(quizList())).toEqual([3]);
+  });
+});
+
+/**
+ * A synthetic demo envelope (Story 3.2 DS7): sentinel texts, never AI output, independent of the
+ * recorded fixture; 8 flashcards, 8 quiz items and 8 key concepts with duplicate citation pages
+ * across items and multi-page items.
+ */
+function syntheticResults(): ValidatedResults {
+  const flashcardPages = [[2, 5], [3], [6], [1], [2], [5], [3, 6], [1, 2]];
+  const quizPages = [[6], [1], [6], [2, 5, 6], [3], [5], [1, 2], [3]];
+  const conceptPages = [[1], [2], [3, 6], [5], [2], [6], [1, 3], [5]];
+  return {
+    summary: { text: "SENTINEL-SUMMARY", pages: [1, 2, 3, 5, 6] },
+    flashcards: flashcardPages.map((pages, index) => ({
+      front: `SENTINEL-FRONT-${index + 1}`,
+      back: `SENTINEL-BACK-${index + 1}`,
+      pages,
+    })),
+    quiz: quizPages.map((pages, index) => ({
+      question: `SENTINEL-QUESTION-${index + 1}`,
+      answer: `SENTINEL-ANSWER-${index + 1}`,
+      pages,
+    })),
+    key_concepts: conceptPages.map((pages, index) => ({
+      term: `SENTINEL-KC-${index + 1}`,
+      explanation: `SENTINEL-EXPLANATION-${index + 1}`,
+      pages,
+    })),
+  };
+}
+
+function syntheticEnvelope(results: ValidatedResults = syntheticResults()): string {
+  return JSON.stringify({ mode: "demo", results, skipped_pages: [4] });
+}
+
+/** Demo S4 on the page with the synthetic envelope applied through the existing reply helper. */
+async function showSynthetic(results: ValidatedResults = syntheticResults()): Promise<void> {
+  await renderHome();
+  fireEvent.click(showExample());
+  await replyDemo(syntheticEnvelope(results));
+}
+
+// ---- synthetic envelopes (Story 3.2 ST21b, ST22b, ST23b) -----------------------------------------
+
+describe("demo S4 on the page with a synthetic envelope: the quiz list", () => {
+  setupDemoTest();
+
+  test("eight quiz items in order with eight toggles; revealing items 1 and 8 shows their answers (ST21b)", async () => {
+    const results = syntheticResults();
+    await showSynthetic(results);
+    selectTab("Quiz (8)");
+    const items = listItems(quizList());
+    expect(items.map((item) => question(item).textContent)).toEqual(results.quiz.map((item) => item.question));
+    expect(items.map((item) => toggle(item).textContent)).toEqual(Array(8).fill("Vis svar"));
+    fireEvent.click(toggle(items[0]));
+    fireEvent.click(toggle(items[7]));
+    expect(revealedNumbers(quizList())).toEqual([1, 8]);
+    for (const index of [0, 7]) {
+      expect(answer(items[index]).hidden).toBe(false);
+      expect((answer(items[index]).querySelector("p.quiz-item__answer-text") as HTMLElement).textContent).toBe(
+        results.quiz[index].answer,
+      );
+    }
+  });
+
+  test("page 6 cited by items 1 and 3: each revealed answer holds its own link, scoped to the item (ST22b)", async () => {
+    const results = syntheticResults();
+    expect(results.quiz[0].pages).toEqual([6]);
+    expect(results.quiz[2].pages).toEqual([6]);
+    await showSynthetic(results);
+    selectTab("Quiz (8)");
+    const items = listItems(quizList());
+    fireEvent.click(toggle(items[0]));
+    fireEvent.click(toggle(items[2]));
+    const first = within(answer(items[0])).getByRole("link", { name: "PDF-side 6, åpnes i ny fane" });
+    const third = within(answer(items[2])).getByRole("link", { name: "PDF-side 6, åpnes i ny fane" });
+    expect(first).not.toBe(third);
+    expect(first.closest("li")).toBe(items[0]);
+    expect(third.closest("li")).toBe(items[2]);
+    expect(within(answer(items[0])).getAllByRole("link")).toEqual([first]);
+    expect(within(answer(items[2])).getAllByRole("link")).toEqual([third]);
+  });
+
+  test("an item citing pages 2, 5 and 6 has three links in that order in its answer (ST23b)", async () => {
+    const results = syntheticResults();
+    expect(results.quiz[3].pages).toEqual([2, 5, 6]);
+    await showSynthetic(results);
+    selectTab("Quiz (8)");
+    const item = listItems(quizList())[3];
+    fireEvent.click(toggle(item));
+    const region = answer(item);
+    expect(within(region).getAllByRole("link")).toEqual(
+      [2, 5, 6].map((page) => within(region).getByRole("link", { name: `PDF-side ${page}, åpnes i ny fane` })),
+    );
+    expect(Array.from(region.querySelectorAll("a")).map((link) => link.getAttribute("href"))).toEqual(
+      [2, 5, 6].map((page) => `${DEMO_PDF}#page=${page}`),
+    );
   });
 });

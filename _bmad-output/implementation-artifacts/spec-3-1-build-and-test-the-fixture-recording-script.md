@@ -2,7 +2,7 @@
 title: 'Story 3.1: Build and test the fixture-recording script'
 type: 'feature'
 created: '2026-12-05'
-status: 'ready-for-dev'
+status: 'done'
 route: 'dispatch'
 review_loop_iteration: 2
 context:
@@ -18,7 +18,7 @@ context:
 
 <!-- Frozen at Checkpoint 391 (G0). The frozen block runs from "## Intent" up to, not including, the line "<!-- End of the proposed frozen block. -->"; SHA-256 01eb6c9788f0ba67ee0167998f247ffa32d06293150bcbb6e6725dee82d6f2c0 (LF-normalised lines joined with LF). -->
 
-> **Status:** revision 3 approved and frozen at G0, Checkpoint 391 (2026-12-05); `ready-for-dev`. Base: `main` at `4c2f475` (Story 2.11 merged); branch `story/3-1-build-and-test-the-fixture-recording-script` at `6249f8f` (Story 2.11 and Epic 2 closeout, not pushed). Decisions Q1–Q10 approved at Checkpoint 386; QA1–QA5 approved at Checkpoint 387; review findings R387-01 to R387-15 resolved in revision 2 (Checkpoint 388) and R389-01 to R389-08 in revision 3 (see "Review log"). Erratum E1, approved at Checkpoint 395 (2026-12-06), supersedes three proxy descriptions and two T27 expected-result parentheses; see "Erratum E1" at the end of this file.
+> **Status:** revision 3 approved and frozen at G0, Checkpoint 391 (2026-12-05); `done` since Checkpoint 409 (2026-12-06), merged into `main` via PR #65 as `f03a4b6`. Base: `main` at `4c2f475` (Story 2.11 merged); branch `story/3-1-build-and-test-the-fixture-recording-script` at `6249f8f` (Story 2.11 and Epic 2 closeout, not pushed). Decisions Q1–Q10 approved at Checkpoint 386; QA1–QA5 approved at Checkpoint 387; review findings R387-01 to R387-15 resolved in revision 2 (Checkpoint 388) and R389-01 to R389-08 in revision 3 (see "Review log"). Erratum E1, approved at Checkpoint 395 (2026-12-06), supersedes three proxy descriptions and two T27 expected-result parentheses; see "Erratum E1" at the end of this file.
 
 ## Intent
 
@@ -482,3 +482,20 @@ Evidence tags: [A] automated or inspected by Claude Code. Every verification ran
 - **Frontend regression (Checkpoint 401) [A]:** `npm test` 41 files and 1,425 tests passed; `npm run build` compiled, TypeScript passed, 0 warnings. The local build loaded `frontend/.env.local` (contents not read); it regenerated the Git-ignored `frontend/.next/` and `frontend/next-env.d.ts`. Still valid: no frontend file or dependency changed since.
 - **Traceability:** RF1–RF28 implemented and tested; RF30 recorded (F1, F2 in `issues.md`); RF31 complete (M1–M7, V1, V2). T41 and RF29 are satisfied locally (backend and frontend); the green pull-request CI, including the four symbolic-link cases on Linux, is outstanding. Follow-up outside the allowlist: the proxy patch in `backend/tests/test_real_connector.py:152` (registered in `issues.md`).
 - **Evidence (scratchpad):** `cp404_results.json` and `cp404_reports/` (21 reports), `cp404_full_backend.xml`/`.log`, `cp403_targeted.log`, `cp403_detects.xml`, `cp401_npm_test.log`, `cp401_npm_build.log`; historical `cp399_results.json`, `cp400_results.json` and their reports.
+
+## Merge and CI record (Checkpoint 409, 2026-12-06)
+
+- **Pull request:** [PR #65](https://github.com/IBE160-2026/G42-eide/pull/65), three commits (`6249f8f` Story 2.11 and Epic 2 closeout, `b93057c` specification freeze, `f946d00` implementation), 10 files, +3,282/−9. Implementation commit `f946d003fcc2c33f9e978a078cd538cecffafb87`.
+- **Merge:** `f03a4b64790c67a636d9c4922b3b1a9b4c860ac1` (2026-12-06T21:08:21Z), parents `4c2f475` and `f946d00`; its tree equals the implementation commit's tree.
+- **CI run 47700704299** (`pull_request`, head `f946d00`), both jobs on `ubuntu-latest` [A, from the job logs]:
+  - **Frontend (job 146243859671):** `npm ci`, `npm test` and `npm run build` passed; 41 test files and 1,425 tests passed; compiled successfully; TypeScript passed; 3 static pages generated.
+  - **Backend (job 146243859906):** Linux, Python 3.13.7, pytest 9.1.1; 2,183 collected; 2,181 passed, 2 skipped; no failures or errors.
+- **Symbolic-link cases on Linux:** the committed tests contain exactly six tests that can skip: the four symbolic-link cases (skipped only when `os.symlink` fails) and the two Windows-only junction cases (`skipif(sys.platform != "win32")`). CI ran the whole suite (`uv run pytest`, no selection; 2,183 collected, as locally). With exactly two skips, those are the junction tests, so `test_t37_recordings_folder_symlink`, `test_t37_samples_folder_linked[symlink]`, `test_t37_candidate_symlink` and `test_t37_fixture_symlink` ran and passed. This is an inference from the committed test inventory and the CI summary line, not individual test-name evidence.
+- **Complete:** T41 and RF29 (local suites and green pull-request CI), RF31 (M1–M7, V1, V2). The local verification record above, including the four Windows skips and the `frontend/.env.local` disclosure, is unchanged.
+- **Status:** Story 3.1 `done`. No paid fixture recording or promotion has been made; that is Story 3.2. Open follow-ups: F1, F2 and the proxy patch in `backend/tests/test_real_connector.py:152` (`issues.md`).
+
+<!-- Amendment A1 begins -->
+## Story 3.2 amendments: pointer (appended 2026-12-08)
+
+Amendments **A1** (minimum item counts: C1 accepts at least 5 items in each list, no maximum), **A2** (normal-outcome output names files only) and **A5** (the Story 3.1 tests use a frozen test-data copy of the temporary fixture as their base) supersede specific quoted text of this specification, for promotions and tests from Story 3.2 on. They are authoritative only in `_bmad-output/implementation-artifacts/spec-3-2-record-and-review-the-final-demo-fixture.md` (section "Amendments", frozen at G0, Checkpoint 419, 2026-12-07). This specification's frozen block (`01eb6c97…`), Erratum E1 (`10a4314f…`) and every record above are unchanged and remain the record of Story 3.1's verification at `f946d00`. Under A5-3, the change of `test_provenance` is Story 3.2's own obligation (AC6, SR21).
+<!-- Amendment A1 ends -->

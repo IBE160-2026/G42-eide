@@ -392,6 +392,22 @@ describe("ResultTabs with key concepts (D4)", () => {
 const RECORDED = JSON.parse(RECORDED_TEXT) as { results: ValidatedResults };
 const FIXTURE_PAGES = RECORDED.results.key_concepts.map((concept) => concept.pages);
 
+/** Data guards on the recorded envelope (Story 3.2 ST24): derived expectations need these. */
+const TEXT_PAGES = [1, 2, 3, 5, 6];
+
+function expectRecordedGuards(results: ValidatedResults): void {
+  for (const list of [results.flashcards, results.quiz, results.key_concepts]) {
+    expect(list.length).toBeGreaterThanOrEqual(5);
+  }
+  for (const entry of [results.summary, ...results.flashcards, ...results.quiz, ...results.key_concepts]) {
+    expect(entry.pages.length).toBeGreaterThan(0);
+    entry.pages.forEach((page, index) => {
+      expect(TEXT_PAGES).toContain(page);
+      if (index > 0) expect(page).toBeGreaterThan(entry.pages[index - 1]);
+    });
+  }
+}
+
 /**
  * The sequential focus order, computed (jsdom has no Tab-key navigation): focusable elements
  * in DOM order, excluding natively disabled ones, `tabindex="-1"` and anything inside `[hidden]`.
@@ -434,17 +450,20 @@ function selectKeyConcepts(): HTMLElement {
 describe("demo S4 on the page: the key concepts and their page links", () => {
   setupDemoTest();
 
+  test("the recorded envelope meets the data guards the derived expectations need (ST24)", () => {
+    expectRecordedGuards(RECORDED.results);
+  });
+
   test("the fixture's key concepts, in order, in the visible Nøkkelbegreper panel (KP1)", async () => {
     await showResults();
     selectKeyConcepts();
     expect(panel("key-concepts").hidden).toBe(false);
     const all = conceptItems();
-    expect(all).toHaveLength(5);
+    expect(all).toHaveLength(RECORDED.results.key_concepts.length);
     expect(all.map((item) => term(item).textContent)).toEqual(RECORDED.results.key_concepts.map((c) => c.term));
     expect(all.map((item) => explanation(item).textContent)).toEqual(
       RECORDED.results.key_concepts.map((c) => c.explanation),
     );
-    expect(FIXTURE_PAGES).toEqual([[1], [2], [3, 6], [5], [2]]);
   });
 
   test("with the base URL empty, each concept links to its pages of the sample PDF (KP2)", async () => {
@@ -461,11 +480,11 @@ describe("demo S4 on the page: the key concepts and their page links", () => {
     }
   });
 
-  test("five list items; each item's links carry its own page names; page 2 occurs twice (KP3)", async () => {
+  test("one list item per concept; each item's links carry its own page names; a page has one link per citing concept (KP3)", async () => {
     await showResults();
     selectKeyConcepts();
     const listItems = within(panel("key-concepts")).getAllByRole("listitem");
-    expect(listItems).toHaveLength(5);
+    expect(listItems).toHaveLength(FIXTURE_PAGES.length);
     listItems.forEach((item, index) => {
       // The item's links in DOM order are exactly its pages' named links, in page order.
       const links = within(item).getAllByRole("link");
@@ -475,17 +494,17 @@ describe("demo S4 on the page: the key concepts and their page links", () => {
       );
     });
     const inPanel = within(panel("key-concepts"));
-    expect(inPanel.getAllByRole("link", { name: "PDF-side 2, åpnes i ny fane" })).toHaveLength(2);
-    for (const page of [1, 3, 5, 6]) {
-      expect(inPanel.getAllByRole("link", { name: `PDF-side ${page}, åpnes i ny fane` })).toHaveLength(1);
+    for (const page of Array.from(new Set(FIXTURE_PAGES.flat()))) {
+      const citing = FIXTURE_PAGES.filter((pages) => pages.includes(page)).length;
+      expect(inPanel.getAllByRole("link", { name: `PDF-side ${page}, åpnes i ny fane` })).toHaveLength(citing);
     }
   });
 
-  test("focus order: Vis eksempel, Tilbake til start, the Nøkkelbegreper tab, the panel, then its six links (KP4)", async () => {
+  test("focus order: Vis eksempel, Tilbake til start, the Nøkkelbegreper tab, the panel, then its links (KP4)", async () => {
     const button = await showResults();
     const tab = selectKeyConcepts();
     const links = conceptLinks();
-    expect(links).toHaveLength(6);
+    expect(links).toHaveLength(FIXTURE_PAGES.flat().length);
     expect(focusOrder(main())).toEqual([
       button,
       screen.getByRole("button", { name: "Tilbake til start" }),
@@ -499,7 +518,7 @@ describe("demo S4 on the page: the key concepts and their page links", () => {
     await showResults();
     expect(panel("key-concepts").hidden).toBe(true);
     const order = focusOrder(main());
-    expect(conceptLinks()).toHaveLength(6);
+    expect(conceptLinks()).toHaveLength(FIXTURE_PAGES.flat().length);
     for (const link of conceptLinks()) {
       expect(link.closest("[hidden]")).toBe(panel("key-concepts"));
       expect(order).not.toContain(link);
@@ -537,9 +556,9 @@ describe("demo S4 on the page: the key concepts and their page links", () => {
     const fetches = currentFake().fetchMock.mock.calls.length;
     tab.focus();
     fireEvent.keyDown(tab, { key: "ArrowRight" });
-    expect(screen.getByRole("tab", { name: "Flashkort (5)" }).getAttribute("aria-selected")).toBe("true");
+    expect(screen.getByRole("tab", { name: `Flashkort (${RECORDED.results.flashcards.length})` }).getAttribute("aria-selected")).toBe("true");
     expect(panel("key-concepts").hidden).toBe(true);
-    fireEvent.keyDown(screen.getByRole("tab", { name: "Flashkort (5)" }), { key: "ArrowLeft" });
+    fireEvent.keyDown(screen.getByRole("tab", { name: `Flashkort (${RECORDED.results.flashcards.length})` }), { key: "ArrowLeft" });
     expect(tab.getAttribute("aria-selected")).toBe("true");
     expect(panel("key-concepts").querySelector("ul.key-concepts")).toBe(list);
     expect(conceptItems().map((item) => term(item).textContent)).toEqual(
@@ -547,5 +566,93 @@ describe("demo S4 on the page: the key concepts and their page links", () => {
     );
     expect(demoRequests()).toHaveLength(requests);
     expect(currentFake().fetchMock.mock.calls.length).toBe(fetches);
+  });
+});
+
+/**
+ * A synthetic demo envelope (Story 3.2 DS7): sentinel texts, never AI output, independent of the
+ * recorded fixture; 8 flashcards, 8 quiz items and 8 key concepts with duplicate citation pages
+ * across items and multi-page items.
+ */
+function syntheticResults(): ValidatedResults {
+  const flashcardPages = [[2, 5], [3], [6], [1], [2], [5], [3, 6], [1, 2]];
+  const quizPages = [[6], [1], [6], [2, 5, 6], [3], [5], [1, 2], [3]];
+  const conceptPages = [[1], [2], [3, 6], [5], [2], [6], [1, 3], [5]];
+  return {
+    summary: { text: "SENTINEL-SUMMARY", pages: [1, 2, 3, 5, 6] },
+    flashcards: flashcardPages.map((pages, index) => ({
+      front: `SENTINEL-FRONT-${index + 1}`,
+      back: `SENTINEL-BACK-${index + 1}`,
+      pages,
+    })),
+    quiz: quizPages.map((pages, index) => ({
+      question: `SENTINEL-QUESTION-${index + 1}`,
+      answer: `SENTINEL-ANSWER-${index + 1}`,
+      pages,
+    })),
+    key_concepts: conceptPages.map((pages, index) => ({
+      term: `SENTINEL-KC-${index + 1}`,
+      explanation: `SENTINEL-EXPLANATION-${index + 1}`,
+      pages,
+    })),
+  };
+}
+
+function syntheticEnvelope(results: ValidatedResults = syntheticResults()): string {
+  return JSON.stringify({ mode: "demo", results, skipped_pages: [4] });
+}
+
+/** Demo S4 on the page with the synthetic envelope applied through the existing reply helper. */
+async function showSynthetic(results: ValidatedResults = syntheticResults()): Promise<void> {
+  await renderHome();
+  fireEvent.click(showExample());
+  await replyDemo(syntheticEnvelope(results));
+}
+
+// ---- synthetic envelopes (Story 3.2 ST21c, ST22a, ST23a) -----------------------------------------
+
+function linkHrefs(root: Element): (string | null)[] {
+  return Array.from(root.querySelectorAll("a")).map((link) => link.getAttribute("href"));
+}
+
+describe("demo S4 on the page with a synthetic envelope: the key concepts", () => {
+  setupDemoTest();
+
+  test("eight key concepts are rendered in order, each with its own links (ST21c)", async () => {
+    const results = syntheticResults();
+    await showSynthetic(results);
+    selectKeyConcepts();
+    const items = conceptItems();
+    expect(items.map((item) => term(item).textContent)).toEqual(results.key_concepts.map((c) => c.term));
+    expect(items.map((item) => explanation(item).textContent)).toEqual(results.key_concepts.map((c) => c.explanation));
+    expect(items.map(linkHrefs)).toEqual(
+      results.key_concepts.map((c) => c.pages.map((page) => `http://127.0.0.1:8000/api/demo/sample.pdf#page=${page}`)),
+    );
+  });
+
+  test("page 2 cited by concepts 2 and 5 gives two links, each inside its own item, in item order (ST22a)", async () => {
+    const results = syntheticResults();
+    expect(results.key_concepts.map((c, index) => (c.pages.includes(2) ? index : -1)).filter((i) => i >= 0)).toEqual([1, 4]);
+    await showSynthetic(results);
+    selectKeyConcepts();
+    const items = conceptItems();
+    const links = within(panel("key-concepts")).getAllByRole("link", { name: "PDF-side 2, åpnes i ny fane" });
+    expect(links).toHaveLength(2);
+    expect(links[0].closest("li.key-concept")).toBe(items[1]);
+    expect(links[1].closest("li.key-concept")).toBe(items[4]);
+    expect(within(items[1]).getAllByRole("link")).toEqual([links[0]]);
+    expect(within(items[4]).getAllByRole("link")).toEqual([links[1]]);
+  });
+
+  test("a concept citing pages 3 and 6 has two links in that order, both in the item (ST23a)", async () => {
+    const results = syntheticResults();
+    expect(results.key_concepts[2].pages).toEqual([3, 6]);
+    await showSynthetic(results);
+    selectKeyConcepts();
+    const item = conceptItems()[2];
+    expect(within(item).getAllByRole("link")).toEqual([
+      within(item).getByRole("link", { name: "PDF-side 3, åpnes i ny fane" }),
+      within(item).getByRole("link", { name: "PDF-side 6, åpnes i ny fane" }),
+    ]);
   });
 });

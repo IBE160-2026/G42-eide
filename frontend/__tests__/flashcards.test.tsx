@@ -514,6 +514,22 @@ describe("ResultTabs with the flashcard deck (D8)", () => {
 const RECORDED = JSON.parse(RECORDED_TEXT) as { results: ValidatedResults };
 const FIXTURE_CARDS = RECORDED.results.flashcards;
 
+/** Data guards on the recorded envelope (Story 3.2 ST24): derived expectations need these. */
+const TEXT_PAGES = [1, 2, 3, 5, 6];
+
+function expectRecordedGuards(results: ValidatedResults): void {
+  for (const list of [results.flashcards, results.quiz, results.key_concepts]) {
+    expect(list.length).toBeGreaterThanOrEqual(5);
+  }
+  for (const entry of [results.summary, ...results.flashcards, ...results.quiz, ...results.key_concepts]) {
+    expect(entry.pages.length).toBeGreaterThan(0);
+    entry.pages.forEach((page, index) => {
+      expect(TEXT_PAGES).toContain(page);
+      if (index > 0) expect(page).toBeGreaterThan(entry.pages[index - 1]);
+    });
+  }
+}
+
 /**
  * The sequential focus order, computed (jsdom has no Tab-key navigation): focusable elements
  * in DOM order, excluding natively disabled ones, `tabindex="-1"` and anything inside `[hidden]`.
@@ -540,7 +556,7 @@ async function showResults(): Promise<HTMLElement> {
 }
 
 function selectFlashcards(): HTMLElement {
-  const tab = screen.getByRole("tab", { name: "Flashkort (5)" });
+  const tab = screen.getByRole("tab", { name: `Flashkort (${FIXTURE_CARDS.length})` });
   fireEvent.click(tab);
   return tab;
 }
@@ -548,15 +564,19 @@ function selectFlashcards(): HTMLElement {
 describe("demo S4 on the page: the flashcard deck", () => {
   setupDemoTest();
 
-  test("Flashkort shows Kort 1 av 5, the fixture's first term and a hidden answer (FP1)", async () => {
+  test("the recorded envelope meets the data guards the derived expectations need (ST24)", () => {
+    expectRecordedGuards(RECORDED.results);
+    expect(FIXTURE_CARDS.length).toBeGreaterThanOrEqual(3); // FP5 navigates to the third card
+  });
+
+  test("Flashkort shows the first card's counter, the fixture's first term and a hidden answer (FP1)", async () => {
     await showResults();
     selectFlashcards();
     const deckPanel = panel("flashcards");
     expect(deckPanel.hidden).toBe(false);
-    expect(counter(deckPanel).textContent).toBe("Kort 1 av 5");
+    expect(counter(deckPanel).textContent).toBe(`Kort 1 av ${FIXTURE_CARDS.length}`);
     expect(term(deckPanel).textContent).toBe(FIXTURE_CARDS[0].front);
     expect(answer(deckPanel).hidden).toBe(true);
-    expect(FIXTURE_CARDS.map((card) => card.pages)).toEqual([[2], [3], [3], [6], [5]]);
   });
 
   test("Neste and Forrige step through the fixture in order, keeping focus; the ends are aria-disabled (FP2)", async () => {
@@ -566,14 +586,14 @@ describe("demo S4 on the page: the flashcard deck", () => {
     const next = navButton(deckPanel, "Neste");
     const previous = navButton(deckPanel, "Forrige");
     next.focus();
-    for (let n = 2; n <= 5; n += 1) {
+    for (let n = 2; n <= FIXTURE_CARDS.length; n += 1) {
       fireEvent.click(next);
       expect(term(deckPanel).textContent).toBe(FIXTURE_CARDS[n - 1].front);
       expect(document.activeElement).toBe(next);
     }
     expect(next.getAttribute("aria-disabled")).toBe("true");
     previous.focus();
-    for (let n = 4; n >= 1; n -= 1) {
+    for (let n = FIXTURE_CARDS.length - 1; n >= 1; n -= 1) {
       fireEvent.click(previous);
       expect(term(deckPanel).textContent).toBe(FIXTURE_CARDS[n - 1].front);
       expect(document.activeElement).toBe(previous);
@@ -615,9 +635,11 @@ describe("demo S4 on the page: the flashcard deck", () => {
     const back = screen.getByRole("button", { name: "Tilbake til start" });
     expect(focusOrder(main())).toEqual([button, back, tab, deckPanel, showAnswer, previous, next]);
     fireEvent.click(showAnswer);
-    const link = answer(deckPanel).querySelector("a.page-link") as HTMLElement;
-    expect(link).not.toBeNull();
-    expect(focusOrder(main())).toEqual([button, back, tab, deckPanel, showAnswer, link, previous, next]);
+    const links = Array.from(answer(deckPanel).querySelectorAll<HTMLElement>("a.page-link"));
+    expect(links.map((link) => link.getAttribute("href"))).toEqual(
+      FIXTURE_CARDS[0].pages.map((page) => `http://127.0.0.1:8000/api/demo/sample.pdf#page=${page}`),
+    );
+    expect(focusOrder(main())).toEqual([button, back, tab, deckPanel, showAnswer, ...links, previous, next]);
   });
 
   test("after switching to Quiz and back, the current card and its revealed answer are kept (FP5)", async () => {
@@ -628,11 +650,11 @@ describe("demo S4 on the page: the flashcard deck", () => {
     fireEvent.click(navButton(deckPanel, "Neste"));
     fireEvent.click(toggle(deckPanel));
     const deckNode = deckPanel.querySelector(".flashcard-deck");
-    fireEvent.click(screen.getByRole("tab", { name: "Quiz (5)" }));
+    fireEvent.click(screen.getByRole("tab", { name: `Quiz (${RECORDED.results.quiz.length})` }));
     expect(deckPanel.hidden).toBe(true);
     selectFlashcards();
     expect(deckPanel.querySelector(".flashcard-deck")).toBe(deckNode);
-    expect(counter(deckPanel).textContent).toBe("Kort 3 av 5");
+    expect(counter(deckPanel).textContent).toBe(`Kort 3 av ${FIXTURE_CARDS.length}`);
     expect(toggle(deckPanel).textContent).toBe("Skjul svar");
     expect(answer(deckPanel).hidden).toBe(false);
   });
@@ -642,7 +664,7 @@ describe("demo S4 on the page: the flashcard deck", () => {
     const deckPanel = panel("flashcards");
     expect(deckPanel.hidden).toBe(true);
     expect(counter(deckPanel)).not.toBeNull();
-    expect(counter(deckPanel).textContent).toBe("Kort 1 av 5");
+    expect(counter(deckPanel).textContent).toBe(`Kort 1 av ${FIXTURE_CARDS.length}`);
     const order = focusOrder(main());
     for (const element of Array.from(deckPanel.querySelectorAll<HTMLElement>("button, a"))) {
       expect(order).not.toContain(element);
@@ -684,6 +706,75 @@ describe("demo S4 on the page: the flashcard deck", () => {
     vi.stubEnv("NEXT_PUBLIC_API_BASE_URL", "http://localhost:9000");
     await showResults();
     const hrefs = Array.from(panel("flashcards").querySelectorAll("a")).map((link) => link.getAttribute("href"));
-    expect(hrefs).toEqual(["http://localhost:9000/api/demo/sample.pdf#page=2"]);
+    expect(hrefs).toEqual(FIXTURE_CARDS[0].pages.map((page) => `http://localhost:9000/api/demo/sample.pdf#page=${page}`));
+  });
+});
+
+/**
+ * A synthetic demo envelope (Story 3.2 DS7): sentinel texts, never AI output, independent of the
+ * recorded fixture; 8 flashcards, 8 quiz items and 8 key concepts with duplicate citation pages
+ * across items and multi-page items.
+ */
+function syntheticResults(): ValidatedResults {
+  const flashcardPages = [[2, 5], [3], [6], [1], [2], [5], [3, 6], [1, 2]];
+  const quizPages = [[6], [1], [6], [2, 5, 6], [3], [5], [1, 2], [3]];
+  const conceptPages = [[1], [2], [3, 6], [5], [2], [6], [1, 3], [5]];
+  return {
+    summary: { text: "SENTINEL-SUMMARY", pages: [1, 2, 3, 5, 6] },
+    flashcards: flashcardPages.map((pages, index) => ({
+      front: `SENTINEL-FRONT-${index + 1}`,
+      back: `SENTINEL-BACK-${index + 1}`,
+      pages,
+    })),
+    quiz: quizPages.map((pages, index) => ({
+      question: `SENTINEL-QUESTION-${index + 1}`,
+      answer: `SENTINEL-ANSWER-${index + 1}`,
+      pages,
+    })),
+    key_concepts: conceptPages.map((pages, index) => ({
+      term: `SENTINEL-KC-${index + 1}`,
+      explanation: `SENTINEL-EXPLANATION-${index + 1}`,
+      pages,
+    })),
+  };
+}
+
+function syntheticEnvelope(results: ValidatedResults = syntheticResults()): string {
+  return JSON.stringify({ mode: "demo", results, skipped_pages: [4] });
+}
+
+/** Demo S4 on the page with the synthetic envelope applied through the existing reply helper. */
+async function showSynthetic(results: ValidatedResults = syntheticResults()): Promise<void> {
+  await renderHome();
+  fireEvent.click(showExample());
+  await replyDemo(syntheticEnvelope(results));
+}
+
+// ---- synthetic envelopes (Story 3.2 ST21a) ------------------------------------------------------
+
+describe("demo S4 on the page with a synthetic envelope: eight flashcards", () => {
+  setupDemoTest();
+
+  test("the counter, Neste and Forrige run through all eight cards in order; both ends are aria-disabled (ST21a)", async () => {
+    const results = syntheticResults();
+    await showSynthetic(results);
+    const tab = screen.getByRole("tab", { name: "Flashkort (8)" });
+    fireEvent.click(tab);
+    const deckPanel = panel("flashcards");
+    const next = navButton(deckPanel, "Neste");
+    const previous = navButton(deckPanel, "Forrige");
+    expect(previous.getAttribute("aria-disabled")).toBe("true");
+    for (let n = 1; n <= 8; n += 1) {
+      if (n > 1) fireEvent.click(next);
+      expect(counter(deckPanel).textContent).toBe(`Kort ${n} av 8`);
+      expect(term(deckPanel).textContent).toBe(results.flashcards[n - 1].front);
+    }
+    expect(next.getAttribute("aria-disabled")).toBe("true");
+    for (let n = 7; n >= 1; n -= 1) {
+      fireEvent.click(previous);
+      expect(counter(deckPanel).textContent).toBe(`Kort ${n} av 8`);
+      expect(term(deckPanel).textContent).toBe(results.flashcards[n - 1].front);
+    }
+    expect(previous.getAttribute("aria-disabled")).toBe("true");
   });
 });
