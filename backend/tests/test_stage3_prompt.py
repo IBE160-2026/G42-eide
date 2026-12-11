@@ -400,6 +400,58 @@ def test_pdf_pages_are_listed_in_ascending_order() -> None:
     assert "The supplied page numbers are: 1, 3, 4." in request.system
 
 
+def test_pdf_page_rules_are_the_same_in_both_output_languages() -> None:
+    """FR-4.5: page references work the same whatever the output language (Story 3.4)."""
+    extracted = pdf_doc(
+        text='<page number="1">\nEn\n</page>\n<page number="3">\nTre\n</page>\n'
+        '<page number="4">\nFire\n</page>',
+        pages=(1, 3, 4),
+    )
+    expected_page_rules = "\n".join(
+        [
+            "Page references",
+            '- The document is a PDF. Its text is divided into <page number="N"> sections,'
+            " numbered by position in the PDF.",
+            "- The supplied page numbers are: 1, 3, 4. Never use any other page number.",
+            '- In every "pages" array, list only supplied pages whose text genuinely supports'
+            " that content.",
+            "- In summary.pages, list the supplied pages that support the summary.",
+            "- Every flashcard, quiz item and key concept must cite the supplied page or pages"
+            " that support it. Leave out any item that no supplied page supports.",
+        ]
+    )
+    language_lines = {
+        "nb": "the quiz and the key concepts in Norwegian Bokmål.",
+        "en": "the quiz and the key concepts in English.",
+    }
+    requests = {
+        language: build_request(extracted, inputs(output_language=language))
+        for language in ("nb", "en")
+    }
+    for language, request in requests.items():
+        other = "en" if language == "nb" else "nb"
+        # The requested output language is really in effect.
+        assert language_lines[language] in request.system
+        assert language_lines[other] not in request.system
+        # The page-reference section is exactly the expected one, in both languages.
+        sections = [s for s in request.system.split("\n\n") if s.startswith("Page references")]
+        assert sections == [expected_page_rules]
+        for fragment in PDF_RULE_FRAGMENTS:
+            assert request.system.count(fragment) == 1
+        assert "no reliable page numbers" not in request.system
+        # The page-marked document block does not depend on the language.
+        assert request.document_block == (
+            '<document kind="pdf">\n<page number="1">\nEn\n</page>\n'
+            '<page number="3">\nTre\n</page>\n<page number="4">\nFire\n</page>\n</document>'
+        )
+    # Apart from the language name, the prompts are identical: no page rule elsewhere in
+    # the prompt depends on the output language.
+    assert requests["nb"].system != requests["en"].system
+    assert (
+        requests["nb"].system.replace("Norwegian Bokmål", "English") == requests["en"].system
+    )
+
+
 def test_plain_text_pages_stay_empty() -> None:
     request = build_request(text_doc(), inputs())
     assert "- The document is plain text and has no reliable page numbers." in request.system
