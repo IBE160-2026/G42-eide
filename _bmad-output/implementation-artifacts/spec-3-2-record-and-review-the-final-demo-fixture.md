@@ -2,7 +2,7 @@
 title: 'Story 3.2: Record and review the final demo fixture'
 type: 'feature'
 created: '2026-12-07'
-status: 'ready-for-dev'
+status: 'done'
 route: 'dispatch'
 review_loop_iteration: 4
 context:
@@ -21,7 +21,7 @@ context:
 
 <!-- Frozen at Checkpoint 419 (G0). The frozen block runs from "## Intent" up to, not including, the line "<!-- End of the proposed frozen block. -->"; SHA-256 6725efd1e072cbf5d8d1a4dbc8d3b3a17d44563953518908ab3ef2495716812c (LF-normalised lines joined with LF). -->
 
-> **Status:** revision 5, with the Checkpoint 418 update and the Checkpoint 419 CR-1 amendment, approved and frozen at G0, Checkpoint 419 (2026-12-07); `ready-for-dev`. G-U1 approved at Checkpoint 418 (allowed with conditions, A.7); CR-1 approved and resolved at Checkpoint 419; A5 and UG1 approved at Checkpoint 416; KR approved at Checkpoint 415. Revision 1 (Checkpoint 413, `587d089e…`) was reviewed as R413-01 to R413-20; revision 2 (Checkpoint 414, `a311b6ca…`) as R414-01 to R414-12; revision 3 (Checkpoint 415, `6bff87c8…`) as R415-01 to R415-15; revision 4 (Checkpoint 416, `b1e2ab2c…`) as R416-01 to R416-04; revision 5 (Checkpoint 417, `bb3c6b91…`) by a targeted verification (B-1 to B-3), technically accepted at Checkpoint 418 ("Review log", "Freeze record"). `review_loop_iteration` follows the project convention revision − 1 and stays 4. Base: `main` at `f03a4b6` (Story 3.1 merged, PR #65); branch `story/3-2-record-and-review-the-final-demo-fixture` at `32b14f5` (Story 3.1 closeout). G0 authorizes the freeze only; nothing in this specification by itself authorizes implementation, provider contact, spending, a recording, a promotion, a retry, a commit or a push.
+> **Status:** revision 5, with the Checkpoint 418 update and the Checkpoint 419 CR-1 amendment, approved and frozen at G0, Checkpoint 419 (2026-12-07); `done` since Checkpoint 433 (2026-12-08), merged into `main` via PR #66 as `7de9ef4`. G-U1 approved at Checkpoint 418 (allowed with conditions, A.7); CR-1 approved and resolved at Checkpoint 419; A5 and UG1 approved at Checkpoint 416; KR approved at Checkpoint 415. Revision 1 (Checkpoint 413, `587d089e…`) was reviewed as R413-01 to R413-20; revision 2 (Checkpoint 414, `a311b6ca…`) as R414-01 to R414-12; revision 3 (Checkpoint 415, `6bff87c8…`) as R415-01 to R415-15; revision 4 (Checkpoint 416, `b1e2ab2c…`) as R416-01 to R416-04; revision 5 (Checkpoint 417, `bb3c6b91…`) by a targeted verification (B-1 to B-3), technically accepted at Checkpoint 418 ("Review log", "Freeze record"). `review_loop_iteration` follows the project convention revision − 1 and stays 4. Base: `main` at `f03a4b6` (Story 3.1 merged, PR #65); branch `story/3-2-record-and-review-the-final-demo-fixture` at `32b14f5` (Story 3.1 closeout). G0 authorizes the freeze only; nothing in this specification by itself authorizes implementation, provider contact, spending, a recording, a promotion, a retry, a commit or a push.
 
 ## Intent
 
@@ -797,3 +797,26 @@ Transcribed by Claude Code at Checkpoint 429 from the developer's Checkpoint 421
 - **G-KEY clarification (developer-reported [D]):** the developer created the temporary API key named `AI-Study-Buddy-Story-3.2-recording` in the AI Study Buddy workspace, used it for the authorized recording attempt 3.2-A1, then removed it from `backend/.env` and revoked it in the Console. This supersedes "its creation and workspace scoping were not separately reported" in the G-KEY record. Still not separately reported: that `backend/.env` has no other `AI_*` or limit lines, and the proxy settings (E1).
 - **Dispositions:** the developer accepted the review dispositions recorded at Checkpoint 429.
 - **G-COMMIT:** explicitly approved by the developer: stage exactly the 13 paths of the Checkpoint 428 list and commit with normal Git hooks, message "feat(story-3.2): promote reviewed AI demo fixture and synchronize evidence"; no push, pull request or merge. V6 and MP1–MP7 evidence reused (tested blobs unchanged). Console reconciliation pending; Story 3.3 verification not claimed.
+
+## Merge and CI record (Checkpoint 433, 2026-12-08)
+
+Evidence tags: [A] observed by Claude Code through Git and the GitHub CLI; [D] developer-reported.
+
+- **Pull request [A]:** [PR #66](https://github.com/IBE160-2026/G42-eide/pull/66), created at G-PR (Checkpoint 431) against `main` at `f03a4b6`; three commits, C0 `32b14f5` (Story 3.1 closeout), C1 `8908490` (G-RCOMMIT) and C2 `fb310f2a68c12de1bc29215585f86a9f8aa0b9b6` (G-COMMIT); 24 files, +2,947/−310 (SR38). Before the push the outgoing range held no `.env`, recording, candidate, scratch, `_bmad/` or `.claude/` path and no credential pattern.
+- **CI run 48112306158 [A]** (`pull_request`, head `fb310f2`, both jobs green; V8):
+  - **Backend (job 147640366310):** `ubuntu-26.04`, Python 3.13.7, pytest 9.1.1; 2,252 collected; 2,250 passed, 2 skipped; no failures or errors. Locally on Windows: 2,248 passed and 4 symbolic-link skips (the same 2,252 tests).
+  - **Frontend (job 147640366894):** 41 test files and 1,441 tests passed; the production build compiled successfully, TypeScript passed, 3 static pages generated.
+  - Under S1 this CI run carried the backend envelope assertions and the frontend contract test with its runtime shape check on the regenerated `samples/demo-response.json`.
+- **Merge (G-MERGE, Checkpoint 432) [A]:** merged as a normal merge commit at 2026-12-08T19:11:40Z, pinned to the approved head; merge commit `7de9ef443c7590d4b4ef82bb9c2f65b208d35095`, parents `f03a4b64790c67a636d9c4922b3b1a9b4c860ac1` and `fb310f2a68c12de1bc29215585f86a9f8aa0b9b6`; all three commits preserved; the merge tree `1029901ec6a7b2ac5de05e6e61689a0bc305e87c` is identical to the approved head's tree. Local `main` fast-forwarded to `7de9ef4`; no branch deleted.
+- **Acceptance-criteria traceability ("Story 3.2/3.3 acceptance-criteria mapping"):**
+  - *3.2 AC1:* U-1 assessed and recorded before the recording (G-U1, Checkpoint 418; SR2 in phase 1).
+  - *3.2 AC2:* one approved attempt 3.2-A1 through the Story 3.1 script, no retry (CG-1, G-REC; gate records above).
+  - *3.2 AC3:* candidate only until review; promoted only after G-REV (G-PROM record).
+  - *3.2 AC4, AC5:* 20 of 20 entries `accurate`, 27 of 27 citations `supports`, Norwegian `good`, no exceptions, no hand edits (G-REV record; A4 contract tested by ST14–ST16).
+  - *3.2 AC6, AC7:* provenance migrated, TEMPORARY removed only after promotion; `docs/testing/citation-quality.md`, `docs/testing/cost-log.md` (one line, 3.2-A1) and `samples/PROVENANCE.md` committed (phase-3 and phase-4 records).
+  - *Added obligations:* A1, A2, S1 message, A5, fixture-independent tests and V9 (phase-1 record); minimum README correction (SR22); T1/DS1 records (phase-4 record).
+  - *3.3 AC1 (S1 part):* mechanical regeneration committed and green in this pull request's CI. **Not claimed:** Story 3.3's independent verification (SR27: 3.3 AC1 remainder, AC2, AC3 and its evidence).
+- **Key lifecycle (SR23):** the existing developer-reported evidence is kept unchanged (G-KEY-END record and Checkpoint 430 record [D]). **Fresh re-confirmation at G-CLOSE: confirmed [D]** (Checkpoint 434): the developer re-confirmed on 2026-12-08, as project developer, that the temporary key `AI-Study-Buddy-Story-3.2-recording` remains revoked, that no active key created for Story 3.2 remains in the Console, that `ANTHROPIC_API_KEY` in `backend/.env` remains empty, and that `AI_MODE` remains `demo`. Claude Code read no credential and no `.env` file.
+- **Not repeated at closeout:** regression tests, mutation tests and the human content review (the evidence above stands; the merged tree equals the tested head).
+- **Open follow-ups (`issues.md`):** Console billing reconciliation of 3.2-A1 (Story 3.5; no billed or reconciled charge is claimed); R428-03 (named-error assertions in ST15); SR33 (`backend/app/connectors/demo.py:1` docstring, Story 3.3); U-1 final re-check (Story 3.10); the open Story 2.11 findings (English voice F1, Console reconciliation of the Story 2.11 session, detail-level depth, workspace header G-C3); Story 3.3's independent verification.
+- **Status:** Story 3.2 `done` (`sprint-status.yaml`).
