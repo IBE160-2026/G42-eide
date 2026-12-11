@@ -109,3 +109,27 @@ Checkpoint 450: Phase 4: the authorized `issues.md` line for FR-4.5, the row ref
 ### Open items
 - G-COMMIT (awaiting approval), then G-PR with CI, G-MERGE and G-CLOSE with the CI link.
 - `issues.md:124`: FR-4.5 Document-language coverage (test-coverage limitation).
+
+## 2026-12-12 kl. 00:46 — Amma Kwaasi-Eide
+
+### Task
+Checkpoints 451–454: G-COMMIT, G-PR with CI, G-MERGE and G-CLOSE for Story 3.4. The closeout records the CI link (D3), the merge and the final acceptance, sets Story 3.4 to `done` and records the CI npm audit findings for Story 3.7.
+
+### Plan
+- Commit the six approved paths; push without force; open PR #68; wait for CI and verify both jobs.
+- Merge with a normal merge commit pinned to the approved head; fast-forward local `main`.
+- Create the Story 3.5 branch from the merged `main` and commit the five closeout paths there, without pushing.
+
+### Result
+- **Commit:** `d8d4dab` (parent `a93fb03`), 6 files, +522/−1.
+- **PR #68** (https://github.com/IBE160-2026/G42-eide/pull/68): commits `a93fb03` and `d8d4dab`; 8 files, +567/−5.
+- **CI run 48899646548** (https://github.com/IBE160-2026/G42-eide/actions/runs/48899646548): backend 2,253 collected, 2,251 passed, 2 skipped (Windows-only junction tests, identified by position; CI printed no skip reasons); frontend 41 files, 1,441 passed; build and TypeScript check passed.
+- **Merge:** `d6d450d` at 2026-12-11T23:43:58Z, parents `77b459e` and `d8d4dab`, tree equal to the head; local `main` = `origin/main` = `d6d450d`; Story 3.4 branches kept.
+- **Acceptance:** AC1, AC2, AC3 PASS; V1–V6 PASS.
+- **Records:** CI and merge section in `docs/testing/test-notes.md`; merge and CI record and `status: 'done'` in the spec; sprint line `done`; new open `issues.md` line 125 (npm audit findings, Story 3.7).
+- **Integrity:** frozen block `274aefbf…` unchanged; samples and fixtures unchanged; protected entries untouched.
+
+### Open items
+- `issues.md:125`: Story 3.7 must assess the 8 npm audit findings (7 moderate, 1 critical) before final submission.
+- `issues.md:124`: FR-4.5 Document-language coverage (test-coverage limitation).
+- Unchanged and open: `issues.md` 49, 57 (accepted limitations), 55, 84, 85, 121, 123 (test-quality weaknesses), and `issues.md:97` (local key housekeeping, Story 3.5).

@@ -2,7 +2,7 @@
 title: 'Story 3.4: Final automated verification and test traceability'
 type: 'verification'
 created: '2026-12-12'
-status: 'review'
+status: 'done'
 route: 'dispatch'
 review_loop_iteration: 1
 context:
@@ -208,3 +208,21 @@ Phase 4 approved at Checkpoint 450. Baseline `a93fb03` and frozen block `274aefb
 - **Manual by design (5):** FR-2.4, FR-3.2, FR-3.4, FR-3.5, FR-3.6; the real-AI output check belongs to Story 3.5.
 - **V-checks:** V1, V2, V3, V4 pass (Checkpoint 449); V5 checked at this checkpoint (changed paths); V6 pending (CI).
 - **Status:** spec `status: 'review'`; sprint `3-4-final-automated-verification-and-test-traceability: review`.
+
+## Merge and CI record (Checkpoint 454, 2026-12-12)
+
+G-PR (Checkpoint 452), G-MERGE (Checkpoint 453) and G-CLOSE (Checkpoint 454) approved by the developer.
+
+- **Commit:** `d8d4dabd5cd5ec6cc232df47088af1e77a126ee3` (parent `a93fb03`), 6 files, +522/−1, G-COMMIT at Checkpoint 451.
+- **Pull request:** #68 (https://github.com/IBE160-2026/G42-eide/pull/68), pushed without force; two commits (`a93fb03`, `d8d4dab`); 8 files, +567/−5; mergeable and `CLEAN` before the merge.
+- **CI run 48899646548** (https://github.com/IBE160-2026/G42-eide/actions/runs/48899646548): `pull_request` on head `d8d4dab` (test merge `5245ab6` into `77b459e`), ubuntu-26.04. Backend job 150387080860: 2,253 collected, 2,251 passed, 2 skipped, 0 failed. Frontend job 150387080191: 41 files, 1,441 passed; production build and TypeScript check passed. The two Linux skips are identified from their test positions and the established platform evidence (the Windows-only junction tests at `test_record_fixture.py:1386` and `:1437`); CI did not print skip reasons.
+- **Merge:** `d6d450ddbbea18f7b32a246e5a685c9e22b42eee` at 2026-12-11T23:43:58Z, normal merge commit pinned to `d8d4dab` (`--match-head-commit`); parents `77b459e` and `d8d4dab`; merge tree `94feea70…` equals the head tree; local `main` fast-forwarded to `d6d450d`, equal to `origin/main`. The local and remote Story 3.4 branches are kept.
+- **Final acceptance:**
+  - **AC1 — PASS:** keyless locally (backend 2,249 passed, 4 Windows skips; frontend 1,441 passed; Checkpoint 449) and in CI (backend 2,251 passed, 2 Linux skips; frontend 1,441 passed; build passed); merged into `main`.
+  - **AC2 — PASS:** the 91-row table on `main` (Direct 83, Partial 3, Manual by design 5, Construction 0, Gap 0); 296 test citations (218 backend, 78 frontend) validated as passed.
+  - **AC3 — PASS:** FR-2.6 (`issues.md:57`) and FR-7.2 (`issues.md:49`) listed as unresolved; FR-4.5 one test added and the remainder listed as unresolved (`issues.md:124`); nothing rebuilt.
+  - **EV:** the table and the CI run link (D3) in `docs/testing/test-notes.md`.
+- **V-checks:** V1–V4 PASS (Checkpoint 449); V5 PASS (changed paths, Checkpoints 450–451; the merge changes nothing under `backend/app`, `frontend/` or `samples/`); V6 PASS (CI run 48899646548, link recorded).
+- **Outstanding outside this story:** the CI `npm ci` step reported 8 npm audit findings (7 moderate, 1 critical); recorded as an open security-assessment item for Story 3.7 in `issues.md`; not resolved by CI; no dependency change or `npm audit fix` in Story 3.4.
+- **Integrity:** frozen block `274aefbf…` unchanged on `main`; `samples/` unchanged (fixture `c141b691…`, sample PDF `2e831fac…`); the 30 protected entries untouched.
+- **Status:** spec `status: 'done'`; sprint `3-4-final-automated-verification-and-test-traceability: done`. Closeout committed on the local branch `story/3-5-final-real-mode-quality-session-citations-languages-and-cost` (from `d6d450d`), not pushed.

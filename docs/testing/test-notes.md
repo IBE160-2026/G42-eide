@@ -426,7 +426,7 @@ By the rule fixed in advance in the spec (an external request is an `http`, `htt
 
 ## Automated test traceability (Story 3.4), from 12 December 2026
 
-**Status:** Phase 1 draft (Checkpoint 447), written from the tests' own assertions. G-GAP decisions recorded at Checkpoint 448 (FR-2.6 and FR-7.2 listed as unresolved; one test added for FR-4.5). Final local cycle and passing-status check done at Checkpoint 449 (see below). Pull-request CI and the merge are pending; the CI run link is added at G-CLOSE. Requirements: [Story 3.4 spec](../../_bmad-output/implementation-artifacts/spec-3-4-final-automated-verification-and-test-traceability.md) (SR1, D1–D5; frozen at G0, Checkpoint 446).
+**Status:** Phase 1 draft (Checkpoint 447), written from the tests' own assertions. G-GAP decisions recorded at Checkpoint 448 (FR-2.6 and FR-7.2 listed as unresolved; one test added for FR-4.5). Final local cycle and passing-status check done at Checkpoint 449; pull-request CI passed and the work is merged into `main` (see "Pull-request CI and merge" below, Checkpoint 454). Requirements: [Story 3.4 spec](../../_bmad-output/implementation-artifacts/spec-3-4-final-automated-verification-and-test-traceability.md) (SR1, D1–D5; frozen at G0, Checkpoint 446).
 
 ### How to read the table
 
@@ -566,7 +566,16 @@ One fresh local cycle on the final Story 3.4 test baseline (branch at `a93fb03` 
 ### Verification status (Checkpoint 450, 12 December 2026)
 
 - **Completed locally:** the table (AC2: 91 rows, every `epics.md` ID group); the G-GAP decisions (AC3); one fresh keyless local cycle with every cited test passed (backend 2,249 passed and 4 known Windows skips of 2,253; frontend 1,441 of 1,441; 218 backend and 78 frontend citations, 296 in all).
-- **Pending:** the pull-request CI run (backend and frontend jobs, including the production build) and the merge into `main`. AC1 is not met until that CI run is green; its link is added here at G-CLOSE.
+- **Completed in CI and merged (Checkpoints 452–454):** the pull-request CI run passed (backend, frontend and the production build) and PR #68 is merged into `main`; AC1 is met. See below.
 - **Partial (3), each with a G-GAP decision:** FR-2.6 (unresolved, `issues.md:57`), FR-4.5 (Results-language part tested; Document-language part unresolved, `issues.md:124`), FR-7.2 (unresolved, `issues.md:49`).
 - **Manual by design (5):** FR-2.4, FR-3.2, FR-3.4, FR-3.5, FR-3.6: the prompt instruction is tested automatically; the quality of real model output is the manual real-AI check (Story 3.5), not automated evidence.
 - **Test-quality weaknesses kept open (D4):** `issues.md` lines 55, 84, 85, 121 and 123; none is a coverage gap.
+
+### Pull-request CI and merge (Checkpoint 454, 12 December 2026)
+
+- **Pull request:** [PR #68](https://github.com/IBE160-2026/G42-eide/pull/68), head `d8d4dab`, base `77b459e`; two commits (`a93fb03`, Story 3.3 closeout; `d8d4dab`, Story 3.4); merged with a normal merge commit `d6d450d` (parents `77b459e` and `d8d4dab`) at 2026-12-11 23:43:58 UTC; the merge tree equals the head tree.
+- **CI run:** [48899646548](https://github.com/IBE160-2026/G42-eide/actions/runs/48899646548) (`pull_request`, head `d8d4dab`, checked out as the test merge `5245ab6` of `d8d4dab` into `77b459e`; ubuntu-26.04; no secret or key).
+  - [Backend (pytest)](https://github.com/IBE160-2026/G42-eide/actions/runs/48899646548/job/150387080860): Python 3.13.7, pytest 9.1.1: 2,253 collected, 2,251 passed, 2 skipped, 0 failed.
+  - [Frontend (Vitest)](https://github.com/IBE160-2026/G42-eide/actions/runs/48899646548/job/150387080191): 41 files, 1,441 passed, 0 failed; `npm run build` (Next.js 16.4.6) compiled successfully, the TypeScript check finished without errors, and the static pages were generated.
+- **Linux skips:** CI does not print skip reasons (no `-rs`). The two skips are identified from their positions in the `test_record_fixture.py` progress output and the established platform evidence: the Windows-only junction tests (`test_record_fixture.py:1386` and the `junction` case at `:1437`, both `skipif(sys.platform != "win32")`), as in earlier CI runs. The four local Windows skips (symbolic links) do not occur on Linux.
+- **Outstanding security assessment (Story 3.7):** `npm ci` in the frontend job reported 8 npm audit findings (7 moderate, 1 critical). A green CI run does not resolve or assess them. They are listed as open in `issues.md` for Story 3.7; Story 3.4 changed no dependency and did not run `npm audit fix`.
