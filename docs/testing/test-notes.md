@@ -368,3 +368,58 @@ The planning documents are not edited (Q8). These decisions and approved deviati
 | D-2 | Story 2.6 | `Låst` also in real mode. | EXPERIENCE.md |
 | Upload bar summary | Story 2.6 | The file name stays in the chip, outside the `<dl>`; an empty course code has no row (approved deviation from epic AC 1). | epics Story 2.6 AC 1 |
 | Loading announcement | Story 2.6 | The whole loading text is announced (AF-6 names only its start). | EXPERIENCE.md AF-6 |
+
+## Story 3.3: offline and keyless demo check (AC3), 11 December 2026
+
+**Result:** AC3 **PASS** [D, S]: Key Flow 2 worked end to end with the network off, including two page links, and neither the main app tab nor the PDF viewer tab showed an external request. Requirements: [Story 3.3 spec](../../_bmad-output/implementation-artifacts/spec-3-3-regenerate-the-demo-envelope-and-prove-the-demo-is-offline-a.md) ("AC3 manual procedure" M0–M11 and "AC3 record"; frozen at G0, Checkpoint 437). Recorded at Checkpoint 440.
+
+### Evidence tags and handling
+
+Tags as in "How to read the evidence" above: **[D]** reported by the developer, who performed every step (communicating through a separate phone while the computer was offline); **[S]** seen in photographs that the developer took and that were reviewed in the developer's ChatGPT conversation (Claude Code has not seen them; they are not in the repository and are never committed, D2); **[A]** checked by Claude Code. Claude Code performed none of the manual steps and read no `.env` file.
+
+### Run used as evidence, and a clarification
+
+- **Evidence run:** 11 December 2026, about 23:15–23:40 CET, steps M2–M11 repeated in full, after the preparation steps M0 and M1.
+- **Clarification (10 December 2026):** an earlier run of the checklist was made while the computer was still connected to the internet. It showed the functions working but does **not** establish offline operation, and it is not used as AC3 evidence.
+
+### Environment
+
+- **Commit tested:** `6d3a034` plus the uncommitted SR3 change (the `backend/app/connectors/demo.py` line 1 docstring only; working-copy SHA-256 `54f217cb…` unchanged since the Checkpoint 438 automated cycle) [A].
+- **Browser:** Google Chrome; version at the time of the run not reported. Installed version when this record was written: 159.0.8154.58 [A].
+- **OS:** Windows 11 26H2, build 26300.10251 at the time of this record [A].
+- **Network:** laptop Wi-Fi switched off; no Ethernet cable connected [D]. Confirmed off before the servers started: Chrome showed `ERR_INTERNET_DISCONNECTED` for `https://example.com` [D, S].
+- **Configuration:** `backend/.env` with `AI_MODE=demo` and an empty `ANTHROPIC_API_KEY` (no values recorded); no configuration change between the two runs [D].
+
+### Steps
+
+| Step | Result | Observation |
+|---|---|---|
+| M0 key and mode | PASS [D] | demo mode and an empty key confirmed (preparation) |
+| M1 prepared online | PASS [D] | dependencies and `frontend/.env.local` in place; servers stopped before the repeat |
+| M2 network off | PASS [D, S] | Wi-Fi off, no cable; `ERR_INTERNET_DISCONNECTED` before server start |
+| M3 start offline (README) | PASS [D] | backend `uv run uvicorn app.main:app --host 127.0.0.1 --port 8000`: "Application startup complete"; frontend `npm run dev`: Next.js 16.4.6 (Turbopack) on `localhost:3000`, "Ready in 1384ms"; no installation command run |
+| M4 DevTools | PASS [D, S] | Network panel with preserve log, Disable cache, All, no throttling; reload: 23 requests, one cancelled local status request followed by HTTP 200, the local hot-reload WebSocket (101), a Next.js development cache warning |
+| M5 Key Flow 2 | PASS [D, S] | Vis eksempel: heading `Eksempelresultater (ikke generert nå)`, the AI notice and the PDF page 4 information notice, Norwegian standard-detail results |
+| M6 four tabs | PASS [D] | Sammendrag, Nøkkelbegreper, Flashkort (7), Quiz (6) show content |
+| M7 controls | PASS [D] | Flashkort: Vis svar, Skjul svar, Neste, Forrige; Quiz: Vis svar on the first two questions |
+| M8 page links | PASS [D] | Sammendrag `PDF-side 2` opened in a new tab at page 2 of 6; Nøkkelbegreper `PDF-side 3` opened in a new tab at page 3 of 6 |
+| M9 network evidence | PASS [D, S] | see the table below |
+| M10 back to start | PASS [D] | Tilbake til start removed the results and restored the start screen; the filtered list stayed empty |
+| M11 restore | PASS [D] | both servers stopped; Wi-Fi restored; `example.com` loads again |
+
+### Network evidence (M9)
+
+Filter `-domain:localhost -domain:127.0.0.1` in each tab:
+
+| Tab | Requests | After the filter | Assessment |
+|---|---|---|---|
+| Main app (`localhost:3000`) | 24 | 0 | zero external requests [D, S] |
+| PDF viewer (new tab) | 15 | 13 | the 13 remaining entries were Chrome's internal PDF viewer and browser resources, all status 200; no `http`, `https`, `ws` or `wss` request to another host, succeeded or failed [D, S] |
+
+By the rule fixed in advance in the spec (an external request is an `http`, `https`, `ws` or `wss` request to a host other than `localhost` or `127.0.0.1`), no external request occurred in either tab. **Limit:** the 13 PDF-viewer entries were not itemised by scheme in this record; they are classified as browser-internal from the developer's report and the reviewed photographs, not from a list Claude Code has seen.
+
+### Limits
+
+- The browser version at the time of the run was not recorded; the version above is the installed one when the record was written.
+- The photographs were reviewed outside this repository (ChatGPT); Claude Code relies on the developer's report of them.
+- Chrome only; the check covers the README demo quickstart, not real mode.

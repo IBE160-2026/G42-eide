@@ -1,4 +1,4 @@
-"""The demo connector: returns the bundled TEMPORARY fixture (Story 1.13; AD-4, AD-13).
+"""The demo connector: returns the bundled recorded fixture (Stories 1.13 and 3.2; AD-4, AD-13).
 
 ``DemoConnector`` reads ``samples/demo-ai-output.json`` on every call and returns its text
 unparsed (Gate 2 parses it), with ``stop="complete"`` and zero token counts. It creates no
