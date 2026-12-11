@@ -70,3 +70,23 @@ Checkpoints 439–440: a standalone checklist for the AC3 network-off check (kep
 - **G-COMMIT (awaiting approval):** five paths (spec, sprint status, `demo.py`, `test-notes.md`, this log).
 - Then G-PR with CI (V5), G-MERGE and G-CLOSE (`issues.md` line 122), each separately approved.
 - Limits recorded: the 13 PDF-viewer entries were not itemised by scheme; the Chrome version at run time was not reported.
+
+## 2026-12-11 kl. 23:58 — Amma Kwaasi-Eide
+
+### Task
+Checkpoints 441–444: G-COMMIT, G-PR with CI, G-MERGE and the G-CLOSE documentation closeout of Story 3.3.
+
+### Plan
+- Commit exactly the five approved paths; push without force and open the pull request; watch CI; merge with a normal merge commit pinned to the approved head; fast-forward local `main`.
+- G-CLOSE: create the Story 3.4 branch from the merge (Story 3.2 precedent) and commit the four closeout records there.
+
+### Result
+- **G-COMMIT (441):** `c0ab21a895751f31928ea3c513083d8f15d4744d`, parent `6d3a034`; five files, +363/−2.
+- **G-PR (442):** [PR #67](https://github.com/IBE160-2026/G42-eide/pull/67); two commits, eight files, +415/−7. CI run 48892406492 green: backend 2,250 passed, 2 skipped (2,252 collected); frontend 41 files, 1,441 tests; build passed.
+- **G-MERGE (443):** merge commit `77b459eeb3ac6387255a2d97be8aeb04eedb8bd7` at 2026-12-11T22:53:42Z, parents `7de9ef4` and `c0ab21a`; tree identical to the head; local `main` fast-forwarded; remote Story 3.3 branch kept.
+- **Final acceptance:** AC1 PASS (including green pull-request CI), AC2 PASS, AC3 PASS (the genuine network-off run of 11 December; the 10 December online run is not evidence; the two accepted limits recorded); V1–V5 PASS; all delivery gates satisfied.
+- **G-CLOSE (444):** spec `done` with a merge and CI record; `sprint-status.yaml` Story 3.3 `done`; `issues.md` line 122 (SR33) closed; this closeout. Committed on `story/3-4-final-automated-verification-and-test-traceability` (from `77b459e`); not pushed. Frozen block `a7b3d78c…` and fixtures unchanged.
+
+### Open items
+- Story 3.3 is closed. Stories 3.4–3.10 remain in the backlog.
+- Existing follow-ups stay open in `issues.md`: Console billing reconciliation and key housekeeping (Story 3.5), R428-03, U-1 (Story 3.10), the Story 2.11 findings, proxy isolation.
