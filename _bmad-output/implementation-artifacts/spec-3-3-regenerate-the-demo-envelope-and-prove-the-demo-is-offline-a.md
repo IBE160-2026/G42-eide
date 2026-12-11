@@ -2,7 +2,7 @@
 title: 'Story 3.3: Regenerate the demo envelope and prove the demo is offline and keyless'
 type: 'verification'
 created: '2026-12-08'
-status: 'ready-for-dev'
+status: 'done'
 route: 'dispatch'
 review_loop_iteration: 1
 context:
@@ -16,7 +16,7 @@ context:
 
 <!-- Frozen at Checkpoint 437 (G0). The frozen block runs from "## Intent" up to, not including, the line "<!-- End of the proposed frozen block. -->"; SHA-256 a7b3d78cded0f6290b829d8ab110e2f8272b3993aed1c31aaad88559bf1d3021 (LF-normalised lines joined with LF). -->
 
-> **Status:** revision 2 (Checkpoint 437, 2026-12-09), with the review findings R436-01 to R436-09 applied, approved and frozen at G0, Checkpoint 437. Decisions D1–D3 approved at Checkpoint 435. Base: `main` at `7de9ef4` (Story 3.2 merged, PR #66); branch `story/3-3-regenerate-the-demo-envelope-and-prove-the-demo-is-offline-a` at `6d3a034` (Story 3.2 closeout, documentation only, not pushed). G0 authorizes the freeze only: not implementation, test runs, commits or pushes.
+> **Status:** revision 2 (Checkpoint 437, 2026-12-09), with the review findings R436-01 to R436-09 applied, approved and frozen at G0, Checkpoint 437. `done` since Checkpoint 444 (2026-12-11), merged into `main` via PR #67 as `77b459e`. Decisions D1–D3 approved at Checkpoint 435. Base: `main` at `7de9ef4` (Story 3.2 merged, PR #66); branch `story/3-3-regenerate-the-demo-envelope-and-prove-the-demo-is-offline-a` at `6d3a034` (Story 3.2 closeout, documentation only, not pushed). G0 authorizes the freeze only: not implementation, test runs, commits or pushes.
 
 ## Intent
 
@@ -232,3 +232,24 @@ Phase 3 approved at Checkpoint 439 (with the standalone checklist `cp439`, kept 
 **V4 [A]:** changed paths are `_bmad-output/implementation-artifacts/sprint-status.yaml` (the Story 3.3 line only), `backend/app/connectors/demo.py` (line 1 only), `docs/testing/test-notes.md` (appended section only); untracked this specification and the session log: five of the six allowlisted paths (`issues.md` unchanged). The 30 protected entries unchanged and unstaged; index empty; `samples/` and `frontend/__tests__/status-response.json` clean and unchanged from `7de9ef4`; `demo.py` working copy unchanged since the Checkpoint 438 cycle (`54f217cb…`), so the V1 results stand without a rerun. Frozen block re-verified: `a7b3d78cded0f6290b829d8ab110e2f8272b3993aed1c31aaad88559bf1d3021`.
 
 **Delivery status:** V1, V2, V3 and V4 pass; AC1 and AC2 met locally and AC3 met; V5 (pull-request CI) and the remaining gates are pending. Story 3.3 is not done. **Next:** G-COMMIT, awaiting approval.
+
+## Merge and CI record (Checkpoint 444, 2026-12-11)
+
+Evidence tags: [A] observed by Claude Code through Git and the GitHub CLI; [D] developer-reported; [S] photographs reviewed outside the repository.
+
+- **Commit (G-COMMIT, Checkpoint 441) [A]:** `c0ab21a895751f31928ea3c513083d8f15d4744d`, parent `6d3a034` (Story 3.2 closeout); five files, +363/−2.
+- **Pull request (G-PR, Checkpoint 442) [A]:** [PR #67](https://github.com/IBE160-2026/G42-eide/pull/67) against `main` at `7de9ef4`; two commits, `6d3a034` and `c0ab21a`; eight files, +415/−7; pushed without force.
+- **CI run 48892406492 [A]** (`pull_request`, head `c0ab21a`, both jobs green; V5, SR7):
+  - **Backend (job 150362094338):** `ubuntu-26.04`, Python 3.13.7, pytest 9.1.1; 2,252 collected; 2,250 passed, 2 skipped; no failures or errors. Locally on Windows (Checkpoint 438): 2,248 passed and 4 symbolic-link skips.
+  - **Frontend (job 150362094634):** 41 test files and 1,441 tests passed; the production build compiled successfully, TypeScript passed, 3 static pages generated.
+- **Merge (G-MERGE, Checkpoint 443) [A]:** normal merge commit at 2026-12-11T22:53:42Z, pinned to the approved head; merge commit `77b459eeb3ac6387255a2d97be8aeb04eedb8bd7`, parents `7de9ef443c7590d4b4ef82bb9c2f65b208d35095` and `c0ab21a895751f31928ea3c513083d8f15d4744d`; merged tree `01cd0d7e228a173a036ceb49de081808e1434c11` identical to the head tree; local `main` fast-forwarded; the remote Story 3.3 branch kept.
+- **Integrity after the merge [A]:** frozen block `a7b3d78c…` unchanged; `samples/` and `frontend/__tests__/status-response.json` identical to `7de9ef4` (fixture `c141b691…`, sample PDF `2e831fac…`); the 30 protected entries untouched.
+- **Final acceptance:**
+  - **AC1: PASS** — in-memory rendering deterministic and equal to the committed envelope, frontend contract test with runtime shape check passing, locally (Checkpoint 438) and in pull-request CI run 48892406492 (S1 satisfied).
+  - **AC2: PASS** — no provider client or real runner in demo mode, no outbound network, sample PDF bytes identical to the demo pass (named tests, locally and in CI); the `backend/.env` premise confirmed by M0 [D].
+  - **AC3: PASS** — the genuine network-off run of 11 December 2026 (M0–M11 all PASS; zero external requests in the main app tab and the PDF viewer tab) [D, S]. The 10 December run was made online and is not AC3 evidence. Accepted limits (Checkpoint 440): the 13 PDF-viewer entries were not itemised by scheme; the Chrome version at run time was not reported.
+  - **EV:** green CI on PR #67 and the AC3 record in `docs/testing/test-notes.md`.
+  - **V1–V5: PASS.** Gates G0, phases 1–4, G-COMMIT, G-PR, G-MERGE and G-CLOSE satisfied, each approved by the developer.
+- **Closeout (G-CLOSE, Checkpoint 444):** this record and status `done`; `sprint-status.yaml` Story 3.3 `done`; `issues.md` line 122 (SR33) closed (SR8); session-log closeout. Committed on `story/3-4-final-automated-verification-and-test-traceability`, created from `77b459e` (the Story 3.2 precedent). Not repeated at closeout: tests and reviews (the merged tree equals the tested head).
+- **Open follow-ups (`issues.md`, unchanged):** Console billing reconciliation (Story 3.5); key housekeeping (Story 3.5); R428-03; U-1 final re-check (Story 3.10); the open Story 2.11 findings; proxy isolation.
+- **Status:** Story 3.3 `done` (`sprint-status.yaml`).
