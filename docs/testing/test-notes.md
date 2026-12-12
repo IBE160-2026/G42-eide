@@ -731,3 +731,79 @@ One fresh local cycle on the final Story 3.4 test baseline (branch at `a93fb03` 
 ## Evidence index (Story 3.9), 12 December 2026
 
 The evidence index for assessment is a separate file, [`docs/EVIDENCE-INDEX.md`](../EVIDENCE-INDEX.md) (developer decision D2, Story 3.9). It links each theme (development process, use of AI and saved prompts, technical decisions, testing and quality, challenges and learning) and SM-1 to SM-3 to the evidence in this file and elsewhere. Requirements: [Story 3.9 spec](../../_bmad-output/implementation-artifacts/spec-3-9-evidence-index-and-reflection-report-preparation.md).
+
+## Final submission check (Story 3.10), 12 December 2026
+
+Spec: `_bmad-output/implementation-artifacts/spec-3-10-final-submission-check-u-1-repository-push-and-lecturer-acce.md`. Nothing in the application changed. No server was started and no paid call was made.
+
+### U-1 final gate (S1)
+
+Passed on 2026-12-12 on the developer's confirmation (D1); recorded in `samples/PROVENANCE.md` ("Final check (Story 3.10, 2026-12-12)") and in `issues.md` (U-1, closed).
+
+### Repository hygiene (S2)
+
+Scan of the tracked files (`git ls-files`, `git grep`) on 2026-12-12:
+- env files: only `backend/.env.example` and `frontend/.env.example`;
+- PDFs: only `samples/innkjop-og-lager.pdf`, the developer's approved sample with provenance;
+- no transcript files (`.jsonl`) and no Anthropic key pattern (`sk-ant-…`);
+- `.gitignore` excludes the private BMAD configuration and `.claude/settings.local.json`.
+
+**Tool folders (D2):**
+- `_bmad/` and the `.claude/skills/bmad-*` folders are not committed.
+- The tracked `.claude/skills/sesjonslogg/` skill stays.
+- The prompt evidence already in the repository is preserved, as indexed in [`docs/EVIDENCE-INDEX.md`](../EVIDENCE-INDEX.md).
+- Private transcripts are never committed. Selected, redacted prompt excerpts are handled separately with Del 2.
+- This decision does not claim that the course's prompt-submission requirements are fully resolved.
+
+### CI on `main` (issue 88)
+
+`.github/workflows/ci.yml` now also runs on pushes to `main` (`push: branches: [main]`); the jobs are unchanged (D3). The hash of the final substantive `main` commit and its push-run CI link are recorded in the Story 3.10 closeout.
+
+### Access (S4, amended by D4)
+
+**Public access check (2026-12-12):**
+- `https://github.com/IBE160-2026/G42-eide` returned HTTP 200 without signing in.
+- The unauthenticated GitHub API reports `visibility: public`, `private: false`.
+
+**Supporting evidence:**
+- the repository is in the course organisation `IBE160-2026`;
+- three collaborators: two admin accounts and one write account;
+- the lecturer's six earlier commits to this repository.
+
+**Limits:**
+- This record does not claim that the lecturer has personally verified current access.
+- Secret-scanning settings are not visible to a non-admin account and are not a submission blocker.
+- No permission or visibility change was made.
+
+### Reflection report (S5)
+
+- **Confirmed (developer-reported):** 3000–5000 words; saved prompts and development steps requested.
+- **Unknown:** language, file format, deadline and submission channel.
+- There is no evidence that Del 2 is submitted through the repository, so it is not checked on GitHub. Del 2 is prepared separately with ChatGPT. U-2 stays open in `issues.md`.
+
+### Developer Checklist, D-12 and open issues (S6)
+
+| Item | Status |
+|---|---|
+| Anthropic Console: workspace, spend limit, prepaid credit, auto-reload off | done (Story 3.7 Console check) |
+| GitHub secret scanning | not confirmed: not visible without admin rights; not a blocker (D4) |
+| Source and permission logged before each real-AI session | done (Stories 3.2 and 3.5) |
+| Manual real-AI sessions: citation table and cost log, one Norwegian document in both output languages | done (Story 3.5) |
+| Approved real run for the final fixture | done (Story 3.2, `samples/PROVENANCE.md`) |
+| Manual UI checklist in both modes, network-off demo check, T-1 to T-3 | done (Story 3.6) |
+| Sample PDF authorship and U-1 | done (Story 3.2; final check above) |
+| Reflection report instructions (U-2) | open: format, deadline and channel unknown (S5) |
+| Final fixture replaced the temporary one; README checked against AR-23 | done (Story 3.2; pinned by `test_readme_real_mode.py` and `test_demo.py`) |
+| Session log per work session | done (`.logs/amma-kwaasi-eide/`) |
+| Later decisions: tool folders | done (D2) |
+| Later decisions: uv update | open: not done; uv stays at 0.8.15, as pinned in CI. Not a blocker |
+| D-12 limit values and call cap | observations recorded (RA23): no limit reached; no change proposed or made |
+
+**Open issues:** the items that remain open in `issues.md` stay open, each with its recorded reason. They are documented limitations or future work, not submission blockers. None was force-closed.
+
+**Future work (MVP exclusions):**
+- D-14, a Gemini paid-tier connector;
+- D-15, the Phase 2 interactive quiz with scoring;
+- the PRD §6.2 exclusions (multiple uploads or a document library, chunking, structured tables and figures, saving or exporting flashcards, accounts and sharing, finer-grained citations, deployment).
+
+**NFR-2 holds:** the app has no accounts, login or saved history. There is no authentication code in `backend/app`, and no browser storage or cookie use in the tracked frontend files outside `frontend/__tests__/` (`git grep`, 2026-12-12).

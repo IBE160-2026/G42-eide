@@ -176,6 +176,12 @@ Values from the recording's printed output, its metadata and the approved fixtur
 
 The course's AI-use rules were assessed for Story 3.2 on 2026-12-07; the result, its scope and its conditions are recorded in the sample section above ("Course AI-use rules (U-1)"). U-1 is checked again as the final gate in Story 3.10 before submission.
 
+#### Final check (Story 3.10, 2026-12-12)
+
+- **Developer confirmation (2026-12-12):** the developer confirms that no new course instructions have been received since 2026-12-07, apart from the reflection report (Del 2) template, and that the existing permissions and the confirmations UQ1 to UQ8 remain unchanged.
+- **Source:** the developer's statement at the Story 3.10 G0 approval. The template, as reported by the developer, covers the report's length, saved prompts and the documentation of development steps; it was not reported to address sample documents.
+- **Result:** condition (5) of the 2026-12-07 assessment is met. The sample and the reviewed recorded output are approved for inclusion in the submitted repository, under the same scope and conditions (1) to (4). This check makes no new finding beyond the developer's confirmation, claims no lecturer approval, and authorizes no paid operation or provider contact.
+
 ### Previous temporary fixture (replaced)
 
 On 2026-12-08 the fixture above replaced a temporary fixture of Story 1.13. The text below is kept as it was written for the temporary fixture; it does not describe the current fixture.

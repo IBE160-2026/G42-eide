@@ -53,3 +53,24 @@ Checkpoint 490: apply the three G-REV corrections (the index was reviewed by Cha
 
 ### Åpne punkter
 - Ingen nye. `issues.md:9` and `:20` stay open for Story 3.10.
+
+## 2026-12-12 kl. 15:35 — Amma Kwaasi-Eide
+
+### Oppgave
+Checkpoint 493: merge PR #73 (G-MERGE) and close out Story 3.9.
+
+### Plan
+- Merge pinned to `6964251`, then sync `main` and compare the trees.
+- Write the closeout on a new Story 3.10 branch created from the merge commit (the established workflow).
+
+### Resultat
+- **Merge:** PR #73 merged as `cae2492`; the merged tree equals the head tree. Local `main` = `origin/main`.
+- **CI run 48979666680 (V7 met):**
+  - backend: 2,251 passed, 2 skipped;
+  - frontend: 1,441 passed;
+  - `npm ci`: 0 vulnerabilities;
+  - build succeeded.
+- **Closeout:** the spec G-CLOSE record with status `done`, and the sprint line set to `done`. Committed locally on `story/3-10-final-submission-check-u-1-repository-push-and-lecturer-acce`, not pushed.
+
+### Åpne punkter
+- Ingen nye. The 33 open items in `issues.md` are unchanged; `:9` and `:20` are for Story 3.10.

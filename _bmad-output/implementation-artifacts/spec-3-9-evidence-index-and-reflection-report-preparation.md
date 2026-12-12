@@ -2,7 +2,7 @@
 title: 'Story 3.9: Evidence index and reflection report preparation'
 type: 'documentation'
 created: '2026-12-12'
-status: 'review'
+status: 'done'
 route: 'dispatch'
 review_loop_iteration: 0
 context:
@@ -272,3 +272,19 @@ context:
 - **Checks:** the links in the index resolve, the frozen hash is unchanged, and only allowlisted paths changed.
 - **Approval:** G-COMMIT approved after these corrections (Checkpoint 490).
 - **Status:** V1–V6 met; V7 (pull-request CI) pending. Status `review`; sprint line `in-progress` → `review`.
+
+## G-CLOSE record (Checkpoint 493)
+
+- **Pull request:** PR #73, head `69642518766207aff1c4a067a4e6665eb2dd53a6` (commits `f65cf48`, the Story 3.8 closeout, and `6964251`).
+- **CI (V7): met.** Run 48979666680 passed [A].
+  - Backend job 150649290336: 2,251 passed, 2 skipped (the known Linux skips).
+  - Frontend job 150649290666: `npm ci` found 0 vulnerabilities; 1,441 tests passed; the production build succeeded.
+- **Merge:** normal merge commit `cae2492fbb2525b9a7c0bd14a73adc40e2db3c46` at 2026-12-12T13:32:09Z, pinned to the head; parents `21af9f9` and `6964251`.
+  - The merged tree `95e8d054…` equals the head tree.
+  - Local `main` = `origin/main`; the Story 3.9 branch is kept.
+- **Final status, unchanged from G-REV:**
+  - F1–F4 met. F1 is met by recording the developer-reported template facts; format, deadline and channel stay unconfirmed in `issues.md:20`.
+  - The evidence index was approved after the ChatGPT-assisted review, with three corrections.
+  - `issues.md:9` and `:20` stay open for Story 3.10, with 33 open items in total.
+  - No reflection text was written by Claude Code; Del 2 is ongoing with the developer.
+- **Status:** `done` (spec and sprint line).
