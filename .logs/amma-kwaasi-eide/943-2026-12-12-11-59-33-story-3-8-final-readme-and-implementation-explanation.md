@@ -66,3 +66,24 @@ Checkpoint 485: apply the developer's G-REV corrections (two in the README, four
 
 ### Åpne punkter
 - Ingen nye.
+
+## 2026-12-12 kl. 13:55 — Amma Kwaasi-Eide
+
+### Oppgave
+Checkpoint 487: merge PR #72 (G-MERGE) and close out Story 3.8.
+
+### Plan
+- Merge pinned to the approved head, then sync `main` and compare the trees.
+- Write the closeout on a new Story 3.9 branch created from the merge commit (the established workflow).
+
+### Resultat
+- **Merge:** PR #72 merged as `21af9f9`, pinned to `5c67530`; the merged tree equals the head tree. Local `main` = `origin/main`.
+- **CI run 48976042636 (V8 met):**
+  - backend: 2,251 passed, 2 skipped;
+  - frontend: 1,441 passed;
+  - `npm ci`: 0 vulnerabilities;
+  - build succeeded.
+- **Closeout:** the spec G-CLOSE record with status `done`, and the sprint line set to `done`. Committed locally on `story/3-9-evidence-index-and-reflection-report-preparation`, not pushed.
+
+### Åpne punkter
+- Ingen nye. The 33 open items in `issues.md` are unchanged.

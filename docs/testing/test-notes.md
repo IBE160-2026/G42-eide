@@ -727,3 +727,7 @@ One fresh local cycle on the final Story 3.4 test baseline (branch at `a93fb03` 
 - The trigger of the Story 3.5 `not_found` entry is unknown. The code shows it was not a provider request.
 
 - **Pull request, CI and merge (Story 3.7 closeout):** PR #71; CI run 48955352932 passed (`npm ci` on the updated lockfile: 430 packages, 0 vulnerabilities; frontend 1,441 passed; build succeeded; backend 2,251 passed and 2 skipped); merged as `a2e4ec4` on 2026-12-12, with the merged tree equal to the head tree. Story 3.7 is done, with C1 and C3 met, C2 met (token ceiling by automated tests only) and the D3 limitations accepted.
+
+## Evidence index (Story 3.9), 12 December 2026
+
+The evidence index for assessment is a separate file, [`docs/EVIDENCE-INDEX.md`](../EVIDENCE-INDEX.md) (developer decision D2, Story 3.9). It links each theme (development process, use of AI and saved prompts, technical decisions, testing and quality, challenges and learning) and SM-1 to SM-3 to the evidence in this file and elsewhere. Requirements: [Story 3.9 spec](../../_bmad-output/implementation-artifacts/spec-3-9-evidence-index-and-reflection-report-preparation.md).

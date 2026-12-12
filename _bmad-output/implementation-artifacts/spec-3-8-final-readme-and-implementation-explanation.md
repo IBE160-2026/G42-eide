@@ -2,7 +2,7 @@
 title: 'Story 3.8: Final README and implementation explanation'
 type: 'documentation'
 created: '2026-12-12'
-status: 'review'
+status: 'done'
 route: 'dispatch'
 review_loop_iteration: 0
 context:
@@ -328,3 +328,21 @@ Excluded: application code, tests, `package.json`, the lockfiles, `.env*`, the a
 - **Reused evidence:** the D4 fresh-clone walkthrough (29 of 29) ran on the pre-correction documents (README `ef3dc91f905e…`, notes `65a6b5dc4d61…`). The developer decided it is reused for these wording-only corrections and not repeated. Final documents: README `4d9201d07d23…`, notes `4a88eaf763bf…`.
 - **Verification status:** V1–V7 met; V8 (pull-request CI) pending.
 - **Status:** `review`; sprint line `in-progress` → `review`. `review_loop_iteration` 0 (no independent review cycle).
+
+## G-CLOSE record (Checkpoint 487)
+
+- **Pull request:** PR #72, head `5c67530c22195f77535588a8505bac9010cd1098` (commits `acae089`, the Story 3.7 closeout, and `5c67530`).
+- **CI (V8): met.** Run 48976042636 passed [A].
+  - Backend job 150637618264: 2,251 passed, 2 skipped (the known Linux skips).
+  - Frontend job 150637618485: `npm ci` found 0 vulnerabilities; 1,441 tests passed; the production build succeeded.
+- **Merge:** normal merge commit `21af9f943cb4d34c988674d05edc9c6f88f470c0` at 2026-12-12T12:52:57Z, pinned to the head; parents `a2e4ec4` and `5c67530`.
+  - The merged tree `1b86ec81…` equals the head tree.
+  - Local `main` = `origin/main`; the Story 3.8 branch is kept.
+- **Final status, unchanged from G-REV:**
+  - E1–E4 met.
+  - The developer review was accepted, with the six corrections applied.
+  - The privacy wording and the check date 12 December 2026 are kept.
+  - The fresh-clone walkthrough evidence (29 of 29) was on the pre-correction documents and is reused by the developer's decision.
+  - `issues.md:118` and `:128` are closed; the cause of `:128` stays unconfirmed.
+  - The six referenced findings stay open.
+- **Status:** `done` (spec and sprint line).
