@@ -55,3 +55,73 @@ Human review of AI-generated study material against its source, per sample (Stor
 - **Decision:** approved
 - **Reviewer:** project developer
 - **Date:** 2026-12-08
+
+## Story 3.5: final real-mode quality session (12 December 2026)
+
+The ratings, page checks, language and terminology assessments and the depth judgement are the developer's own [D], made from the app and their screenshots (kept outside the repository; not seen by Claude Code). Claude Code made no AI request and gave no rating. All runs used `claude-haiku-5-5`, effort `low`, through the app's normal interface, one attempt each. D2 and D3 are not committed, so no excerpt from them or from their results is recorded here (AR-20). The items reviewed were fixed before each run: the summary, flashcards 1 and 2, quiz 1 and key concept 1. Specification: [Story 3.5](../../_bmad-output/implementation-artifacts/spec-3-5-final-real-mode-quality-session-citations-languages-and-cost.md).
+
+### Documents
+
+| ID | File | Source language | Pages | Permission basis |
+|---|---|---|---|---|
+| D1 | `samples/innkjop-og-lager.pdf` | Norwegian | 6 (page 4 image-only) | the developer's own (`samples/PROVENANCE.md`) |
+| D2 | `D2-warehouse-receiving.pdf` (not committed; SHA-256 `08655ba5a9981054f20ec9fd6eaaa1b042b62ff1f57cd9f7122e4f2976721f49`) | English | 4 | original ChatGPT-generated educational test material, fictional examples and figures, reviewed and approved by the developer; processing by Anthropic approved by the developer |
+| D3 | `D3-leverandorvurdering.pdf` (not committed; SHA-256 `0fca64c8de1cf5e0e0e8431631a5574f2749fd39ea077ac983c81b0af58410f4`) | Norwegian | 4 | as D2 |
+
+### R1: D2 (English source), Norsk bokmål, Standard, no course code
+
+| Item | Cited pages | Rating |
+|---|---|---|
+| Summary | 1–4 | supports |
+| Flashcard 1 | 1 | supports |
+| Flashcard 2 | 1 | supports |
+| Quiz 1 | 1 | supports |
+| Key concept 1 | 1 | supports |
+
+- **Page links:** the reviewed items' links were confirmed. Limit: the R1 plan called for every page link to be checked; only the reviewed items' links are recorded as checked.
+- **Output:** 9 flashcards, 8 quiz questions. The Norwegian is clear and understandable, and quiz 1's numerical answer is correct.
+- **Cross-language terminology (A3, NFR-7):**
+  - English terms are kept well in the key concepts shown, but not consistently across sections.
+  - The rule to give the original term in brackets on first use is **not fully met**.
+  - This is a non-blocking limitation; no prompt change in this story.
+
+### R2: D3 (Norwegian source), Norsk bokmål, Standard, no course code
+
+| Item | Cited pages | Rating |
+|---|---|---|
+| Summary | 1–4 | supports |
+| Flashcard 1 | 1 | supports |
+| Flashcard 2 | 1 | supports |
+| Quiz 1 | 1 | supports |
+| Key concept 1 | 1 | supports |
+
+- **Page links:** all the reviewed PDF links were confirmed correct.
+- **Output:** 6 flashcards, 6 quiz questions.
+- **Norwegian quality:** clear, coherent and academically appropriate. One minor adjective agreement error in flashcard 2; meaning and educational usefulness unaffected. This is one run, not evidence of error-free Norwegian in general.
+
+### R3: D1, Norsk bokmål, Detaljert, no course code (depth comparison, G-C7)
+
+- **Checks:** the developer confirmed the PDF page links, and the page-4 notice for the image-only page was shown. Output: 6 flashcards, 6 quiz questions. No item ratings, by design.
+- **Comparison:** the R3 screenshots against the committed Standard fixture (`samples/demo-response.json`, attempt 3.2-A1: same document, language, model, effort and course-code setting), as summarised by the counts Claude Code measured offline [A]; whether the developer also viewed the fixture's content itself is not recorded. The fixture measured offline: summary 124 words in 6 sentences; 7 flashcards; 6 quiz questions; 6 key concepts; 526 words in all.
+- **Developer's judgement: PARTLY.**
+  - Detaljert appears to give greater explanatory depth, particularly in the summary.
+  - Both summaries cite pages 1, 2, 3, 5 and 6. Detaljert has 6 flashcards against Standard's 7, and both have 6 quiz questions.
+  - The R3 word counts and a systematic comparison of individual explanations were not made, so no consistent increase in depth across sections is claimed.
+  - This is a limited observation of one run per level, not proof of consistent model behaviour.
+
+### Historical evidence for D1 (not performed in this session)
+
+| Criterion | Historical run | Record |
+|---|---|---|
+| A1 for D1 | Story 2.11 S1 (5 December 2026; `nb`, Standard, course code `LOG100`) and S2 (`en`, Standard, no course code), 5 items each, all "supports"; Story 3.2 attempt 3.2-A1 (8 December 2026; `nb`, Standard), 27 citation rows, all "supports" (above) | `test-notes.md` (Story 2.11 category C); this file |
+| A2 (`nb` and `en` output of a Norwegian document) | S1: every page link in every tab checked [D]. S2: page references recorded as valid; terminology recorded as three bracketed pairs and one further term. Limits: the S2 evidence was recovered afterwards from the developer's notes and screenshots ([S]); "on first use" is not recorded; the every-link check is recorded for S1 only | `test-notes.md` (RA18, RA19) |
+| A4 (TXT) | S3: a TXT byte copy of `samples/innkjop-og-lager.md`, `nb`, Detaljert; no page references | `test-notes.md` (RA20, S3) |
+
+### Summary
+
+- **PDFs with citation ratings:** three (D1 historical, D2, D3). 20 of 20 reviewed items are rated "supports" across R1, R2 and historical S1/S2, plus 27 of 27 rows for 3.2-A1. This is a small fixed sample, not a measure of overall accuracy (NFR-6).
+- **Limitations:**
+  - terminology on first use with an English source not fully met (R1);
+  - one minor Norwegian agreement error (R2);
+  - depth only partly shown (R3);
+  - one run per setting.

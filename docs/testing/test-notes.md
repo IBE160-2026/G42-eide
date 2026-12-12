@@ -579,3 +579,12 @@ One fresh local cycle on the final Story 3.4 test baseline (branch at `a93fb03` 
   - [Frontend (Vitest)](https://github.com/IBE160-2026/G42-eide/actions/runs/48899646548/job/150387080191): 41 files, 1,441 passed, 0 failed; `npm run build` (Next.js 16.4.6) compiled successfully, the TypeScript check finished without errors, and the static pages were generated.
 - **Linux skips:** CI does not print skip reasons (no `-rs`). The two skips are identified from their positions in the `test_record_fixture.py` progress output and the established platform evidence: the Windows-only junction tests (`test_record_fixture.py:1386` and the `junction` case at `:1437`, both `skipif(sys.platform != "win32")`), as in earlier CI runs. The four local Windows skips (symbolic links) do not occur on Linux.
 - **Outstanding security assessment (Story 3.7):** `npm ci` in the frontend job reported 8 npm audit findings (7 moderate, 1 critical). A green CI run does not resolve or assess them. They are listed as open in `issues.md` for Story 3.7; Story 3.4 changed no dependency and did not run `npm audit fix`.
+
+## Story 3.5: final real-mode quality session, 12 December 2026
+
+- **Runs:** three approved paid generations through the app (R1 English PDF → Norsk, R2 Norwegian PDF → Norsk, R3 the sample PDF in Detaljert), one attempt each, no retry; calculated USD 0.004537.
+- **Results:**
+  - citation ratings, language and terminology checks and the Standard-versus-Detaljert observation (G-C7: PARTLY, limited) are in [citation-quality.md](citation-quality.md);
+  - the cost rows and the Console reconciliation (5 and 8 December: token totals match; 12 December pending for Story 3.7) are in [cost-log.md](cost-log.md).
+- **Manual judgement only:** every rating and judgement is the developer's own (NFR-6), and the rows FR-2.4, FR-3.2, FR-3.4, FR-3.5 and FR-3.6 above remain manual by design.
+- **Excerpt rule:** the epic cites AR-19 for the excerpt rule in Story 3.5; the applicable rule is AR-20 (excerpts only from documents that may be committed). The planning documents are not changed.
