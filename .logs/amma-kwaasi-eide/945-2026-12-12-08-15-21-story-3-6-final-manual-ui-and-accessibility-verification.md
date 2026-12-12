@@ -59,3 +59,19 @@ Checkpoints 474–475: the session (production build, demo and simulated real mo
 
 ### Open items
 - F1/RA14 English voice (`issues.md:115`); the panel heading under Narrator (`:86`); focus after a mouse double click (`:109`).
+
+## 2026-12-12 kl. 09:21 — Amma Kwaasi-Eide
+
+### Task
+Checkpoints 476–477: commit, PR, CI, merge and closeout of Story 3.6.
+
+### Plan
+- Merge pinned to the head; fast-forward `main`; closeout on the new local branch `story/3-7-final-privacy-security-and-spending-safeguard-verification` (from `a600e53`, not pushed).
+
+### Result
+- **Commit and CI:** `2b2ca01`; PR #70; CI run 48951395106 passed (backend 2,251 passed and 2 skipped; frontend 1,441 passed; build succeeded).
+- **Merge:** `a600e53` (tree equals the head tree); `main` = `origin/main`.
+- **Status:** Story 3.6 `done` (B1 met, B2 partly met, F1/RA14 unresolved).
+
+### Open items
+- `issues.md:86`, `:109` and `:115` (accessibility limitations); Story 3.7 is next (not started).

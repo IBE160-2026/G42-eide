@@ -653,3 +653,5 @@ One fresh local cycle on the final Story 3.4 test baseline (branch at `a93fb03` 
 - **G-REV (developer):** F36-01 accepted as a non-blocking limitation; F36-02 accepted under the inline exception; DV3 and DV4 accepted as substitute evidence.
 - **Earlier:** DV1 and DV2 accepted when the developer decided to skip the remaining Narrator testing.
 - **No fixes:** none was made or proposed (D7).
+
+- **Pull request, CI and merge (Story 3.6 closeout):** PR #70; CI run 48951395106 passed (backend 2,251 passed and 2 skipped; frontend 1,441 passed; build succeeded); merged as `a600e53` on 2026-12-12, with the merged tree equal to the head tree. Story 3.6 is done, with B1 met, B2 partly met and F1/RA14 unresolved.
