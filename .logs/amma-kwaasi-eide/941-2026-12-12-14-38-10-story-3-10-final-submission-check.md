@@ -55,3 +55,22 @@ G0 approved with decisions D1 to D6, including S4 as amended by D4. Freeze the s
 ### Åpne punkter
 - U-2: the reflection report's format, deadline and submission channel are unknown (already in `issues.md`).
 - CI on `main`: closes once a push run on `main` has been verified green (already in `issues.md`).
+- Resolved later the same day; see the next section.
+
+## 2026-12-12 kl. 16:15 — Amma Kwaasi-Eide
+
+### Oppgave
+Checkpoints 496 to 498: commit and push PR A, merge it, verify the push CI run on `main`, and prepare the records-only closeout, PR B.
+
+### Plan
+- PR A carried `ce4b546` and `2857287`. After it merged, the first push run on `main` was checked, and the closeout records were written on branch `story/3-10-closeout`.
+
+### Resultat
+- **PR #74** (head `2857287`): PR CI run 48989132242 passed. Merged as `cf6eb6d`; its tree equals the head tree.
+- **Push CI on `main`:** run 48989536099 on `cf6eb6d` passed (backend 2,251 passed and 2 skipped; frontend 1,441 passed; build succeeded). Issue 88 is closed.
+- **`issues.md`:** issues 9 and 19 ticked `[x]`, correcting PR A, which had added their closing notes without ticking the boxes. Issue 88 closed.
+- **Status:** Story 3.10 and Epic 3 set to `done`; spec status `done` with its G-CLOSE record; final record added to `test-notes.md`.
+- **Project:** all stories done; the optional retrospective skipped.
+
+### Åpne punkter
+- U-2: the reflection report's format, deadline and channel are still unknown (in `issues.md`). The other open items keep their recorded reasons.

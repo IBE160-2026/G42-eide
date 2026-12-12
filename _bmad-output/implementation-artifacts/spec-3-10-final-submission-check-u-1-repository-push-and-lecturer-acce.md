@@ -2,7 +2,7 @@
 title: 'Story 3.10: Final submission check (U-1, repository push and lecturer access)'
 type: 'documentation'
 created: '2026-12-12'
-status: 'review'
+status: 'done'
 route: 'dispatch'
 review_loop_iteration: 0
 context:
@@ -204,3 +204,27 @@ The criteria are summarised here. "Blocker" means submission cannot proceed unti
 - **Public access check:** the repository web page returned HTTP 200 without signing in, and the unauthenticated API reports `visibility: public`.
 - **State:** `HEAD` is `ce4b546`, which is preserved. The 30 protected entries are untouched. The frozen block's hash is unchanged.
 - No application change, no server start, no paid call and no permission change.
+
+## G-CLOSE record (Checkpoint 498)
+
+- **Pull request:** PR #74, head `2857287fa95366c7c6513c3c09b1d6b9a5e52950`. It carries `ce4b546` (the Story 3.9 closeout) and `2857287`.
+- **PR CI:** run 48989132242 passed.
+  - Backend: 2,251 passed, 2 skipped.
+  - Frontend: 1,441 tests passed; the build succeeded.
+- **Merge:**
+  - normal merge commit `cf6eb6d4c4616e1b125692fe08d4f5aead77b751`, pinned to the head; parents `cae2492` and `2857287`;
+  - the merged tree `1b9e6795…` equals the head tree;
+  - local `main` = `origin/main`.
+- **S3 (CI on the final substantive `main` commit): met.** Push run 48989536099 on `cf6eb6d` passed.
+  - Backend job 150680643983: 2,251 passed, 2 skipped.
+  - Frontend job 150680644282: `npm ci` found 0 vulnerabilities, 1,441 tests passed, and the build succeeded.
+  - Issue 88 is closed.
+- **Correction to the record:** PR A appended the closing notes to issues 9 and 19 but left their boxes as `- [ ]`. The closeout ticks both as `[x]`; their recorded outcome is unchanged.
+- **Final status:**
+  - S1, S2, S3, S4 (amended) and S6 are met.
+  - S5 is recorded: Del 2 is separate, and U-2 stays open.
+  - Story 3.10 and Epic 3 are done. The optional retrospective was skipped.
+  - 30 items remain open in `issues.md`, each with its reason. None was force-closed.
+- **Route to remote `main`:** the closeout reaches remote `main` through PR B (records only, D6).
+  - Its merge commit is the last `main` commit, with its own push CI run.
+  - The developer confirms that run on GitHub; it cannot be recorded inside the commit itself.
