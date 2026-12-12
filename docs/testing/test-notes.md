@@ -588,3 +588,8 @@ One fresh local cycle on the final Story 3.4 test baseline (branch at `a93fb03` 
   - the cost rows and the Console reconciliation (5 and 8 December: token totals match; 12 December pending for Story 3.7) are in [cost-log.md](cost-log.md).
 - **Manual judgement only:** every rating and judgement is the developer's own (NFR-6), and the rows FR-2.4, FR-3.2, FR-3.4, FR-3.5 and FR-3.6 above remain manual by design.
 - **Excerpt rule:** the epic cites AR-19 for the excerpt rule in Story 3.5; the applicable rule is AR-20 (excerpts only from documents that may be committed). The planning documents are not changed.
+
+- **Pull request, CI and merge (Checkpoint 470):**
+  - PR #69; CI run 48943908498 passed: backend 2,251 passed and 2 skipped, frontend 1,441 passed, build succeeded.
+  - Merged as `c8c6f9c` on 2026-12-12; the merged tree equals the head tree.
+  - Story 3.5 is done, with A1 qualified, A2 partly met and G-C7 PARTLY. The 12 December Console reconciliation, the billing deductions and the `not_found` entry are carried to Story 3.7.
