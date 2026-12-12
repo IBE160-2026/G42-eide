@@ -588,3 +588,68 @@ One fresh local cycle on the final Story 3.4 test baseline (branch at `a93fb03` 
   - the cost rows and the Console reconciliation (5 and 8 December: token totals match; 12 December pending for Story 3.7) are in [cost-log.md](cost-log.md).
 - **Manual judgement only:** every rating and judgement is the developer's own (NFR-6), and the rows FR-2.4, FR-3.2, FR-3.4, FR-3.5 and FR-3.6 above remain manual by design.
 - **Excerpt rule:** the epic cites AR-19 for the excerpt rule in Story 3.5; the applicable rule is AR-20 (excerpts only from documents that may be committed). The planning documents are not changed.
+
+- **Pull request, CI and merge (Checkpoint 470):**
+  - PR #69; CI run 48943908498 passed: backend 2,251 passed and 2 skipped, frontend 1,441 passed, build succeeded.
+  - Merged as `c8c6f9c` on 2026-12-12; the merged tree equals the head tree.
+  - Story 3.5 is done, with A1 qualified, A2 partly met and G-C7 PARTLY. The 12 December Console reconciliation, the billing deductions and the `not_found` entry are carried to Story 3.7.
+
+## Final UI and accessibility verification (Story 3.6), 12 December 2026
+
+**Result:** B1 (every state, both modes) **met**; B2 (T-1, T-2, T-3) **partly met**, because T-3 rests on earlier evidence and the English-voice finding F1 (RA14) is still **unresolved**; no application change. The app is designed and tested against WCAG 2.2 AA, as a design and testing target; this is not a compliance claim, and automated checks and Lighthouse results are not one either. Requirements: [Story 3.6 spec](../../_bmad-output/implementation-artifacts/spec-3-6-final-manual-ui-and-accessibility-verification.md).
+
+### Evidence sources
+
+- **Evidence tags:**
+  - **[D]**: done by the developer.
+  - **[S]**: the developer's screenshots (not seen by Claude Code).
+  - **[A]**: automated checks by Claude Code in headless Chrome 159.0.8154.58. They are emulation and DOM measurements, not human accessibility verification.
+  - **R**: earlier evidence reused because the code it covers is unchanged.
+- **Code base:** since `618bdc7` (2 December), the frontend outside the tests changed only in the dev script, so Story 2.11 category B (3 December) and Story 3.3 (11 December) ran on today's interface. The demo-specific components are also unchanged since Story 1.21 (`9983dfd`). The demo fixture changed in Story 3.2, which is why the demo results were rechecked.
+- **Build:** the production build (`npm run build`, then `next start -H localhost`), API base `http://127.0.0.1:8000`.
+- **Modes:**
+  - **Demo:** the real backend in demo mode, with no key.
+  - **Real:** a synthetic local stub on `127.0.0.1:8000`, with synthetic results and no key or AI service. This is **simulated real mode**, not evidence of provider-backed behaviour; that is covered by Story 2.11 category C and Story 3.5.
+- **Requests:** every automated run requested only `localhost:3000` and `127.0.0.1:8000`.
+
+### B1: manual UI checklist, both modes
+
+| State | Demo | Real (simulated) |
+|---|---|---|
+| S0 `Starter …`, no controls | [A] | [A] |
+| S0x headline focused; `Prøv igjen` → S1 with focus on `Vis eksempel` / `Last opp` | [A] (backend blocked in the browser, DV4) | [A] |
+| S1 | R (RA16, RA13); [A] reflow and targets | R (RA16, RA13); [A] |
+| S2 file ready and pre-check | not applicable (no upload) | R (RA14); [A] `ugyldig.png`: `Generer` aria-disabled, no request |
+| S3 loading | R (RA12, MB4, MB6) | R (RA12, RA13) |
+| S4, four tabs | R (Story 3.3 M5–M8, new fixture); [A] layout; [D, S] Lighthouse | R (RA12, RA13, RA16); [A] layout and `lang` |
+| S5 | [A] `Mistet kontakten med serveren` focused, `Vis eksempel` available, retry → results (DV4); other groups not applicable in demo | [A] all six groups: headline focused; `Generer` available only for Temporary (with retry → results, and with a reference); aria-disabled for Invalid file, Too big, Too little content, Hard stop and Reload required, where Click, `Enter` and `Space` sent no request |
+| `Ny fil`, leave warning | not applicable (none in demo) | R (RA12, RA15) |
+| `Tilbake til start` | R (RA12, Story 3.3 M10); [A] Enter → focus on `Vis eksempel` | not applicable |
+| Network-off demo (AR-21) | R (Story 3.3 AC3) | not applicable |
+
+### B2: T-1, T-2, T-3
+
+| Test | Result |
+|---|---|
+| T-1 keyboard | R (RA12: tabs, dialog, flashcards, toggles, error and retry; MB4). [A]: focus kept after `Vis eksempel` and `Tilbake til start` by Enter |
+| T-1 double click | [A] exactly one request for `Vis eksempel` and for `Generer` (waiting file) at 320, 768 and 1280 CSS px. **F36-01:** after a mouse double click, focus ends on `<body>` in both modes at all three widths; non-blocking limitation, no fix (`issues.md:109`) |
+| T-1 reflow, text spacing, zoom | [A] no horizontal overflow at 320, 375, 768 and 1280 CSS px, with WCAG 1.4.12 text spacing at 320 and 768, and with a 200% zoom emulation (640 CSS px at 2×), on S1 and all four S4 tabs in both modes, answers revealed. **DV3:** real browser zoom at 200% was not repeated; substitute evidence is the emulation plus the earlier real-zoom checks (to 28 November, earlier code). Clipping rests on the overflow measurements and RA12's visual check on today's code |
+| T-1 target sizes | [A] controls at least 44 px tall, links at least 24 px, except **F36-02**: the external-AI notice link (`Les mer om hvordan Anthropic behandler data`) is about 20 px tall on one line. It sits inside a sentence, so WCAG 2.5.8's inline exception applies; it differs from the project's own 24 px target (UX-DR-38). Accepted, no change |
+| T-2 Lighthouse | [D, S] production build, demo S4, snapshot, accessibility, desktop: Sammendrag 25/25, Nøkkelbegreper 27/27, Flashkort 25/25 (answer revealed), Quiz 27/27 (first answer revealed); 0 failed. Real-mode states R (RA13, 12 reports, 0 failed, development server) |
+| T-3 screen reader | R only: RA14 (Narrator with Edge, current code, all items except the English voice) and MB7 (Narrator with Chrome, demo). **No Narrator testing in Story 3.6** (developer decision). **DV1:** the demo T-3 items were not re-heard with the new fixture. **DV2:** the panel-heading check (`issues.md:86`) was not performed |
+| T-3 English voice (F1, RA14) | **Unresolved.** An English (United Kingdom) Narrator voice was attempted, but it did not appear among the installed voices. [A] the page is `lang="nb"`, and 23 generated elements are `lang="en"` for English results. This shows the markup only, not voice switching. The missing OneCore English voice remains an unverified hypothesis |
+
+### Limitations
+
+- Firefox and NVDA are not installed (F4).
+- Safari or Firefox on macOS were not tested (MB10, approved exception).
+- One Windows machine, Chrome and Edge only.
+- Real-mode Lighthouse results are from the development server.
+- Real mode was simulated.
+- Mid-word breaks at 320 CSS px (CF-1, G2-D5-01) and the missing favicon (F3) stay non-blocking observations.
+
+### Decisions
+
+- **G-REV (developer):** F36-01 accepted as a non-blocking limitation; F36-02 accepted under the inline exception; DV3 and DV4 accepted as substitute evidence.
+- **Earlier:** DV1 and DV2 accepted when the developer decided to skip the remaining Narrator testing.
+- **No fixes:** none was made or proposed (D7).

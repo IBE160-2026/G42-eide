@@ -201,3 +201,20 @@ Checkpoint 469 (G-COMMIT, G-PR): record the developer's four decisions, set the 
 
 ### Open items
 - G-MERGE and G-CLOSE (re-confirm no active key; session-day reconciliation stays pending for Story 3.7).
+
+## 2026-12-12 kl. 08:02 — Amma Kwaasi-Eide
+
+### Task
+Checkpoints 470–471 (G-MERGE, G-CLOSE): merge PR #69, close out Story 3.5.
+
+### Plan
+- Merge pinned to the head; fast-forward `main`; closeout edits on the new branch `story/3-6-final-manual-ui-and-accessibility-verification` (from `c8c6f9c`, not pushed); one documentation commit.
+
+### Result
+- **CI:** run 48943908498 passed (backend 2,251 passed and 2 skipped; frontend 1,441 passed; build succeeded).
+- **Merge:** PR #69 merged as `c8c6f9c` (parents `d6d450d`, `4c7fc0d`; tree equals the head tree); local `main` = `origin/main`; the Story 3.5 branch is kept.
+- **Key:** the developer re-confirmed that no active key remains (`API-nøkler: 0`).
+- **Status:** Story 3.5 `done` (A1 qualified, A2 partly met, G-C7 PARTLY; the deviations stay as accepted).
+
+### Open items
+- Story 3.7: the 12 December Console reconciliation, the billing deductions, the `not_found` entry, and `issues.md:97` (all in `issues.md`).

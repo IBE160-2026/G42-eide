@@ -2,7 +2,7 @@
 title: 'Story 3.5: Final real-mode quality session: citations, languages and cost log'
 type: 'verification'
 created: '2026-12-12'
-status: 'review'
+status: 'done'
 route: 'dispatch'
 review_loop_iteration: 1
 context:
@@ -443,3 +443,30 @@ Confirmed correct by the reviewer: all the arithmetic, the cross-file consistenc
 4. **Status:** the spec and the sprint line go to `review` now. `done` only at G-CLOSE, after successful CI and documented acceptance of the limitations.
 
 No criterion is upgraded because a deviation was accepted: A2 stays **partly met**, and A1 is qualified as above.
+
+## G-CLOSE record (Checkpoint 470)
+
+- **Pull request:** PR #69, head `4c7fc0d42f8266a90d4479e248b35e7b4d4541a1` (commits `63984cb`, the inherited Story 3.4 closeout, and `4c7fc0d`).
+- **CI (V10):** run 48943908498 on the head passed [A].
+  - Backend job 150535103620: 2,251 passed, 2 skipped (the known Linux skips).
+  - Frontend job 150535103388: 1,441 tests passed, build succeeded.
+- **Merge:** normal merge commit `c8c6f9cfb75ae53ceca8161817964efb6fe65731` at 2026-12-12T06:57:14Z, pinned to the head; parents `d6d450d` and `4c7fc0d`. The merged tree `2b08149e…` equals the head tree. Local `main` was fast-forwarded to `origin/main`, and the Story 3.5 branch is kept.
+- **Key re-confirmation (SR9 c) [D]:** the developer re-confirmed at G-CLOSE (Checkpoint 470) that no active API key remains in the AI Study Buddy workspace; a fresh Console screenshot shows `API-nøkler: 0` [S].
+- **Accepted deviations, unchanged:**
+  - SR9 (a)/(b): terminal-set `AI_MODE`/`AI_CALL_CAP`;
+  - SR1: verified retrospectively, with inference for the moment of each run;
+  - SR4 (F468-01): no per-item notes, no separate stage 5 record;
+  - SR5 (F468-04): comparison against the measured fixture statistics only.
+- **Final criteria status:**
+  - A1 met, **qualified** (SR4 deviation);
+  - A2 **partly met** (historical evidence only);
+  - A3 met with its limits;
+  - A4, A5, A6 and EV met;
+  - G-C7 **PARTLY**, a limited observation.
+- **Carried to Story 3.7** (`issues.md`):
+  - the 12 December Console reconciliation;
+  - the actual billing deductions against the prepaid balance;
+  - the `not_found` backend entry.
+
+  Also open: `issues.md:97` (key housekeeping, Story 3.7), and the terminology limitation and the demo-mode start item.
+- **Status:** `done` (spec and sprint line), with the limitations above documented and accepted.
