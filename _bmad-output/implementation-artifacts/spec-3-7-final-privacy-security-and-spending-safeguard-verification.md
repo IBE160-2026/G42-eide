@@ -2,7 +2,7 @@
 title: 'Story 3.7: Final privacy, security and spending-safeguard verification'
 type: 'verification'
 created: '2026-12-12'
-status: 'review'
+status: 'done'
 route: 'dispatch'
 review_loop_iteration: 0
 context:
@@ -272,7 +272,7 @@ From the developer's Console screenshots (workspace AI Study Buddy; all API keys
 | V3 | **met locally.** D1 recorded; production tree unchanged; lint, tests and build green. CI pending (G-PR) |
 | V4 | **met.** `issues.md` lines 4, 29, 90, 93, 97, 125 and 126 closed with evidence. Line 93 is closed as an accepted limitation, not as a passed test |
 | V5 | **met.** Only allowlisted paths changed; no credential, email or personal path in the records (SR5) |
-| V6 | pending (G-PR) |
+| V6 | pending (G-PR); met at G-CLOSE (see below) |
 
 - **Acceptance:** C1 met; C2 met (the low-token-ceiling element by automated tests only, D3); C3 met. Evidence: `docs/testing/test-notes.md` (Story 3.7 section) and `docs/testing/cost-log.md` (Story 3.7 section).
 - **Accepted limitations (D3):**
@@ -281,3 +281,19 @@ From the developer's Console screenshots (workspace AI Study Buddy; all API keys
   - no Python dependency audit was performed;
   - billing is reconciled to displayed precision only.
 - **Status:** `review`; sprint line `ready-for-dev` → `review`. No independent review cycle (`review_loop_iteration` 0).
+
+## G-CLOSE record (Checkpoint 482)
+
+- **Pull request:** PR #71, head `eb9c82ac2d258057d487858d776676ce81e3a784` (commits `20472dd`, the Story 3.6 closeout, and `eb9c82a`).
+- **CI (V6): met.** Run 48955352932 passed [A].
+  - Frontend job 150571943630: `npm ci` on the updated lockfile installed 430 packages and found 0 vulnerabilities; 1,441 tests passed; the production build succeeded.
+  - Backend job 150571943959: 2,251 passed, 2 skipped (the known Linux skips).
+- **Merge:** normal merge commit `a2e4ec400bcb00bbad023de766af968f72da4e3c` at 2026-12-12T09:03:47Z, pinned to the head; parents `a600e53` and `eb9c82a`.
+  - The merged tree `bf89b225…` equals the head tree.
+  - Local `main` = `origin/main`; the Story 3.7 branch is kept.
+- **Final status, unchanged from Checkpoint 480:**
+  - C1 met; C2 met, with the low-token-ceiling element by automated tests only; C3 met.
+  - The D3 limitations are accepted, and the D4 reconciliation is to the Console's displayed precision only.
+  - The keyless run passed 30 of 30 on the second attempt; the first attempt's 20 of 30 were harness faults.
+  - `issues.md:93` is closed as an accepted limitation, not as a passed live test.
+- **Status:** `done` (spec and sprint line).

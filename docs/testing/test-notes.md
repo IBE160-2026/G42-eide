@@ -725,3 +725,5 @@ One fresh local cycle on the final Story 3.4 test baseline (branch at `a93fb03` 
 - **No Python dependency audit was performed;** no audit tool is installed.
 - Billing is reconciled to the Console's displayed precision only. Exact unrounded deductions and per-request billing are not reconciled.
 - The trigger of the Story 3.5 `not_found` entry is unknown. The code shows it was not a provider request.
+
+- **Pull request, CI and merge (Story 3.7 closeout):** PR #71; CI run 48955352932 passed (`npm ci` on the updated lockfile: 430 packages, 0 vulnerabilities; frontend 1,441 passed; build succeeded; backend 2,251 passed and 2 skipped); merged as `a2e4ec4` on 2026-12-12, with the merged tree equal to the head tree. Story 3.7 is done, with C1 and C3 met, C2 met (token ceiling by automated tests only) and the D3 limitations accepted.

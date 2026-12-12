@@ -48,3 +48,28 @@ Checkpoints 478–480: plan, run and record Story 3.7. Scope: privacy, secret ha
   - the logging limit holds for other set-ups;
   - no Python dependency audit was performed;
   - billing is reconciled to displayed precision only.
+
+## 2026-12-12 kl. 10:05 — Amma Kwaasi-Eide
+
+### Oppgave
+Checkpoint 482: merge PR #71 (G-MERGE) and close out Story 3.7.
+
+### Plan
+- Merge pinned to the approved head, then sync `main` and check the trees.
+- Write the closeout on a new Story 3.8 branch created from the merge commit (the established workflow).
+
+### Resultat
+- **Merge:** PR #71 merged as `a2e4ec4`, a normal merge commit pinned to `eb9c82a`; the merged tree equals the head tree. Local `main` = `origin/main`.
+- **CI run 48955352932 (V6 met):**
+  - `npm ci`: 430 packages, 0 vulnerabilities;
+  - frontend: 1,441 passed; build succeeded;
+  - backend: 2,251 passed, 2 skipped.
+- **Closeout:**
+  - the spec G-CLOSE record, with status `done`;
+  - the sprint line set to `done`;
+  - a closeout line in `docs/testing/test-notes.md`.
+
+  Committed locally on `story/3-8-final-readme-and-implementation-explanation`, not pushed.
+
+### Åpne punkter
+- Ingen nye. The 35 open items in `issues.md` are unchanged.
