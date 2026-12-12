@@ -156,6 +156,7 @@ Flere kjente funn og begrensninger fra testingen er beskrevet i [`docs/IMPLEMENT
 ## Mer dokumentasjon
 
 - [`docs/IMPLEMENTATION-NOTES.md`](docs/IMPLEMENTATION-NOTES.md): hvordan løsningen er bygget, og hvorfor (på engelsk)
+- [`docs/EVIDENCE-INDEX.md`](docs/EVIDENCE-INDEX.md): oversikt over dokumentasjonen av utviklingsprosessen, KI-bruken og testingen (på engelsk)
 - [Arkitektur (architecture spine)](_bmad-output/planning-artifacts/architecture/architecture-G42-eide-2026-10-26/ARCHITECTURE-SPINE.md) og [arkitekturen forklart (REVIEWER-EXPLAINER)](_bmad-output/planning-artifacts/architecture/architecture-G42-eide-2026-10-26/REVIEWER-EXPLAINER.md)
 - [`docs/testing/`](docs/testing/): testnotater, sidehenvisningskvalitet og kostnadslogg
 - [`samples/PROVENANCE.md`](samples/PROVENANCE.md): opprinnelsen til eksempeldokumentet og demoresultatene
