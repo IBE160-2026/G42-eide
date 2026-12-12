@@ -807,3 +807,13 @@ Scan of the tracked files (`git ls-files`, `git grep`) on 2026-12-12:
 - the PRD §6.2 exclusions (multiple uploads or a document library, chunking, structured tables and figures, saving or exporting flashcards, accounts and sharing, finer-grained citations, deployment).
 
 **NFR-2 holds:** the app has no accounts, login or saved history. There is no authentication code in `backend/app`, and no browser storage or cookie use in the tracked frontend files outside `frontend/__tests__/` (`git grep`, 2026-12-12).
+
+### Final `main` commit and CI (Story 3.10 closeout)
+
+- **PR #74** (Story 3.10, head `2857287`): merged as `cf6eb6d4c4616e1b125692fe08d4f5aead77b751` on 2026-12-12. This is the final substantive `main` commit; its tree equals the PR head tree.
+- **PR CI:** run 48989132242 passed.
+- **Push CI on `main`:** run [48989536099](https://github.com/IBE160-2026/G42-eide/actions/runs/48989536099) on `cf6eb6d` passed. It is the first push-triggered run, so issue 88 is resolved.
+  - Backend job 150680643983: 2,251 passed, 2 skipped.
+  - Frontend job 150680644282: `npm ci` found 0 vulnerabilities, 1,441 tests passed, and the production build succeeded.
+- **Records-only closeout PR:** this record arrives in that PR. Its merge commit becomes the last commit on `main` and differs from `cf6eb6d` only in records. It has its own push CI run on GitHub Actions, which cannot be recorded inside the commit itself.
+- **Project status:** all stories in Epics 1 to 3 are done, and Epic 3 is done. The optional Epic 3 retrospective was skipped by decision. The open items in `issues.md` remain open with their recorded reasons, as documented limitations or future work. Del 2 (the reflection report) is prepared and submitted separately by the developer.

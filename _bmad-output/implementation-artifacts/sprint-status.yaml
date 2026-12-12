@@ -73,7 +73,7 @@ development_status:
   2-11-real-mode-setup-guide-and-real-mode-acceptance: done
   epic-2-retrospective: optional
 
-  epic-3: in-progress
+  epic-3: done
   3-1-build-and-test-the-fixture-recording-script: done
   3-2-record-and-review-the-final-demo-fixture: done
   3-3-regenerate-the-demo-envelope-and-prove-the-demo-is-offline-a: done
@@ -83,5 +83,5 @@ development_status:
   3-7-final-privacy-security-and-spending-safeguard-verification: done
   3-8-final-readme-and-implementation-explanation: done
   3-9-evidence-index-and-reflection-report-preparation: done
-  3-10-final-submission-check-u-1-repository-push-and-lecturer-acce: review
+  3-10-final-submission-check-u-1-repository-push-and-lecturer-acce: done
   epic-3-retrospective: optional
