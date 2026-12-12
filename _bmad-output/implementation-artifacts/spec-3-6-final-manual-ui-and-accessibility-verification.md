@@ -2,7 +2,7 @@
 title: 'Story 3.6: Final manual UI and accessibility verification'
 type: 'verification'
 created: '2026-12-12'
-status: 'review'
+status: 'done'
 route: 'dispatch'
 review_loop_iteration: 1
 context:
@@ -282,3 +282,18 @@ Evidence tags as in SR4. P2 is **simulated real mode** (synthetic stub), not pro
   - Closed: `issues.md:25` and `:74`.
   - Updated and open: `:86`, `:109` and `:115`.
 - **Status:** the spec and the sprint line are `review`.
+
+## G-CLOSE record (Checkpoint 477)
+
+- **Pull request:** PR #70, head `2b2ca01f87ef26f95d2632418015dfa263e9eefc` (commits `85920c2`, the Story 3.5 closeout, and `2b2ca01`).
+- **CI (V9):** run 48951395106 passed [A].
+  - Backend job 150559244678: 2,251 passed, 2 skipped (the known Linux skips).
+  - Frontend job 150559245002: 1,441 tests passed, build succeeded.
+- **Merge:** normal merge commit `a600e531f91f8cbff3a77d9b56a43b233e94c4b6` at 2026-12-12T08:21:03Z, pinned to the head; parents `c8c6f9c` and `2b2ca01`. The merged tree `110cff1a…` equals the head tree. Local `main` = `origin/main`; the Story 3.6 branch is kept.
+- **Final status, unchanged from G-REV:**
+  - B1 met; B2 partly met; F1/RA14 unresolved; DV1–DV4 accepted.
+  - F36-01 and F36-02 as decided; the browser and screen-reader limitations stay.
+  - Automated evidence: 113 checks, 108 passed; the five failures are all F36-02.
+  - Real mode simulated.
+- **Open issues:** `issues.md:86`, `:109` and `:115`.
+- **Status:** `done` (spec and sprint line).

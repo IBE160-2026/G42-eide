@@ -653,3 +653,75 @@ One fresh local cycle on the final Story 3.4 test baseline (branch at `a93fb03` 
 - **G-REV (developer):** F36-01 accepted as a non-blocking limitation; F36-02 accepted under the inline exception; DV3 and DV4 accepted as substitute evidence.
 - **Earlier:** DV1 and DV2 accepted when the developer decided to skip the remaining Narrator testing.
 - **No fixes:** none was made or proposed (D7).
+
+- **Pull request, CI and merge (Story 3.6 closeout):** PR #70; CI run 48951395106 passed (backend 2,251 passed and 2 skipped; frontend 1,441 passed; build succeeded); merged as `a600e53` on 2026-12-12, with the merged tree equal to the head tree. Story 3.6 is done, with B1 met, B2 partly met and F1/RA14 unresolved.
+
+## Final privacy, security and spending-safeguard verification (Story 3.7), 12 December 2026
+
+**Result:**
+- **C1 (privacy and secrets): met.**
+- **C2 (free spending checks): met.** The low-token-ceiling refusal is verified by automated tests only (accepted limitation).
+- **C3 (wording and outer limits): met.**
+- **Scope:** no application change, no key, no provider request. The only change is the lockfile update (issue 125).
+- The safeguards are **spending safeguards, not budget guarantees**; the Console spend limits and prepaid credit with automatic top-up off are the outer limits. Requirements: [Story 3.7 spec](../../_bmad-output/implementation-artifacts/spec-3-7-final-privacy-security-and-spending-safeguard-verification.md).
+
+### Evidence
+
+| Check | Result | Basis |
+|---|---|---|
+| `backend/.env`, `frontend/.env.local` ignored; only `.env.example` files ever tracked | met | [A] `git check-ignore`, `git log --all` |
+| No key pattern in any commit or in the built frontend; `NEXT_PUBLIC_API_BASE_URL` is the only public variable | met | [A] full-history and `frontend/.next` search (0 hits) |
+| Logs hold no document text, AI output or key | met | [A] keyless run; R: `test_cg18_gate_and_counter_never_log_or_keep`, `test_key_never_shown_when_printed_or_logged`, the Story 2.11 RA10 run |
+| No upload or result files remain | met | [A] keyless run (empty temp folder, unchanged copy); R: `test_ur14_no_temp_file` |
+| External-AI notice in real mode; plain-text rendering | met | R: Story 2.4 tests, Story 2.11 RA16, the Story 3.6 probe; Story 3.4 traceability |
+| Call cap 0 → `session_call_limit_reached`, no paid call | met | [A] keyless run (PDF and TXT, no `stage=ai` line); R: `test_cg2_cap_zero`, `test_cg7_the_cap_comes_first` |
+| Low token ceiling → `file_too_large`, `limit: "tokens"` | met by automated tests only | R: `test_cg5_cg6_token_boundaries`, `test_cg1_order`; not observed live (needs a key) |
+| Oversize, unsupported and no-text files refused before any AI call | met | [A] keyless run; R: `test_cg8_earlier_refusals` |
+| No automatic retry | met | [A] `max_retries=0`; R: `test_rc8_no_retry_on_status`, `test_rc8_no_retry_on_fault`, the Story 3.5 log lines |
+| Console controls and session-day reconciliation | met within the Console's precision | [S] D4; [cost-log.md](cost-log.md) |
+| Key revocation | met | [S] `API-nøkler: 0` (Story 3.5 G-CLOSE); [D] `.env` back to demo |
+
+### Keyless real-backend run (D2)
+
+- **Setup:**
+  - a scratch copy of the backend without `.env`;
+  - `AI_MODE=real` with a dummy non-key value and `AI_CALL_CAP=0`;
+  - the README Uvicorn command on `127.0.0.1:8000` only, with a dedicated temp folder.
+- **Outbound block:** independently of the cap, a harness audit hook refused and recorded every non-loopback DNS lookup and connection. It was self-tested against the provider host and confirmed loaded in the server process.
+- **Synthetic requests:**
+  - marker PDF and TXT → 503 `session_call_limit_reached`;
+  - a PNG renamed `.pdf`, and a `.png` file → 400 `unsupported_file_type`;
+  - a text-free PDF → 400 `no_extractable_text`;
+  - 10,485,760 bytes → 413 `characters`; one byte more → 413 `bytes`;
+  - a declared 60 MB body → early 413;
+  - an unknown address → 404 `not_found`.
+- **Log:** 9 `stage=api` lines and the start lines only.
+  - No `stage=ai` line.
+  - No marker text, dummy value, `sk-ant` pattern, or pypdf or python-multipart record.
+- **No outbound attempt** was recorded.
+- **Files:** the temp folder stayed empty, the copy and the repository status were unchanged, and the copy was deleted.
+- **Result:** 30 of 30 checks.
+- **First attempt:** 20 of 30, from harness faults only: the wrong JSON field name, a path compared with a trailing newline, and the venv launcher's PID checked instead of the server's. The same statuses and log lines were seen, with no outbound attempt. Corrected and rerun once.
+
+### npm audit (issue 125)
+
+- **Before:**
+  - 1 critical: `cross-spawn` 7.0.6 via `eslint`, three advisories including Windows command or argument injection;
+  - 7 moderate: `minimatch` 10.2.6 via the `typescript-eslint` chain from `eslint-config-next`;
+  - all transitive and development-only, with no exposure in the built or running app.
+- **Fix:** approved lockfile-only `npm audit fix`, without `--force`. 16 development entries changed, including:
+  - `cross-spawn` 7.1.2;
+  - `minimatch` 11.0.12;
+  - `typescript-eslint` 8.75.0.
+- **Unchanged:**
+  - `package.json` (byte-identical);
+  - the 55 production lockfile entries and the `npm ls --omit=dev` tree.
+- **After:** `npm audit` 0 findings. Lint passed before and after, with no pre-existing failures. 41 test files with 1,441 tests passed, and the production build succeeded.
+
+### Limitations (accepted by the developer, D3)
+
+- The low-token-ceiling refusal and the empty-balance answer (`ai_credits_exhausted`) were **not observed live**; they rest on automated tests.
+- The logging limit (issue 90) holds for the README command. If a root logging handler were ever configured, pypdf and python-multipart records could reach it.
+- **No Python dependency audit was performed;** no audit tool is installed.
+- Billing is reconciled to the Console's displayed precision only. Exact unrounded deductions and per-request billing are not reconciled.
+- The trigger of the Story 3.5 `not_found` entry is unknown. The code shows it was not a provider request.

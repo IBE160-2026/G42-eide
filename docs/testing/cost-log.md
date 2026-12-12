@@ -64,3 +64,26 @@ From the developer's Console screenshots [S] (workspace AI Study Buddy; all keys
   - The temporary workspace key `story-3-5-temp` was deleted.
   - `backend/.env` was set back to `AI_MODE=demo` and `AI_CALL_CAP=1` with an empty key line, and the backend stopped.
   - No active key remains in the workspace; to be re-confirmed at G-CLOSE.
+
+## Story 3.7: session-day reconciliation (D4, 12 December 2026)
+
+From the developer's Console screenshots [S] (workspace AI Study Buddy; all API keys, accounts and models; data last updated 2026-12-12 07:46 UTC); arithmetic [A]. Requirements: [Story 3.7 spec](../../_bmad-output/implementation-artifacts/spec-3-7-final-privacy-security-and-spending-safeguard-verification.md).
+
+| Item | Expected | Console | Status |
+|---|---|---|---|
+| 30-day tokens (in / out / total) | 38,864 / 16,838 / 55,702 | 38,864 / 16,838 / 55,702 | match exactly |
+| 2026-12-12 UTC tokens (Story 3.5, R1–R3) | 19,118 | 19,118 | match exactly |
+| 2026-12-12 UTC cost (Claude Haiku 5.5) | USD 0.004537 (calculated) | USD 0.0045 | match at the displayed precision |
+| Web searches | 0 | 0 | match |
+
+- **Billing:**
+  - The displayed prepaid balance went from USD 5.00 to USD 4.99, a displayed reduction of USD 0.01. This is consistent with the recorded spending (USD 0.0123054 calculated for 30 November to 12 December).
+  - Automatic top-up is still off, and the Console states that API requests stop when the balance is exhausted.
+- **Not reconciled:**
+  - Exact unrounded credit deductions and per-request billing are not reconciled; the Console shows two decimals only.
+  - This record is token and displayed-cost agreement, not an exact billing audit.
+- **The Story 3.5 `not_found` entry:**
+  - The backend produces `not_found` only from the framework's handling of an unknown address (`backend/app/api/errors.py`), never from the generation pipeline; this was reproduced in the Story 3.7 keyless run.
+  - It therefore involved no provider request. Its trigger stays unknown.
+  - The token agreement above is a separate Console observation, not derived from this code finding.
+- **Story 3.7 itself:** no paid call, no free count, no key.
